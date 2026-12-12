@@ -7,6 +7,8 @@ import { IconButton } from './IconButton';
 export interface TextFieldProps extends Omit<ComponentPropsWithRef<'input'>, 'id'> {
   readonly id?: string;
   readonly label: string;
+  readonly labelHidden?: boolean;
+  readonly clearLabel?: string;
   readonly hint?: string;
   readonly error?: string;
   readonly onClear?: () => void;
@@ -15,6 +17,8 @@ export interface TextFieldProps extends Omit<ComponentPropsWithRef<'input'>, 'id
 export function TextField({
   id,
   label,
+  labelHidden = false,
+  clearLabel = nl.common.clearSearch,
   hint,
   error,
   type = 'text',
@@ -33,7 +37,7 @@ export function TextField({
 
   return (
     <div className={clsx('gap-f1 flex flex-col', className)}>
-      <label htmlFor={inputId} className="t-ui text-ink font-medium">
+      <label htmlFor={inputId} className={labelHidden ? 'sr-only' : 't-ui text-ink font-medium'}>
         {label}
       </label>
       <div
@@ -55,7 +59,7 @@ export function TextField({
           {...props}
         />
         {showClear && onClear ? (
-          <IconButton label={nl.common.clearSearch} variant="ghost" onClick={onClear}>
+          <IconButton label={clearLabel} variant="ghost" onClick={onClear}>
             <X size={20} strokeWidth={1.5} aria-hidden="true" />
           </IconButton>
         ) : null}

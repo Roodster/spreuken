@@ -1,0 +1,119 @@
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { createEmptyProgress, setKnown, toggleFavorite } from '@/domain/progress';
+import { nl } from '@/i18n/nl';
+import { expectNoAxeViolations } from '@/test/a11y';
+import { makePhrase } from '@/test/factories';
+import { renderWithProviders } from '@/test/renderWithProviders';
+import { BrowsePage } from './BrowsePage';
+import { PhraseDetailPage } from './PhraseDetailPage';
+
+const TEST_PHRASES = [
+  makePhrase({
+    id: 'al-doende',
+    text: 'Al doende leert men',
+    type: 'proverb',
+    meaning: 'Je leert door het te doen.',
+  }),
+  makePhrase({
+    id: 'kat-boom',
+    text: 'De kat uit de boom kijken',
+    type: 'idiom',
+    meaning: 'Eerst rustig afwachten.',
+  }),
+  makePhrase({
+    id: 'gek-deur',
+    text: 'Zo gek als een deur',
+    type: 'saying',
+    meaning: 'Heel erg eigenzinnig.',
+  }),
+];
+
+describe('BrowsePage and PhraseDetailPage', () => {
+  it('filters by query, type chips, and favorites with live result count and empty reset', async () => {
+    const user = userEvent.setup();
+    let progress = createEmptyProgress();
+    progress = setKnown(progress, 'kat-boom', true);
+    progress = toggleFavorite(progress, 'kat-boom');
+
+    const { container } = renderWithProviders(null, {
+      initialEntries: ['/alle'],
+      initialProgress: progress,
+      routes: [
+        { path: '/alle', element: <BrowsePage phrasesList={TEST_PHRASES} /> },
+        { path: '/alle/:id', element: <PhraseDetailPage phrasesList={TEST_PHRASES} /> },
+      ],
+    });
+
+    expect(await screen.findByText(nl.browse.results(3))).toBeInTheDocument();
+    expect(screen.getByText(nl.browse.knownBadge)).toBeInTheDocument();
+    expect(screen.getByText(nl.browse.favoriteBadge)).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    // Search for "kat"
+    const search = screen.getByRole('searchbox', { name: nl.browse.searchLabel });
+    await user.type(search, 'kat');
+    expect(screen.getByText(nl.browse.results(1))).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /De kat uit de boom kijken/i })).toBeInTheDocument();
+
+    // Filter to proverb while searching "kat" -> empty state
+    await user.click(screen.getByRole('button', { name: nl.phraseType.proverb.plural }));
+    expect(screen.getByRole('heading', { name: nl.browse.emptyTitle })).toBeInTheDocument();
+
+    // Clear filters brings all 3 back
+    await user.click(screen.getByRole('button', { name: nl.browse.clearFilters }));
+    expect(screen.getByText(nl.browse.results(3))).toBeInTheDocument();
+
+    // Filter to favorites only
+    await user.click(screen.getByRole('button', { name: nl.browse.favoritesOnly }));
+    expect(screen.getByText(nl.browse.results(1))).toBeInTheDocument();
+  });
+
+  it('preserves query on back link, supports prev/next navigation and handles unknown id', async () => {
+    const user = userEvent.setup();
+
+    const { container } = renderWithProviders(null, {
+      initialEntries: ['/alle/al-doende?types=proverb,idiom'],
+      routes: [
+        { path: '/alle', element: <BrowsePage phrasesList={TEST_PHRASES} /> },
+        { path: '/alle/:id', element: <PhraseDetailPage phrasesList={TEST_PHRASES} /> },
+      ],
+    });
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Al doende leert men' }),
+    ).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    const prevBtn = screen.getByRole('button', { name: nl.browse.previous });
+    const nextBtn = screen.getByRole('button', { name: nl.browse.next });
+    expect(prevBtn).toBeDisabled();
+    expect(nextBtn).toBeEnabled();
+
+    await user.click(nextBtn);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'De kat uit de boom kijken' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: nl.browse.next })).toBeDisabled();
+
+    // Back link preserves ?types=proverb,idiom
+    await user.click(screen.getByRole('link', { name: nl.browse.back }));
+    expect(await screen.findByText(nl.browse.results(2))).toBeInTheDocument();
+  });
+
+  it('shows EmptyState on unknown phrase id', async () => {
+    const { container } = renderWithProviders(null, {
+      initialEntries: ['/alle/bestaat-niet'],
+      routes: [
+        { path: '/alle', element: <BrowsePage phrasesList={TEST_PHRASES} /> },
+        { path: '/alle/:id', element: <PhraseDetailPage phrasesList={TEST_PHRASES} /> },
+      ],
+    });
+
+    expect(
+      await screen.findByRole('heading', { level: 2, name: nl.browse.notFoundTitle }),
+    ).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+});
