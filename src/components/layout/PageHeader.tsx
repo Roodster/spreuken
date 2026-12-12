@@ -13,7 +13,9 @@ export function PageHeader({ eyebrow, title, subtitle, className }: PageHeaderPr
   return (
     <header className={clsx('gap-f2 flex flex-col', className)}>
       <p className="t-inscription">{eyebrow}</p>
-      <h1 className="t-title text-ink">{title}</h1>
+      <h1 tabIndex={-1} className="t-title text-ink focus:outline-none">
+        {title}
+      </h1>
       {subtitle ? <p className="t-ui text-ink-muted max-w-xl">{subtitle}</p> : null}
       <Ornament className="mt-f2 max-w-xs" />
     </header>

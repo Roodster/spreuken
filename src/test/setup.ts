@@ -17,6 +17,11 @@ if (typeof HTMLDialogElement !== 'undefined') {
   }
 }
 
+// Polyfill Window.scrollTo missing in jsdom (used by React Router ScrollRestoration)
+if (typeof window !== 'undefined') {
+  window.scrollTo = () => undefined;
+}
+
 afterEach(() => {
   cleanup();
 });

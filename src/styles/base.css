@@ -334,6 +334,24 @@
   animation: card-rise var(--dur-rise) var(--ease-stone) both;
 }
 
+.animate-route-enter {
+  animation: route-enter var(--dur-fade) var(--ease-stone) both;
+}
+
+.animate-practice-enter {
+  animation: card-rise var(--dur-rise) var(--ease-stone) both;
+}
+
+.animate-fav-pulse {
+  animation: fav-pulse var(--dur-press) var(--ease-stone);
+}
+
+.animate-tally-draw {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: tally-draw 500ms var(--ease-stone) forwards;
+}
+
 .animate-letters-settle {
   animation: letters-settle 700ms var(--ease-stone) both;
 }
@@ -387,6 +405,35 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes route-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fav-pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes tally-draw {
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
@@ -455,11 +502,19 @@
   .flip-sheen,
   .pointer-light-layer,
   .animate-card-rise,
+  .animate-route-enter,
+  .animate-practice-enter,
+  .animate-fav-pulse,
+  .animate-tally-draw,
   .animate-letters-settle,
   .animate-skeleton-sheen,
   .scultura-dialog[open] {
     animation: none !important;
     transition-duration: 150ms;
+  }
+
+  .animate-tally-draw {
+    stroke-dashoffset: 0;
   }
 
   .flip-sheen,

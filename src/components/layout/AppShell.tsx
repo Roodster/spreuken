@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
-import { Outlet } from 'react-router';
+import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { useRouteFocus } from '@/hooks/useRouteFocus';
 import { nl } from '@/i18n/nl';
 import { SideRail } from './SideRail';
 import { TabBar } from './TabBar';
@@ -13,6 +14,8 @@ export interface AppShellProps {
 
 export function AppShell({ children }: AppShellProps): ReactElement {
   const isDesktop = useMediaQuery(DESKTOP_BREAKPOINT);
+  const { pathname } = useLocation();
+  useRouteFocus();
 
   return (
     <div className="min-h-dvh">
@@ -33,10 +36,11 @@ export function AppShell({ children }: AppShellProps): ReactElement {
         }
       >
         <div
+          key={pathname}
           className={
             isDesktop
-              ? 'mx-auto max-w-6xl pt-[calc(var(--gutter)+env(safe-area-inset-top))] pr-[calc(var(--gutter)+env(safe-area-inset-right))] pb-[calc(var(--spacing-f5)+env(safe-area-inset-bottom))] pl-[calc(var(--gutter)+env(safe-area-inset-left))]'
-              : 'mx-auto max-w-6xl pt-[calc(var(--gutter)+env(safe-area-inset-top))] pr-[calc(var(--gutter)+env(safe-area-inset-right))] pb-[calc(var(--nav-h)+env(safe-area-inset-bottom)+var(--spacing-f4))] pl-[calc(var(--gutter)+env(safe-area-inset-left))]'
+              ? 'animate-route-enter mx-auto max-w-6xl pt-[calc(var(--gutter)+env(safe-area-inset-top))] pr-[calc(var(--gutter)+env(safe-area-inset-right))] pb-[calc(var(--spacing-f5)+env(safe-area-inset-bottom))] pl-[calc(var(--gutter)+env(safe-area-inset-left))]'
+              : 'animate-route-enter mx-auto max-w-6xl pt-[calc(var(--gutter)+env(safe-area-inset-top))] pr-[calc(var(--gutter)+env(safe-area-inset-right))] pb-[calc(var(--nav-h)+env(safe-area-inset-bottom)+var(--spacing-f4))] pl-[calc(var(--gutter)+env(safe-area-inset-left))]'
           }
         >
           {children ?? <Outlet />}
@@ -44,6 +48,7 @@ export function AppShell({ children }: AppShellProps): ReactElement {
       </main>
 
       {!isDesktop ? <TabBar /> : null}
+      <ScrollRestoration />
     </div>
   );
 }
