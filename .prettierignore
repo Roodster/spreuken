@@ -1,0 +1,9 @@
+dist
+coverage
+playwright-report
+test-results
+node_modules
+pnpm-lock.yaml
+.husky/_
+AGENTS.md
+docs/requirements
