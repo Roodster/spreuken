@@ -88,6 +88,12 @@ export default defineConfig([
     },
   },
   {
+    files: ['src/lib/logger.ts'],
+    rules: {
+      'no-console': 'off',
+    },
+  },
+  {
     files: ['*.config.{js,ts}'],
     languageOptions: {
       globals: globals.node,
