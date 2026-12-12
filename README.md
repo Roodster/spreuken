@@ -41,7 +41,9 @@ Optionally copy `.env.example` to `.env.local` if you want to override environme
 | `pnpm test:watch`       | Run Vitest in interactive watch mode                                    |
 | `pnpm test:coverage`    | Run Vitest with V8 code coverage reporting                              |
 | `pnpm e2e`              | Run Playwright end-to-end tests against the production build            |
-| `pnpm validate:content` | Validate bundled phrase content (placeholder until R02)                 |
+| `pnpm validate:content` | Validate `src/content/phrases.json` and print a content summary         |
+| `pnpm content:import`   | Merge approved rows from a CSV file into `src/content/phrases.json`     |
+| `pnpm content:today`    | Print today's daily phrase and the schedule for the next 7 days         |
 | `pnpm check`            | Run `typecheck`, `lint`, `format:check`, `test`, and `validate:content` |
 | `pnpm prepare`          | Install Husky Git hooks (runs automatically on `pnpm install`)          |
 
