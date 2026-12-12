@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "phrases": [
+    {
+      "id": "beter-ten-halve-gekeerd-dan-ten-hele-gedwaald",
+      "text": "Beter ten halve gekeerd dan ten hele gedwaald",
+      "type": "proverb",
+      "meaning": "Het is verstandiger om halverwege van koers te veranderen dan een verkeerde weg helemaal af te maken.",
+      "example": "Ik heb mijn studiekeuze herzien: beter ten halve gekeerd dan ten hele gedwaald."
+    },
+    {
+      "id": "wie-niet-waagt-die-niet-wint",
+      "text": "Wie niet waagt, die niet wint",
+      "type": "proverb",
+      "meaning": "Wie geen risico durft te nemen, kan ook niets bereiken.",
+      "example": "Ze solliciteerde toch op die topbaan: wie niet waagt, die niet wint."
+    },
+    {
+      "id": "al-doende-leert-men",
+      "text": "Al doende leert men",
+      "type": "proverb",
+      "meaning": "Je leert een vaardigheid het best door het gewoon te doen en daarbij fouten te maken.",
+      "example": "Ik had nog nooit een muur gestuukt, maar al doende leert men."
+    },
+    {
+      "id": "wie-de-schoen-past-trekke-hem-aan",
+      "text": "Wie de schoen past, trekke hem aan",
+      "type": "proverb",
+      "meaning": "Als een opmerking op jou van toepassing is, mag je die op jezelf betrekken.",
+      "example": "Ik noem geen namen, maar wie de schoen past, trekke hem aan."
+    },
+    {
+      "id": "de-kat-uit-de-boom-kijken",
+      "text": "De kat uit de boom kijken",
+      "type": "idiom",
+      "meaning": "Eerst afwachten hoe een situatie zich ontwikkelt voordat je zelf een standpunt inneemt of actie onderneemt.",
+      "example": "Op zijn nieuwe school keek hij eerst de kat uit de boom."
+    },
+    {
+      "id": "iemand-in-de-maling-nemen",
+      "text": "Iemand in de maling nemen",
+      "type": "idiom",
+      "meaning": "Iemand voor de gek houden.",
+      "example": "Je neemt me toch niet in de maling met dat verhaal?"
+    },
+    {
+      "id": "een-appeltje-met-iemand-te-schillen-hebben",
+      "text": "Een appeltje met iemand te schillen hebben",
+      "type": "idiom",
+      "meaning": "Nog een onenigheid met iemand hebben die uitgepraat of opgelost moet worden.",
+      "example": "Ik heb nog een appeltje met je te schillen over gisteravond."
+    },
+    {
+      "id": "door-de-mand-vallen",
+      "text": "Door de mand vallen",
+      "type": "idiom",
+      "meaning": "Betrapt worden op een leugen of bedrog, zodat de waarheid aan het licht komt.",
+      "example": "Zijn smoes viel door de mand toen zijn baas de foto's zag."
+    },
+    {
+      "id": "zo-gek-als-een-deur",
+      "text": "Zo gek als een deur",
+      "type": "saying",
+      "meaning": "Heel erg gek of buitengewoon eigenzinnig.",
+      "example": "Mijn buurman is zo gek als een deur, maar wel erg hartelijk."
+    },
+    {
+      "id": "zo-arm-als-een-kerkrat",
+      "text": "Zo arm als een kerkrat",
+      "type": "saying",
+      "meaning": "Heel erg arm; zonder geld of bezittingen.",
+      "example": "Na de verbouwing was ze zo arm als een kerkrat."
+    },
+    {
+      "id": "dat-is-andere-koek",
+      "text": "Dat is andere koek",
+      "type": "saying",
+      "meaning": "Dat is een heel andere zaak, vaak omdat het gunstiger of anders uitpakt dan eerder genoemd.",
+      "example": "Eerst wilde hij niet meewerken, maar nu hij betaald krijgt is het andere koek."
+    },
+    {
+      "id": "hoe-later-op-de-avond-hoe-mooier-de-gasten",
+      "text": "Hoe later op de avond, hoe mooier de gasten",
+      "type": "saying",
+      "meaning": "Grappig gezegd bij laat aangekomen gasten of een gezellige late avond, alsof de aanwezigen steeds aantrekkelijker worden.",
+      "example": "Het werd laat op het feest, en hoe later op de avond, hoe mooier de gasten."
+    }
+  ]
+}
