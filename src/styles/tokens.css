@@ -1,0 +1,191 @@
+:root {
+  color-scheme: light dark;
+
+  /* Colour tokens: light-dark(<light>, <dark>) */
+  --c-marble: light-dark(#f3efe8, #12100d);
+  --c-marble-raised: light-dark(#fbf9f5, #1c1915);
+  --c-marble-sunken: light-dark(#e8e2d7, #0a0907);
+  --c-vein: light-dark(#cfc8bb, #34302a);
+  --c-edge: light-dark(#7d766a, #7a7264);
+  --c-ink: light-dark(#1b1814, #f0e9dc);
+  --c-ink-muted: light-dark(#5e574d, #a99f90);
+  --c-lapis: light-dark(#20388f, #8ea6ff);
+  --c-lapis-hover: light-dark(#2b47a8, #a6b9ff);
+  --c-lapis-pressed: light-dark(#182b6e, #7a93f0);
+  --c-on-lapis: light-dark(#ffffff, #0e1230);
+  --c-sanguine: light-dark(#8f3626, #e88468);
+  --c-gold: light-dark(#b08a3e, #d4af5a);
+  --c-verdigris: light-dark(#2f6b55, #6ccb9b);
+  --c-danger: light-dark(#b3261e, #ff8a80);
+  --c-paper: light-dark(#eadbc0, #2b2119);
+  --c-paper-ink: light-dark(#2a1c12, #f2e6cf);
+  --c-paper-ink-muted: light-dark(#5a4636, #bba98f);
+  --shadow-ink: light-dark(rgb(38 28 18), rgb(0 0 0));
+  --highlight-ink: light-dark(rgb(255 255 255), rgb(255 236 210));
+
+  /* Light-strength factors (attenuated in Notte dark mode) */
+  --hl-sm: 70%;
+  --hl-md: 75%;
+  --hl-lg: 80%;
+  --hl-recess: 60%;
+  --hl-incise: 70%;
+  --sh-inset-sm: 8%;
+  --sh-inset-md: 10%;
+  --sh-inset-lg: 12%;
+  --sh-near-sm: 10%;
+  --sh-far-sm: 16%;
+  --sh-near-md: 12%;
+  --sh-far-md: 22%;
+  --sh-near-lg: 14%;
+  --sh-far-lg: 30%;
+  --sh-recess: 22%;
+  --sh-incise: 18%;
+
+  /* Light physics — single top-left light source */
+  --elev-relief-sm:
+    inset 1px 1px 0 color-mix(in srgb, var(--highlight-ink) var(--hl-sm), transparent),
+    inset -1px -1px 0 color-mix(in srgb, var(--shadow-ink) var(--sh-inset-sm), transparent),
+    1px 2px 2px color-mix(in srgb, var(--shadow-ink) var(--sh-near-sm), transparent),
+    3px 6px 10px -3px color-mix(in srgb, var(--shadow-ink) var(--sh-far-sm), transparent);
+  --elev-relief-md:
+    inset 1px 1px 0 color-mix(in srgb, var(--highlight-ink) var(--hl-md), transparent),
+    inset -1px -1px 0 color-mix(in srgb, var(--shadow-ink) var(--sh-inset-md), transparent),
+    2px 3px 4px color-mix(in srgb, var(--shadow-ink) var(--sh-near-md), transparent),
+    8px 14px 24px -6px color-mix(in srgb, var(--shadow-ink) var(--sh-far-md), transparent);
+  --elev-relief-lg:
+    inset 1px 1px 0 color-mix(in srgb, var(--highlight-ink) var(--hl-lg), transparent),
+    inset -1px -1px 0 color-mix(in srgb, var(--shadow-ink) var(--sh-inset-lg), transparent),
+    3px 5px 8px color-mix(in srgb, var(--shadow-ink) var(--sh-near-lg), transparent),
+    18px 28px 44px -12px color-mix(in srgb, var(--shadow-ink) var(--sh-far-lg), transparent);
+  --elev-recess:
+    inset 2px 3px 5px color-mix(in srgb, var(--shadow-ink) var(--sh-recess), transparent),
+    inset -1px -1px 0 color-mix(in srgb, var(--highlight-ink) var(--hl-recess), transparent);
+
+  /* Typography */
+  --font-display:
+    'Cormorant Garamond Variable', 'Cormorant Garamond', 'Iowan Old Style', 'Palatino Linotype',
+    Georgia, serif;
+  --font-inscription: 'Cinzel Variable', 'Cinzel', 'Palatino Linotype', Georgia, serif;
+  --font-ui: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Fibonacci spacing */
+  --spacing-f1: 0.3125rem;
+  --spacing-f2: 0.5rem;
+  --spacing-f3: 0.8125rem;
+  --spacing-f4: 1.3125rem;
+  --spacing-f5: 2.125rem;
+  --spacing-f6: 3.4375rem;
+  --spacing-f7: 5.5625rem;
+
+  /* Shape */
+  --radius-chip: 2px;
+  --radius-stone: 6px;
+  --radius-arch: 999px 999px var(--radius-stone) var(--radius-stone);
+
+  /* Motion */
+  --ease-stone: cubic-bezier(0.22, 0.8, 0.2, 1);
+  --dur-press: 120ms;
+  --dur-fade: 200ms;
+  --dur-rise: 520ms;
+  --dur-flip: 760ms;
+
+  /* Layers */
+  --z-card: 10;
+  --z-sticky: 20;
+  --z-nav: 30;
+  --z-dialog: 40;
+  --z-toast: 50;
+
+  /* Layout */
+  --gutter: clamp(1.3125rem, 5vw, 2.125rem);
+  --nav-h: 4.25rem;
+  --rail-w: 15rem;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --hl-sm: 10%;
+  --hl-md: 12%;
+  --hl-lg: 14%;
+  --hl-recess: 10%;
+  --hl-incise: 12%;
+  --sh-inset-sm: 40%;
+  --sh-inset-md: 45%;
+  --sh-inset-lg: 50%;
+  --sh-near-sm: 36%;
+  --sh-far-sm: 50%;
+  --sh-near-md: 44%;
+  --sh-far-md: 62%;
+  --sh-near-lg: 52%;
+  --sh-far-lg: 74%;
+  --sh-recess: 62%;
+  --sh-incise: 55%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --hl-sm: 10%;
+    --hl-md: 12%;
+    --hl-lg: 14%;
+    --hl-recess: 10%;
+    --hl-incise: 12%;
+    --sh-inset-sm: 40%;
+    --sh-inset-md: 45%;
+    --sh-inset-lg: 50%;
+    --sh-near-sm: 36%;
+    --sh-far-sm: 50%;
+    --sh-near-md: 44%;
+    --sh-far-md: 62%;
+    --sh-near-lg: 52%;
+    --sh-far-lg: 74%;
+    --sh-recess: 62%;
+    --sh-incise: 55%;
+  }
+}
+
+@theme inline {
+  --color-marble: var(--c-marble);
+  --color-marble-raised: var(--c-marble-raised);
+  --color-marble-sunken: var(--c-marble-sunken);
+  --color-vein: var(--c-vein);
+  --color-edge: var(--c-edge);
+  --color-ink: var(--c-ink);
+  --color-ink-muted: var(--c-ink-muted);
+  --color-lapis: var(--c-lapis);
+  --color-lapis-hover: var(--c-lapis-hover);
+  --color-lapis-pressed: var(--c-lapis-pressed);
+  --color-on-lapis: var(--c-on-lapis);
+  --color-sanguine: var(--c-sanguine);
+  --color-gold: var(--c-gold);
+  --color-verdigris: var(--c-verdigris);
+  --color-danger: var(--c-danger);
+  --color-paper: var(--c-paper);
+  --color-paper-ink: var(--c-paper-ink);
+  --color-paper-ink-muted: var(--c-paper-ink-muted);
+
+  --font-display: var(--font-display);
+  --font-inscription: var(--font-inscription);
+  --font-ui: var(--font-ui);
+
+  --shadow-relief-sm: var(--elev-relief-sm);
+  --shadow-relief-md: var(--elev-relief-md);
+  --shadow-relief-lg: var(--elev-relief-lg);
+  --shadow-recess: var(--elev-recess);
+
+  --spacing-f1: var(--spacing-f1);
+  --spacing-f2: var(--spacing-f2);
+  --spacing-f3: var(--spacing-f3);
+  --spacing-f4: var(--spacing-f4);
+  --spacing-f5: var(--spacing-f5);
+  --spacing-f6: var(--spacing-f6);
+  --spacing-f7: var(--spacing-f7);
+
+  --radius-chip: var(--radius-chip);
+  --radius-stone: var(--radius-stone);
+
+  --ease-stone: var(--ease-stone);
+}

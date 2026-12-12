@@ -7,9 +7,23 @@
       name="description"
       content="Leer Nederlandse spreekwoorden, gezegden en uitdrukkingen met dagelijkse kaarten en oefensessies."
     />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#f3efe8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Spreuken</title>
+    <!-- Inline pre-paint theme script (R07 will add a CSP hash for this exact script) -->
+    <script>
+      try {
+        var t = localStorage.getItem('spreuken:theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', t === 'dark' ? '#12100d' : '#f3efe8');
+        } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          var m2 = document.querySelector('meta[name="theme-color"]');
+          if (m2) m2.setAttribute('content', '#12100d');
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

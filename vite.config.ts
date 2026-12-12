@@ -15,7 +15,9 @@ export default defineConfig({
     globals: false,
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
-    css: false,
+    css: {
+      include: [/\.css\?raw$/],
+    },
     coverage: {
       provider: 'v8',
       include: ['src/domain/**', 'scripts/lib/**'],
