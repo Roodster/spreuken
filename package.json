@@ -21,7 +21,9 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
-    "validate:content": "node -e \"console.log('no content yet')\"",
+    "validate:content": "tsx scripts/validate-content.ts",
+    "content:import": "tsx scripts/import-csv.ts",
+    "content:today": "tsx scripts/print-today.ts",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm validate:content",
     "prepare": "husky"
   },
@@ -53,6 +55,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/coverage-v8": "^5.1.2",
+    "csv-parse": "^7.0.3",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
