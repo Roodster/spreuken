@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DisabledAuthService } from '@/data/local/DisabledAuthService';
 import { InMemoryAuthService } from '@/data/memory/InMemoryAuthService';
+import { InMemoryProgressRepository } from '@/data/memory/InMemoryProgressRepository';
 import { InMemoryRemoteProgressRepository } from '@/data/memory/InMemoryRemoteProgressRepository';
 import type { AuthUser } from '@/domain/auth';
 import {
@@ -228,5 +229,24 @@ describe('SettingsPage', () => {
       await expectNoAxeViolations(container);
       unmount();
     }
+  });
+
+  it('keeps Settings and Account accessible and shows inline retry when progress loading fails', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    const repository = new InMemoryProgressRepository();
+    repository.failNextLoad(new Error('Simulated progress read failure'));
+
+    const { container } = renderWithProviders(<SettingsPage phrasesList={makePhrases(2)} />, {
+      repository,
+    });
+
+    expect(await screen.findByText(nl.errors.text)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: nl.settings.title })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: nl.auth.heading })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('button', { name: nl.common.retry }));
+    expect(await screen.findByText(nl.settings.knownOf(0, 2))).toBeInTheDocument();
   });
 });

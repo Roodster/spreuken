@@ -1,12 +1,12 @@
 import { useState, type ReactElement } from 'react';
 import { Monitor, Moon, Sun } from 'lucide-react';
-import { RouteErrorBoundary } from '@/app/RouteErrorBoundary';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { StatusMessage } from '@/components/ui/StatusMessage';
 import { Surface } from '@/components/ui/Surface';
 import { phrases as bundledPhrases } from '@/content/loadPhrases';
 import type { Phrase } from '@/domain/phrase';
@@ -61,10 +61,6 @@ export function SettingsPage({ phrasesList = bundledPhrases }: SettingsPageProps
     showToast(nl.settings.resetSuccess, 'success');
   };
 
-  if (state.status === 'error') {
-    return <RouteErrorBoundary onRetry={reload} />;
-  }
-
   const total = phrasesList.length;
   const knownCount = state.status === 'ready' ? countKnown(state.progress, phrasesList) : 0;
   const favoriteCount = state.status === 'ready' ? state.progress.favorites.length : 0;
@@ -94,6 +90,13 @@ export function SettingsPage({ phrasesList = bundledPhrases }: SettingsPageProps
           <div className="flex flex-col gap-2" aria-busy="true">
             <Skeleton className="h-5 w-40" />
             <Skeleton className="h-2 w-full" />
+          </div>
+        ) : state.status === 'error' ? (
+          <div className="flex flex-col items-start gap-3">
+            <StatusMessage tone="error" message={nl.errors.text} className="w-full" />
+            <Button variant="secondary" onClick={reload}>
+              {nl.common.retry}
+            </Button>
           </div>
         ) : (
           <>
