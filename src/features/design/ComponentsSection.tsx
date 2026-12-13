@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { ChevronRight, Heart } from 'lucide-react';
+import { BrandMark } from '@/components/ui/BrandMark';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Divider } from '@/components/ui/Divider';
@@ -109,6 +110,9 @@ export function ComponentsSection(): ReactElement {
           <TypeBadge type="saying" />
           <TypeBadge type="idiom" />
           <StreakBadge days={7} />
+          <BrandMark size="sm" />
+          <BrandMark size="md" />
+          <BrandMark size="lg" />
           <Wordmark size="sm" />
           <Wordmark size="md" />
         </div>

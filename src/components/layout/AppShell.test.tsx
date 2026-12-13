@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { BRAND_MARK_PATH } from '@/components/ui/BrandMark';
 import { nl } from '@/i18n/nl';
 import { expectNoAxeViolations } from '@/test/a11y';
 import { AppShell } from './AppShell';
@@ -55,6 +56,8 @@ describe('AppShell, TabBar and SideRail', () => {
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main');
     expect(screen.getByTestId('tab-bar')).toBeInTheDocument();
     expect(screen.queryByTestId('side-rail')).not.toBeInTheDocument();
+    expect(screen.queryByText(nl.app.name)).not.toBeInTheDocument();
+    expect(container.querySelector(`path[d="${BRAND_MARK_PATH}"]`)).toBeNull();
 
     const nav = screen.getByRole('navigation', { name: nl.nav.label });
     expect(nav).toBeInTheDocument();
@@ -69,8 +72,11 @@ describe('AppShell, TabBar and SideRail', () => {
 
     await expectNoAxeViolations(container);
 
-    expect(screen.getByTestId('side-rail')).toBeInTheDocument();
+    const sideRail = screen.getByTestId('side-rail');
+    expect(sideRail).toBeInTheDocument();
     expect(screen.queryByTestId('tab-bar')).not.toBeInTheDocument();
+    expect(screen.getByText(nl.app.name)).toBeInTheDocument();
+    expect(sideRail.querySelector(`path[d="${BRAND_MARK_PATH}"]`)).not.toBeNull();
     expect(screen.getByRole('link', { name: nl.nav.today })).toHaveAttribute(
       'aria-current',
       'page',
