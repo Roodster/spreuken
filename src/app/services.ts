@@ -40,15 +40,16 @@ function extractFirebaseConfig(env: Env): FirebaseConfig {
  */
 export function createServices(env: Env): Services {
   switch (env.VITE_BACKEND) {
-    case 'local':
+    case 'local': {
+      const authDisabled = env.VITE_AUTH_MODE === 'disabled';
       return {
         clock: () => new Date(),
         createProgressRepository: () => new LocalProgressRepository(),
-        createAuthService: () =>
-          env.VITE_AUTH_MODE === 'mock' ? new MockAuthService() : new DisabledAuthService(),
+        createAuthService: () => (authDisabled ? new DisabledAuthService() : new MockAuthService()),
         createRemoteProgressRepository: () =>
-          env.VITE_AUTH_MODE === 'mock' ? new MockRemoteProgressRepository() : null,
+          authDisabled ? null : new MockRemoteProgressRepository(),
       };
+    }
     case 'firebase': {
       const firebaseConfig = extractFirebaseConfig(env);
       return {

@@ -22,7 +22,7 @@ Install Playwright browsers (required once before running end-to-end tests):
 pnpm exec playwright install chromium webkit
 ```
 
-Optionally copy `.env.example` to `.env.local` if you want to override environment variables locally. To enable optional external user accounts (Google + Email & Password via Firebase Auth on the free Spark tier), follow [`docs/firebase-setup.md`](./docs/firebase-setup.md).
+Optionally copy `.env.example` to `.env.local` if you want to override environment variables locally. In default local mode (`VITE_BACKEND=local`), you can sign in and test cloud progress sync using in-browser mock accounts (set `VITE_AUTH_MODE=disabled` to turn accounts off). To enable real external user accounts and Firestore sync on the free Spark tier, follow [`docs/firebase-setup.md`](./docs/firebase-setup.md).
 
 ## Scripts
 

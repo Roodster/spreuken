@@ -10,7 +10,7 @@ const REQUIRED_FIREBASE_KEYS = [
 const envSchema = z
   .object({
     VITE_BACKEND: z.enum(['local', 'firebase']).default('local'),
-    VITE_AUTH_MODE: z.enum(['auto', 'mock']).default('auto'),
+    VITE_AUTH_MODE: z.enum(['auto', 'mock', 'disabled']).default('auto'),
     VITE_FIREBASE_API_KEY: z.string().optional(),
     VITE_FIREBASE_AUTH_DOMAIN: z.string().optional(),
     VITE_FIREBASE_PROJECT_ID: z.string().optional(),

@@ -19,11 +19,14 @@ describe('parseEnv', () => {
     expect(Object.isFrozen(parsed)).toBe(true);
   });
 
-  it('allows VITE_AUTH_MODE=mock when VITE_BACKEND=local without Firebase vars', () => {
-    const parsed = parseEnv({ VITE_BACKEND: 'local', VITE_AUTH_MODE: 'mock' });
+  it('allows VITE_AUTH_MODE=mock and disabled when VITE_BACKEND=local without Firebase vars', () => {
+    const mockParsed = parseEnv({ VITE_BACKEND: 'local', VITE_AUTH_MODE: 'mock' });
+    expect(mockParsed.VITE_BACKEND).toBe('local');
+    expect(mockParsed.VITE_AUTH_MODE).toBe('mock');
 
-    expect(parsed.VITE_BACKEND).toBe('local');
-    expect(parsed.VITE_AUTH_MODE).toBe('mock');
+    const disabledParsed = parseEnv({ VITE_BACKEND: 'local', VITE_AUTH_MODE: 'disabled' });
+    expect(disabledParsed.VITE_BACKEND).toBe('local');
+    expect(disabledParsed.VITE_AUTH_MODE).toBe('disabled');
   });
 
   it('accepts firebase backend when all four required Firebase config keys are present', () => {
