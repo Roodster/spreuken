@@ -1,8 +1,8 @@
 import type { RouteObject } from 'react-router';
 import { AppShell } from '@/components/layout/AppShell';
 import { TodayPage } from '@/features/today/TodayPage';
-import { RouteErrorBoundary } from './RouteErrorBoundary';
 import { RouteHydrateFallback } from './RouteHydrateFallback';
+import { RouterErrorElement } from './RouterErrorElement';
 
 /**
  * Builds the application route tree:
@@ -15,7 +15,7 @@ export function createAppRoutes(): RouteObject[] {
     ? [
         {
           path: 'design',
-          errorElement: <RouteErrorBoundary />,
+          errorElement: <RouterErrorElement />,
           lazy: async () => {
             const mod = await import('@/features/design/DesignPage');
             return { Component: mod.default };
@@ -28,17 +28,17 @@ export function createAppRoutes(): RouteObject[] {
     {
       path: '/',
       element: <AppShell />,
-      errorElement: <RouteErrorBoundary />,
+      errorElement: <RouterErrorElement />,
       HydrateFallback: RouteHydrateFallback,
       children: [
         {
           index: true,
           element: <TodayPage />,
-          errorElement: <RouteErrorBoundary />,
+          errorElement: <RouterErrorElement />,
         },
         {
           path: 'alle',
-          errorElement: <RouteErrorBoundary />,
+          errorElement: <RouterErrorElement />,
           lazy: async () => {
             const mod = await import('@/features/browse/BrowsePage');
             return { Component: mod.default };
@@ -46,7 +46,7 @@ export function createAppRoutes(): RouteObject[] {
         },
         {
           path: 'alle/:id',
-          errorElement: <RouteErrorBoundary />,
+          errorElement: <RouterErrorElement />,
           lazy: async () => {
             const mod = await import('@/features/browse/PhraseDetailPage');
             return { Component: mod.default };
@@ -54,7 +54,7 @@ export function createAppRoutes(): RouteObject[] {
         },
         {
           path: 'oefenen',
-          errorElement: <RouteErrorBoundary />,
+          errorElement: <RouterErrorElement />,
           lazy: async () => {
             const mod = await import('@/features/practice/PracticePage');
             return { Component: mod.default };
@@ -62,7 +62,7 @@ export function createAppRoutes(): RouteObject[] {
         },
         {
           path: 'oefenen/sessie',
-          errorElement: <RouteErrorBoundary />,
+          errorElement: <RouterErrorElement />,
           lazy: async () => {
             const mod = await import('@/features/practice/PracticeSessionPage');
             return { Component: mod.default };
@@ -70,7 +70,7 @@ export function createAppRoutes(): RouteObject[] {
         },
         {
           path: 'instellingen',
-          errorElement: <RouteErrorBoundary />,
+          errorElement: <RouterErrorElement />,
           lazy: async () => {
             const mod = await import('@/features/settings/SettingsPage');
             return { Component: mod.default };
@@ -79,7 +79,7 @@ export function createAppRoutes(): RouteObject[] {
         ...devRoutes,
         {
           path: '*',
-          errorElement: <RouteErrorBoundary />,
+          errorElement: <RouterErrorElement />,
           lazy: async () => {
             const mod = await import('@/app/NotFoundPage');
             return { Component: mod.default };

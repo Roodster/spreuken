@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   completeDaily,
   createEmptyProgress,
@@ -8,9 +8,10 @@ import {
   toggleFavorite,
   touchUpdatedAt,
 } from '@/domain/progress';
+import { logger } from '@/lib/logger';
 import { InMemoryProgressRepository } from '../memory/InMemoryProgressRepository';
 import { InMemoryRemoteProgressRepository } from '../memory/InMemoryRemoteProgressRepository';
-import { CloudSyncError } from '../ports';
+import { CloudSyncError, StorageUnavailableError } from '../ports';
 import { SyncedProgressRepository } from './SyncedProgressRepository';
 
 const NOW_ISO = '2026-06-15T12:00:00.000Z';
@@ -210,5 +211,20 @@ describe('SyncedProgressRepository', () => {
       CloudSyncError,
     );
     expect(synced.isDirty('uid-8')).toBe(true);
+  });
+
+  it('completes sign-in hydration and remote save gracefully even when local user mirror storage is unavailable', async () => {
+    vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    const { remoteRepo, getUserMirror, synced } = setupSynced();
+    getUserMirror('uid-9').failNextSave(new StorageUnavailableError());
+
+    const result = await synced.hydrateOnSignIn('uid-9', NOW_ISO);
+    expect(result.outcome).toBe('uploaded-local');
+    expect(remoteRepo.getSnapshot('uid-9')).toEqual(result.progress);
+
+    getUserMirror('uid-9').failNextSave(new StorageUnavailableError());
+    const updated = touchUpdatedAt(setKnown(result.progress, 'alpha', true), NOW_ISO);
+    await expect(synced.save('uid-9', updated)).resolves.toBeUndefined();
+    expect(remoteRepo.getSnapshot('uid-9')).toEqual(updated);
   });
 });

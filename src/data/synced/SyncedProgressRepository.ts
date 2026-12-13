@@ -1,5 +1,6 @@
 import { createEmptyProgress, touchUpdatedAt, type Progress } from '@/domain/progress';
 import { isProgressEffectivelyEmpty, mergeProgress } from '@/domain/progressMerge';
+import { logger } from '@/lib/logger';
 import { getStorageItem, removeStorageItem, setStorageItem } from '@/lib/safeStorage';
 import {
   LocalProgressRepository,
@@ -127,7 +128,7 @@ export class SyncedProgressRepository {
     try {
       remoteProgress = await this.remoteRepo.load(uid);
     } catch {
-      await userRepo.save(effectiveLocal);
+      await this.trySaveLocalMirror(userRepo, effectiveLocal);
       if (!guestEmpty || wasDirty) {
         this.markDirty(uid);
       }
@@ -136,7 +137,7 @@ export class SyncedProgressRepository {
 
     if (remoteProgress === null) {
       const toUpload = touchUpdatedAt(effectiveLocal, effectiveLocal.updatedAt ?? nowIso);
-      await userRepo.save(toUpload);
+      await this.trySaveLocalMirror(userRepo, toUpload);
       try {
         await this.remoteRepo.save(uid, toUpload);
         this.clearDirty(uid);
@@ -150,13 +151,13 @@ export class SyncedProgressRepository {
 
     const hasPendingLocal = !guestEmpty || (wasDirty && !mirrorEmpty);
     if (!hasPendingLocal) {
-      await userRepo.save(remoteProgress);
+      await this.trySaveLocalMirror(userRepo, remoteProgress);
       this.clearDirty(uid);
       return { progress: remoteProgress, outcome: 'loaded-remote', didUploadLocalData: false };
     }
 
     const merged = mergeProgress(effectiveLocal, remoteProgress, nowIso);
-    await userRepo.save(merged);
+    await this.trySaveLocalMirror(userRepo, merged);
     try {
       await this.remoteRepo.save(uid, merged);
       this.clearDirty(uid);
@@ -169,11 +170,11 @@ export class SyncedProgressRepository {
   }
 
   /**
-   * Writes progress to the user's local mirror first, then persists to remote storage.
+   * Writes progress to the user's local mirror first (best effort), then persists to remote storage.
    * Marks the user dirty and throws a typed CloudSyncError when remote save fails.
    */
   public async save(uid: string, progress: Progress): Promise<void> {
-    await this.getUserRepo(uid).save(progress);
+    await this.trySaveLocalMirror(this.getUserRepo(uid), progress);
 
     try {
       await this.remoteRepo.save(uid, progress);
@@ -215,7 +216,7 @@ export class SyncedProgressRepository {
     }
 
     const merged = mergeProgress(local, remote, remote.updatedAt ?? nowIso);
-    await userRepo.save(merged);
+    await this.trySaveLocalMirror(userRepo, merged);
 
     if (!isSameProgress(merged, remote)) {
       await this.save(uid, merged);
@@ -251,6 +252,17 @@ export class SyncedProgressRepository {
     const created = this.createLocalUserRepo(uid);
     this.userRepos.set(uid, created);
     return created;
+  }
+
+  private async trySaveLocalMirror(
+    userRepo: ProgressRepository,
+    progress: Progress,
+  ): Promise<void> {
+    try {
+      await userRepo.save(progress);
+    } catch (error: unknown) {
+      logger.warn('Local user progress mirror is unavailable; continuing with cloud sync.', error);
+    }
   }
 
   private markDirty(uid: string): void {

@@ -253,7 +253,11 @@ export function useProgressSync({
           if (loadRequestIdRef.current === requestId) {
             const normalized = error instanceof Error ? error : new Error(String(error));
             logger.error('Failed to hydrate signed-in progress', normalized);
-            dispatch({ type: 'loadError', error: normalized });
+            if (stateRef.current.status === 'ready') {
+              dispatch({ type: 'syncStatusChange', syncStatus: toCloudFailureStatus(error) });
+            } else {
+              dispatch({ type: 'loadError', error: normalized });
+            }
           }
         }
       })();

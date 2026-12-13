@@ -89,10 +89,12 @@ export class MockAuthService implements AuthService {
   public readonly isEnabled = true;
 
   private currentUser: AuthUser | null;
+  private memoryAccounts: StoredAccounts;
   private readonly listeners = new Set<AuthStateListener>();
 
   public constructor() {
     this.currentUser = loadStoredUser();
+    this.memoryAccounts = loadStoredAccounts();
   }
 
   public subscribe(listener: AuthStateListener): () => void {
@@ -118,7 +120,7 @@ export class MockAuthService implements AuthService {
       return Promise.resolve({ ok: false, code: 'invalid-email' });
     }
 
-    const accounts = loadStoredAccounts();
+    const accounts = this.readAccounts();
     const record = accounts[normalized];
     if (record?.password !== password) {
       return Promise.resolve({ ok: false, code: 'invalid-credentials' });
@@ -143,7 +145,7 @@ export class MockAuthService implements AuthService {
       return Promise.resolve({ ok: false, code: 'weak-password' });
     }
 
-    const accounts = loadStoredAccounts();
+    const accounts = this.readAccounts();
     if (accounts[normalized]) {
       return Promise.resolve({ ok: false, code: 'email-already-in-use' });
     }
@@ -153,7 +155,7 @@ export class MockAuthService implements AuthService {
       ...accounts,
       [normalized]: { uid, password },
     };
-    persistAccounts(updatedAccounts);
+    this.writeAccounts(updatedAccounts);
 
     const user: AuthUser = {
       uid,
@@ -181,12 +183,22 @@ export class MockAuthService implements AuthService {
   public deleteAccount(): Promise<AuthResult> {
     const user = this.currentUser;
     if (user?.providerId === 'password' && user.email) {
-      const accounts = loadStoredAccounts();
+      const accounts = this.readAccounts();
       const remainingEntries = Object.entries(accounts).filter(([email]) => email !== user.email);
-      persistAccounts(Object.fromEntries(remainingEntries));
+      this.writeAccounts(Object.fromEntries(remainingEntries));
     }
     this.setUser(null);
     return Promise.resolve({ ok: true, value: undefined });
+  }
+
+  private readAccounts(): StoredAccounts {
+    const fromStorage = loadStoredAccounts();
+    return Object.keys(fromStorage).length > 0 ? fromStorage : this.memoryAccounts;
+  }
+
+  private writeAccounts(accounts: StoredAccounts): void {
+    this.memoryAccounts = accounts;
+    persistAccounts(accounts);
   }
 
   private setUser(next: AuthUser | null): void {
