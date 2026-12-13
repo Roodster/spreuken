@@ -1,4 +1,4 @@
-import { useId, type ComponentPropsWithRef, type ReactElement } from 'react';
+import { useId, type ComponentPropsWithRef, type ReactElement, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { AlertCircle, Search, X } from 'lucide-react';
 import { nl } from '@/i18n/nl';
@@ -11,6 +11,7 @@ export interface TextFieldProps extends Omit<ComponentPropsWithRef<'input'>, 'id
   readonly clearLabel?: string;
   readonly hint?: string;
   readonly error?: string;
+  readonly endAdornment?: ReactNode;
   readonly onClear?: () => void;
 }
 
@@ -21,6 +22,7 @@ export function TextField({
   clearLabel = nl.common.clearSearch,
   hint,
   error,
+  endAdornment,
   type = 'text',
   value,
   onClear,
@@ -68,6 +70,7 @@ export function TextField({
             <X size={18} strokeWidth={1.75} aria-hidden="true" />
           </IconButton>
         ) : null}
+        {endAdornment ?? null}
       </div>
       {hint ? (
         <p id={hintId} className="t-ui-sm text-text-muted">

@@ -11,6 +11,7 @@ import { Surface } from '@/components/ui/Surface';
 import { phrases as bundledPhrases } from '@/content/loadPhrases';
 import type { Phrase } from '@/domain/phrase';
 import { countKnown, type ThemePreference } from '@/domain/progress';
+import { AccountSection } from '@/features/auth/AccountSection';
 import { useProgress } from '@/features/progress/useProgress';
 import { useTheme } from '@/features/theme/useTheme';
 import { useToast } from '@/features/toast/useToast';
@@ -69,6 +70,8 @@ export function SettingsPage({ phrasesList = bundledPhrases }: SettingsPageProps
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
       <PageHeader eyebrow={nl.pages.settings.eyebrow} title={nl.settings.title} />
+
+      <AccountSection />
 
       <Surface variant="elevated" className="rounded-card flex flex-col gap-4 p-6">
         <h2 className="t-heading text-text">{nl.theme.heading}</h2>

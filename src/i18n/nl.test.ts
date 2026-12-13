@@ -32,5 +32,6 @@ describe('nl string formatting helpers', () => {
     expect(nl.settings.longestStreak(1)).toBe('Langste reeks: 1 dag');
     expect(nl.settings.longestStreak(2)).toBe('Langste reeks: 2 dagen');
     expect(nl.settings.version('1.0.0')).toBe('Versie 1.0.0');
+    expect(nl.auth.signedInAs('Jan')).toBe('Ingelogd als Jan');
   });
 });

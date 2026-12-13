@@ -22,7 +22,7 @@ Install Playwright browsers (required once before running end-to-end tests):
 pnpm exec playwright install chromium webkit
 ```
 
-Optionally copy `.env.example` to `.env.local` if you want to override environment variables locally.
+Optionally copy `.env.example` to `.env.local` if you want to override environment variables locally. To enable optional external user accounts (Google + Email & Password via Firebase Auth on the free Spark tier), follow [`docs/firebase-setup.md`](./docs/firebase-setup.md).
 
 ## Scripts
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, type ReactElement, type ReactNode } from 'react';
+import { AuthProvider } from '@/features/auth/AuthProvider';
 import { ClockProvider } from '@/features/clock/ClockProvider';
 import { ProgressProvider } from '@/features/progress/ProgressProvider';
 import { useProgress } from '@/features/progress/useProgress';
@@ -52,18 +53,21 @@ export interface ProvidersProps {
 }
 
 export function Providers({ services, children }: ProvidersProps): ReactElement {
+  const authService = useMemo(() => services.createAuthService(), [services]);
   const repository = useMemo(() => services.createProgressRepository(), [services]);
 
   return (
     <ThemeProvider>
       <ClockProvider clock={services.clock}>
-        <ProgressProvider repository={repository}>
-          <ToastProvider>
-            <ThemeProgressSync />
-            <ProgressSaveToast />
-            {children}
-          </ToastProvider>
-        </ProgressProvider>
+        <AuthProvider authService={authService}>
+          <ProgressProvider repository={repository}>
+            <ToastProvider>
+              <ThemeProgressSync />
+              <ProgressSaveToast />
+              {children}
+            </ToastProvider>
+          </ProgressProvider>
+        </AuthProvider>
       </ClockProvider>
     </ThemeProvider>
   );

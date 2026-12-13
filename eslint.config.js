@@ -78,6 +78,28 @@ export default defineConfig([
     },
   },
   {
+    files: ['src/components/**/*.{ts,tsx}', 'src/features/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'firebase',
+              message: 'UI and features must depend on AuthService ports, not Firebase directly',
+            },
+          ],
+          patterns: [
+            {
+              group: ['firebase/*', '@/data/firebase/*'],
+              message: 'UI and features must depend on AuthService ports, not Firebase directly',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['scripts/**/*.ts'],
     languageOptions: {
       globals: globals.node,

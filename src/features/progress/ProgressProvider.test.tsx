@@ -2,6 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { InMemoryAuthService } from '@/data/memory/InMemoryAuthService';
 import { InMemoryProgressRepository } from '@/data/memory/InMemoryProgressRepository';
 import { Providers } from '@/app/Providers';
 import { nl } from '@/i18n/nl';
@@ -58,6 +59,7 @@ describe('ProgressProvider', () => {
         services={{
           clock: () => new Date(2026, 5, 10, 12, 0, 0),
           createProgressRepository: () => repo,
+          createAuthService: () => new InMemoryAuthService(),
         }}
       >
         <ProgressProbe />
@@ -105,6 +107,7 @@ describe('ProgressProvider', () => {
         services={{
           clock: () => new Date(2026, 5, 10, 12, 0, 0),
           createProgressRepository: () => repo,
+          createAuthService: () => new InMemoryAuthService(),
         }}
       >
         <ProgressProbe />
