@@ -1,15 +1,8 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type PointerEvent,
-  type ReactElement,
-  type ReactNode,
-} from 'react';
+import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { VisuallyHidden } from '@/components/ui/VisuallyHidden';
 
-export type FlipCardShape = 'arch' | 'block';
+export type FlipCardSize = 'hero' | 'compact';
 
 export interface FlipCardProps {
   readonly flipped: boolean;
@@ -19,24 +12,17 @@ export interface FlipCardProps {
   readonly label: string;
   readonly announceFront: string;
   readonly announceBack: string;
-  readonly shape?: FlipCardShape;
+  readonly size?: FlipCardSize;
   readonly className?: string;
 }
 
-const FLIP_DURATION_MS = 760;
+const FLIP_DURATION_MS = 520;
 
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return false;
   }
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-function supportsPointerLight(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false;
-  }
-  return window.matchMedia('(hover: hover) and (pointer: fine)').matches && !prefersReducedMotion();
 }
 
 export function FlipCard({
@@ -47,22 +33,17 @@ export function FlipCard({
   label,
   announceFront,
   announceBack,
-  shape = 'block',
+  size = 'compact',
   className,
 }: FlipCardProps): ReactElement {
   const [isFlipping, setIsFlipping] = useState(false);
   const [announcement, setAnnouncement] = useState('');
-  const stageRef = useRef<HTMLDivElement | null>(null);
   const flipTimerRef = useRef<number | null>(null);
-  const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
       if (flipTimerRef.current !== null) {
         window.clearTimeout(flipTimerRef.current);
-      }
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
       }
     };
   }, []);
@@ -85,44 +66,15 @@ export function FlipCard({
     onFlippedChange(nextFlipped);
   };
 
-  const handlePointerMove = (event: PointerEvent<HTMLDivElement>): void => {
-    if (!supportsPointerLight() || rafRef.current !== null) {
-      return;
-    }
-
-    const clientX = event.clientX;
-    const clientY = event.clientY;
-    rafRef.current = window.requestAnimationFrame(() => {
-      rafRef.current = null;
-      const stage = stageRef.current;
-      if (!stage) {
-        return;
-      }
-      const rect = stage.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) {
-        return;
-      }
-      const xPercent = ((clientX - rect.left) / rect.width) * 100;
-      const yPercent = ((clientY - rect.top) / rect.height) * 100;
-      stage.style.setProperty('--pointer-x', `${xPercent.toFixed(1)}%`);
-      stage.style.setProperty('--pointer-y', `${yPercent.toFixed(1)}%`);
-    });
-  };
-
-  const shapeRadiusClass = shape === 'arch' ? 'rounded-arch' : 'rounded-stone';
-  const aspectClass = shape === 'arch' ? 'aspect-5/8' : 'aspect-4/5';
+  const aspectClass = size === 'hero' ? 'aspect-4/5' : 'aspect-5/4';
 
   return (
-    <div
-      ref={stageRef}
-      onPointerMove={handlePointerMove}
-      className={clsx('flip-stage relative z-(--z-card) w-full max-w-md', className)}
-    >
-      {/* Separate non-rotating cast shadow layer so the top-left light stays fixed */}
+    <div className={clsx('flip-stage relative z-(--z-card) w-full max-w-(--card-max)', className)}>
+      {/* Separate non-rotating shadow layer for subtle mid-flip elevation lift */}
       <div
         aria-hidden="true"
         data-flipping={isFlipping ? 'true' : 'false'}
-        className={clsx('flip-shadow-layer', shapeRadiusClass)}
+        className="flip-shadow-layer rounded-card"
       />
 
       <div
@@ -132,24 +84,15 @@ export function FlipCard({
         <div
           inert={flipped}
           aria-hidden={flipped || undefined}
-          className={clsx('flip-face flip-face-front relative flex flex-col', shapeRadiusClass)}
+          className="flip-face flip-face-front rounded-card relative flex flex-col"
         >
           {front}
-          <div
-            aria-hidden="true"
-            className={clsx('pointer-light-layer overflow-hidden', shapeRadiusClass)}
-          />
-          <div
-            aria-hidden="true"
-            data-active={isFlipping ? 'true' : 'false'}
-            className={clsx('flip-sheen overflow-hidden', shapeRadiusClass)}
-          />
         </div>
 
         <div
           inert={!flipped}
           aria-hidden={!flipped || undefined}
-          className={clsx('flip-face flip-face-back relative flex flex-col', shapeRadiusClass)}
+          className="flip-face flip-face-back rounded-card relative flex flex-col"
         >
           {back}
         </div>
@@ -160,7 +103,7 @@ export function FlipCard({
         aria-label={label}
         aria-pressed={flipped}
         onClick={handleToggle}
-        className={clsx('absolute inset-0 z-10 cursor-pointer bg-transparent', shapeRadiusClass)}
+        className="rounded-card absolute inset-0 z-10 cursor-pointer bg-transparent"
       />
 
       <VisuallyHidden role="status" aria-live="polite" aria-atomic="true">

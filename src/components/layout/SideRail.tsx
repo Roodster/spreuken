@@ -9,15 +9,15 @@ export function SideRail(): ReactElement {
   return (
     <aside
       data-testid="side-rail"
-      className="border-vein bg-marble-raised pr-f4 fixed inset-y-0 left-0 z-(--z-nav) flex w-(--rail-w) flex-col justify-between border-r pt-[calc(var(--spacing-f5)+env(safe-area-inset-top))] pb-[calc(var(--spacing-f4)+env(safe-area-inset-bottom))] pl-[calc(var(--spacing-f4)+env(safe-area-inset-left))]"
+      className="border-border bg-surface fixed inset-y-0 left-0 z-(--z-nav) flex w-(--rail-w) flex-col justify-between border-r pt-[calc(1.5rem+env(safe-area-inset-top))] pr-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pl-[calc(1rem+env(safe-area-inset-left))]"
     >
-      <div className="gap-f5 flex flex-col">
-        <div className="px-f2">
+      <div className="flex flex-col gap-8">
+        <div className="px-3">
           <Wordmark size="md" />
         </div>
 
         <nav aria-label={nl.nav.label}>
-          <ul className="gap-f2 flex flex-col">
+          <ul className="flex flex-col gap-1">
             {NAV_DESTINATIONS.map((item) => {
               const Icon = item.icon;
               return (
@@ -27,26 +27,15 @@ export function SideRail(): ReactElement {
                     end={item.end}
                     className={({ isActive }) =>
                       clsx(
-                        't-ui gap-f3 rounded-stone px-f3 py-f2 ease-stone flex min-h-12 items-center font-medium transition-colors duration-(--dur-press)',
+                        't-ui ease-standard flex min-h-11 items-center gap-3 rounded-md px-3 py-2 transition-colors duration-(--dur-fast)',
                         isActive
-                          ? 'bg-marble-sunken text-lapis font-semibold'
-                          : 'text-ink-muted hover:bg-marble hover:text-ink',
+                          ? 'bg-accent-soft text-accent font-medium'
+                          : 'text-text-muted hover:bg-surface-sub hover:text-text',
                       )
                     }
                   >
-                    {({ isActive }) => (
-                      <>
-                        <span
-                          className={clsx(
-                            'inline-flex size-9 shrink-0 items-center justify-center',
-                            isActive && 'recess rounded-arch bg-marble-raised',
-                          )}
-                        >
-                          <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
-                        </span>
-                        <span>{item.label}</span>
-                      </>
-                    )}
+                    <Icon size={20} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
+                    <span>{item.label}</span>
                   </NavLink>
                 </li>
               );
@@ -55,8 +44,8 @@ export function SideRail(): ReactElement {
         </nav>
       </div>
 
-      <div className="border-vein px-f2 pt-f3 border-t">
-        <p className="t-ui-sm text-ink-muted">{nl.app.tagline}</p>
+      <div className="border-border border-t px-3 pt-4">
+        <p className="t-ui-sm text-text-muted">{nl.app.tagline}</p>
       </div>
     </aside>
   );

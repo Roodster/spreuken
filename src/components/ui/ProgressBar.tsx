@@ -22,10 +22,10 @@ export function ProgressBar({
   const fillVars = { '--progress-ratio': String(ratio) } as CSSProperties;
 
   return (
-    <div className={clsx('gap-f1 flex flex-col', className)}>
-      <div className="gap-f2 flex items-center justify-between">
-        <span className="t-ui-sm text-ink-muted">{label}</span>
-        {valueText ? <span className="t-ui-sm text-ink">{valueText}</span> : null}
+    <div className={clsx('flex flex-col gap-1.5', className)}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="t-ui-sm text-text-muted">{label}</span>
+        {valueText ? <span className="t-ui-sm text-text tabular-nums">{valueText}</span> : null}
       </div>
       <div
         role="progressbar"
@@ -34,10 +34,10 @@ export function ProgressBar({
         aria-valuemax={safeMax}
         aria-valuenow={clamped}
         aria-valuetext={valueText}
-        className="recess rounded-chip bg-marble-sunken h-3 w-full overflow-hidden"
+        className="rounded-pill bg-surface-sub h-2 w-full overflow-hidden"
       >
         <div
-          className="hatch bg-lapis ease-stone h-full w-full origin-left scale-x-(--progress-ratio) transition-transform duration-(--dur-fade)"
+          className="rounded-pill bg-accent ease-standard h-full w-full origin-left scale-x-(--progress-ratio) transition-transform duration-(--dur-base)"
           style={fillVars}
         />
       </div>

@@ -10,8 +10,8 @@ export interface IconButtonProps extends Omit<ComponentPropsWithRef<'button'>, '
 }
 
 const VARIANT_CLASSES: Readonly<Record<IconButtonVariant, string>> = {
-  ghost: 'bg-transparent text-ink hover:bg-marble-sunken press',
-  secondary: 'bg-marble-raised text-ink relief-sm border-edge hover:bg-marble press',
+  ghost: 'bg-transparent text-text-muted hover:bg-surface-sub hover:text-text press',
+  secondary: 'bg-surface text-text border border-border shadow-elev-sm hover:bg-surface-sub press',
 };
 
 export function IconButton({
@@ -29,9 +29,9 @@ export function IconButton({
       aria-label={label}
       disabled={disabled}
       className={clsx(
-        'rounded-stone inline-flex size-11 shrink-0 cursor-pointer items-center justify-center',
+        'inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md',
         VARIANT_CLASSES[variant],
-        disabled && 'hatch cursor-not-allowed opacity-55 shadow-none',
+        disabled && 'cursor-not-allowed opacity-45 shadow-none',
         className,
       )}
       {...props}

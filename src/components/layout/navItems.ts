@@ -1,4 +1,4 @@
-import { Hammer, Landmark, SlidersHorizontal, Sun, type LucideIcon } from 'lucide-react';
+import { BookOpen, Layers, SlidersHorizontal, Sun, type LucideIcon } from 'lucide-react';
 import { nl } from '@/i18n/nl';
 
 export interface NavDestination {
@@ -10,7 +10,7 @@ export interface NavDestination {
 
 export const NAV_DESTINATIONS: readonly NavDestination[] = [
   { to: '/', label: nl.nav.today, icon: Sun, end: true },
-  { to: '/alle', label: nl.nav.all, icon: Landmark },
-  { to: '/oefenen', label: nl.nav.practice, icon: Hammer },
+  { to: '/alle', label: nl.nav.all, icon: BookOpen },
+  { to: '/oefenen', label: nl.nav.practice, icon: Layers },
   { to: '/instellingen', label: nl.nav.settings, icon: SlidersHorizontal },
 ];

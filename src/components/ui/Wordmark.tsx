@@ -13,31 +13,42 @@ export function Wordmark({ size = 'md', className }: WordmarkProps): ReactElemen
   const isSmall = size === 'sm';
 
   return (
-    <span className={clsx('gap-f2 text-ink inline-flex items-center', className)}>
-      <svg
-        width={isSmall ? 24 : 30}
-        height={isSmall ? 28 : 34}
-        viewBox="0 0 28 32"
-        fill="none"
+    <span className={clsx('text-text inline-flex items-center gap-2.5', className)}>
+      <span
         aria-hidden="true"
-        className="text-lapis shrink-0"
+        className={clsx(
+          'bg-accent text-on-accent inline-flex shrink-0 items-center justify-center rounded-sm',
+          isSmall ? 'size-5.5' : 'size-7',
+        )}
       >
-        <path
-          d="M3 29V14C3 7.925 7.925 3 14 3C20.075 3 25 7.925 25 14V29H3Z"
-          stroke="currentColor"
-          strokeWidth="1.5"
-        />
-        <path
-          d="M17.5 12.2C17.1 10.7 15.8 9.8 14 9.8C12 9.8 10.6 10.9 10.6 12.4C10.6 14 12.1 14.7 14.2 15.3C16.5 16 18 16.9 18 19C18 21.1 16.2 22.4 13.8 22.4C11.7 22.4 10.2 21.4 9.7 19.7"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-      </svg>
+        <svg
+          width={isSmall ? 14 : 18}
+          height={isSmall ? 14 : 18}
+          viewBox="0 0 20 20"
+          fill="none"
+          aria-hidden="true"
+        >
+          <rect
+            x="3"
+            y="2.5"
+            width="10"
+            height="13"
+            rx="2"
+            stroke="currentColor"
+            strokeWidth="1.75"
+          />
+          <path
+            d="M8.5 6.5H15C16.1046 6.5 17 7.39543 17 8.5V15.5C17 16.6046 16.1046 17.5 15 17.5H9.5C8.39543 17.5 7.5 16.6046 7.5 15.5V7.5C7.5 6.94772 7.94772 6.5 8.5 6.5Z"
+            fill="var(--c-accent)"
+            stroke="currentColor"
+            strokeWidth="1.75"
+          />
+        </svg>
+      </span>
       <span
         className={clsx(
-          'font-inscription font-semibold tracking-widest uppercase',
-          isSmall ? 'text-sm' : 'text-lg',
+          'font-ui text-text font-semibold tracking-tight',
+          isSmall ? 'text-sm' : 'text-base',
         )}
       >
         {nl.app.name}

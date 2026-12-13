@@ -10,7 +10,7 @@ export default function NotFoundPage(): ReactElement {
   useDocumentTitle(nl.pages.notFound.title);
 
   return (
-    <div className="gap-f5 flex flex-col">
+    <div className="flex flex-col gap-6">
       <PageHeader eyebrow={nl.pages.notFound.eyebrow} title={nl.pages.notFound.title} />
       <EmptyState
         title={nl.pages.notFound.title}

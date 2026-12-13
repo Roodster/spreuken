@@ -1,18 +1,18 @@
 import type { ComponentPropsWithoutRef, ReactElement } from 'react';
 import { clsx } from 'clsx';
 
-export type SurfaceVariant = 'raised' | 'sunken' | 'paper';
+export type SurfaceVariant = 'elevated' | 'subtle' | 'plain';
 
 export interface SurfaceProps extends ComponentPropsWithoutRef<'div'> {
   readonly variant?: SurfaceVariant;
 }
 
 const VARIANT_CLASSES: Readonly<Record<SurfaceVariant, string>> = {
-  raised: 'bg-marble-raised text-ink relief-md',
-  sunken: 'bg-marble-sunken text-ink recess',
-  paper: 'bg-paper text-paper-ink relief-md',
+  elevated: 'bg-surface text-text border border-border shadow-elev-sm',
+  subtle: 'bg-surface-sub text-text border border-border',
+  plain: 'bg-surface text-text border border-border',
 };
 
-export function Surface({ variant = 'raised', className, ...props }: SurfaceProps): ReactElement {
-  return <div className={clsx('rounded-stone', VARIANT_CLASSES[variant], className)} {...props} />;
+export function Surface({ variant = 'elevated', className, ...props }: SurfaceProps): ReactElement {
+  return <div className={clsx('rounded-lg', VARIANT_CLASSES[variant], className)} {...props} />;
 }

@@ -21,7 +21,7 @@ export function AppShell({ children }: AppShellProps): ReactElement {
     <div className="min-h-dvh">
       <a
         href="#main"
-        className="t-ui focus:top-f3 focus:left-f3 focus:rounded-stone focus:bg-lapis focus:px-f4 focus:py-f2 focus:text-on-lapis focus:shadow-relief-md sr-only focus:not-sr-only focus:fixed focus:z-(--z-toast) focus:font-semibold"
+        className="t-ui focus:bg-accent focus:text-on-accent focus:shadow-elev-md sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-(--z-toast) focus:rounded-md focus:px-4 focus:py-2 focus:font-medium"
       >
         {nl.nav.skipToContent}
       </a>
@@ -39,8 +39,8 @@ export function AppShell({ children }: AppShellProps): ReactElement {
           key={pathname}
           className={
             isDesktop
-              ? 'animate-route-enter mx-auto max-w-6xl pt-[calc(var(--gutter)+env(safe-area-inset-top))] pr-[calc(var(--gutter)+env(safe-area-inset-right))] pb-[calc(var(--spacing-f5)+env(safe-area-inset-bottom))] pl-[calc(var(--gutter)+env(safe-area-inset-left))]'
-              : 'animate-route-enter mx-auto max-w-6xl pt-[calc(var(--gutter)+env(safe-area-inset-top))] pr-[calc(var(--gutter)+env(safe-area-inset-right))] pb-[calc(var(--nav-h)+env(safe-area-inset-bottom)+var(--spacing-f4))] pl-[calc(var(--gutter)+env(safe-area-inset-left))]'
+              ? 'animate-route-enter mx-auto max-w-(--content-max) pt-[calc(var(--gutter)+env(safe-area-inset-top))] pr-[calc(var(--gutter)+env(safe-area-inset-right))] pb-[calc(2rem+env(safe-area-inset-bottom))] pl-[calc(var(--gutter)+env(safe-area-inset-left))]'
+              : 'animate-route-enter mx-auto max-w-(--content-max) pt-[calc(var(--gutter)+env(safe-area-inset-top))] pr-[calc(var(--gutter)+env(safe-area-inset-right))] pb-[calc(var(--nav-h)+env(safe-area-inset-bottom)+1.5rem)] pl-[calc(var(--gutter)+env(safe-area-inset-left))]'
           }
         >
           {children ?? <Outlet />}

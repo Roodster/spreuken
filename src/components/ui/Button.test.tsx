@@ -32,6 +32,6 @@ describe('Button', () => {
       </Button>,
     );
     expect(btn).toBeDisabled();
-    expect(btn.className).toContain('hatch');
+    expect(btn.className).toContain('opacity-45');
   });
 });

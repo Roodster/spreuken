@@ -1,6 +1,5 @@
 import type { ReactElement } from 'react';
 import { clsx } from 'clsx';
-import { Ornament } from '@/components/ui/Ornament';
 
 export interface PageHeaderProps {
   readonly eyebrow: string;
@@ -11,13 +10,12 @@ export interface PageHeaderProps {
 
 export function PageHeader({ eyebrow, title, subtitle, className }: PageHeaderProps): ReactElement {
   return (
-    <header className={clsx('gap-f2 flex flex-col', className)}>
-      <p className="t-inscription">{eyebrow}</p>
-      <h1 tabIndex={-1} className="t-title text-ink focus:outline-none">
+    <header className={clsx('flex flex-col gap-1.5', className)}>
+      <p className="t-eyebrow">{eyebrow}</p>
+      <h1 tabIndex={-1} className="t-title text-text focus:outline-none">
         {title}
       </h1>
-      {subtitle ? <p className="t-ui text-ink-muted max-w-xl">{subtitle}</p> : null}
-      <Ornament className="mt-f2 max-w-xs" />
+      {subtitle ? <p className="t-ui text-text-muted max-w-xl">{subtitle}</p> : null}
     </header>
   );
 }

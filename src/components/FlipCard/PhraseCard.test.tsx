@@ -15,14 +15,14 @@ describe('PhraseCard', () => {
     });
 
     const { container, rerender } = render(
-      <PhraseCard phrase={phrase} flipped={false} onFlippedChange={vi.fn()} shape="arch" />,
+      <PhraseCard phrase={phrase} flipped={false} onFlippedChange={vi.fn()} size="hero" />,
     );
 
-    expect(screen.getByText(nl.phraseType.idiom.singular)).toBeInTheDocument();
-    expect(screen.getByText(phrase.text)).toBeInTheDocument();
+    expect(screen.getAllByText(nl.phraseType.idiom.singular).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(phrase.text).length).toBeGreaterThanOrEqual(1);
     await expectNoAxeViolations(container);
 
-    rerender(<PhraseCard phrase={phrase} flipped onFlippedChange={vi.fn()} shape="arch" />);
+    rerender(<PhraseCard phrase={phrase} flipped onFlippedChange={vi.fn()} size="hero" />);
 
     expect(screen.getByText(nl.card.meaning)).toBeInTheDocument();
     expect(screen.getByText(phrase.meaning)).toBeInTheDocument();

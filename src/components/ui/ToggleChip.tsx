@@ -28,16 +28,16 @@ export function ToggleChip({
         }
       }}
       className={clsx(
-        't-ui gap-f2 rounded-chip px-f4 py-f2 press inline-flex min-h-11 cursor-pointer items-center justify-center font-medium',
+        't-ui press rounded-pill inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 border px-3.5 py-2',
         pressed
-          ? 'recess border-lapis bg-marble-sunken text-lapis font-semibold'
-          : 'relief-sm border-edge bg-marble-raised text-ink hover:bg-marble',
-        disabled && 'hatch cursor-not-allowed opacity-55 shadow-none',
+          ? 'border-accent bg-accent-soft text-accent font-medium'
+          : 'border-border bg-surface text-text-muted hover:border-border-strong hover:text-text',
+        disabled && 'cursor-not-allowed opacity-45 shadow-none',
         className,
       )}
       {...props}
     >
-      {pressed ? <Check size={16} strokeWidth={1.5} aria-hidden="true" /> : null}
+      {pressed ? <Check size={16} strokeWidth={1.75} aria-hidden="true" /> : null}
       <span>{children}</span>
     </button>
   );

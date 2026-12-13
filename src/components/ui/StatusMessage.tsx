@@ -14,8 +14,8 @@ export interface StatusMessageProps {
 }
 
 const TONE_ICON_CLASSES: Readonly<Record<StatusTone, string>> = {
-  info: 'text-lapis',
-  success: 'text-verdigris',
+  info: 'text-accent',
+  success: 'text-success',
   error: 'text-danger',
 };
 
@@ -23,11 +23,11 @@ function renderToneIcon(tone: StatusTone): ReactElement {
   const iconClass = clsx('shrink-0', TONE_ICON_CLASSES[tone]);
   switch (tone) {
     case 'success':
-      return <CheckCircle2 size={20} strokeWidth={1.5} aria-hidden="true" className={iconClass} />;
+      return <CheckCircle2 size={18} strokeWidth={1.75} aria-hidden="true" className={iconClass} />;
     case 'error':
-      return <AlertCircle size={20} strokeWidth={1.5} aria-hidden="true" className={iconClass} />;
+      return <AlertCircle size={18} strokeWidth={1.75} aria-hidden="true" className={iconClass} />;
     case 'info':
-      return <Info size={20} strokeWidth={1.5} aria-hidden="true" className={iconClass} />;
+      return <Info size={18} strokeWidth={1.75} aria-hidden="true" className={iconClass} />;
   }
 }
 
@@ -44,17 +44,17 @@ export function StatusMessage({
       role={isError ? 'alert' : 'status'}
       aria-live={isError ? undefined : 'polite'}
       className={clsx(
-        'relief-md gap-f3 rounded-stone border-vein bg-marble-raised px-f4 py-f2 text-ink flex items-center justify-between border',
+        'border-border bg-surface text-text shadow-elev-md flex items-center justify-between gap-3 rounded-lg border px-4 py-3',
         className,
       )}
     >
-      <div className="gap-f2 flex items-center">
+      <div className="flex items-center gap-2.5">
         {renderToneIcon(tone)}
         <p className="t-ui">{message}</p>
       </div>
       {onDismiss ? (
         <IconButton label={nl.common.dismissNotification} variant="ghost" onClick={onDismiss}>
-          <X size={20} strokeWidth={1.5} aria-hidden="true" />
+          <X size={18} strokeWidth={1.75} aria-hidden="true" />
         </IconButton>
       ) : null}
     </div>

@@ -8,7 +8,7 @@ import { RouteHydrateFallback } from './RouteHydrateFallback';
  * Builds the application route tree:
  * - Today stays in the main chunk for instant first render.
  * - Browse, Detail, Practice, Settings and NotFound are lazy chunks with a shared error boundary.
- * - `/design` (Bottega) is included only during development and tree-shaken from production builds.
+ * - `/design` (Helder design workshop) is included only during development and tree-shaken from production builds.
  */
 export function createAppRoutes(): RouteObject[] {
   const devRoutes: RouteObject[] = import.meta.env.DEV

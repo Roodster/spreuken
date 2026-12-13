@@ -46,7 +46,7 @@ export function Toast({
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
       className={clsx(
-        'inset-x-f4 lg:bottom-f5 fixed bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom)+var(--spacing-f3))] z-(--z-toast) mx-auto max-w-md',
+        'fixed inset-x-4 bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom)+1rem)] z-(--z-toast) mx-auto max-w-md lg:bottom-6',
         className,
       )}
     >

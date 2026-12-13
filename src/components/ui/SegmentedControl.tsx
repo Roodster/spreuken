@@ -68,7 +68,7 @@ export function SegmentedControl<T extends string>({
       role="radiogroup"
       aria-label={label}
       className={clsx(
-        'relief-sm gap-f1 rounded-stone bg-marble-raised p-f1 inline-flex flex-wrap',
+        'border-border bg-surface-sub inline-flex flex-wrap gap-1 rounded-lg border p-1',
         className,
       )}
     >
@@ -87,10 +87,10 @@ export function SegmentedControl<T extends string>({
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => handleKeyDown(event, index)}
             className={clsx(
-              't-ui gap-f2 rounded-chip px-f3 py-f2 ease-stone inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center transition-colors duration-(--dur-press)',
+              't-ui ease-standard inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-md px-3 py-2 transition-colors duration-(--dur-fast)',
               isSelected
-                ? 'recess bg-marble-sunken text-lapis font-semibold'
-                : 'text-ink-muted hover:text-ink',
+                ? 'bg-surface text-text shadow-elev-sm font-medium'
+                : 'text-text-muted hover:text-text',
             )}
           >
             {option.icon}

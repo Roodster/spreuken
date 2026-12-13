@@ -36,18 +36,23 @@ export function TextField({
   const showClear = isSearch && typeof value === 'string' && value.length > 0 && Boolean(onClear);
 
   return (
-    <div className={clsx('gap-f1 flex flex-col', className)}>
-      <label htmlFor={inputId} className={labelHidden ? 'sr-only' : 't-ui text-ink font-medium'}>
+    <div className={clsx('flex flex-col gap-1.5', className)}>
+      <label htmlFor={inputId} className={labelHidden ? 'sr-only' : 't-ui text-text font-medium'}>
         {label}
       </label>
       <div
         className={clsx(
-          'recess gap-f2 rounded-stone bg-marble-sunken px-f3 flex min-h-11 items-center border',
-          error ? 'border-danger' : 'border-edge',
+          'bg-surface ease-standard focus-within:border-accent flex min-h-12 items-center gap-2 rounded-md border px-3 transition-colors duration-(--dur-fast)',
+          error ? 'border-danger' : 'border-border-strong/60',
         )}
       >
         {isSearch ? (
-          <Search size={20} strokeWidth={1.5} aria-hidden="true" className="text-edge shrink-0" />
+          <Search
+            size={18}
+            strokeWidth={1.75}
+            aria-hidden="true"
+            className="text-text-muted shrink-0"
+          />
         ) : null}
         <input
           id={inputId}
@@ -55,23 +60,23 @@ export function TextField({
           value={value}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
-          className="text-ink placeholder:text-ink-muted min-h-11 w-full bg-transparent text-base focus:outline-none"
+          className="text-text placeholder:text-text-muted min-h-11 w-full bg-transparent text-base focus:outline-none"
           {...props}
         />
         {showClear && onClear ? (
           <IconButton label={clearLabel} variant="ghost" onClick={onClear}>
-            <X size={20} strokeWidth={1.5} aria-hidden="true" />
+            <X size={18} strokeWidth={1.75} aria-hidden="true" />
           </IconButton>
         ) : null}
       </div>
       {hint ? (
-        <p id={hintId} className="t-ui-sm text-ink-muted">
+        <p id={hintId} className="t-ui-sm text-text-muted">
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} role="alert" className="t-ui-sm gap-f1 text-danger flex items-center">
-          <AlertCircle size={16} strokeWidth={1.5} aria-hidden="true" className="shrink-0" />
+        <p id={errorId} role="alert" className="t-ui-sm text-danger flex items-center gap-1.5">
+          <AlertCircle size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
           <span>{error}</span>
         </p>
       ) : null}

@@ -9,9 +9,9 @@ export function TabBar(): ReactElement {
     <nav
       aria-label={nl.nav.label}
       data-testid="tab-bar"
-      className="relief-md border-vein bg-marble-raised fixed inset-x-0 bottom-0 z-(--z-nav) border-t pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]"
+      className="border-border bg-surface fixed inset-x-0 bottom-0 z-(--z-nav) border-t pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]"
     >
-      <ul className="px-f2 mx-auto flex h-(--nav-h) max-w-lg items-center justify-around">
+      <ul className="mx-auto flex h-(--nav-h) max-w-lg items-center justify-around px-2">
         {NAV_DESTINATIONS.map((item) => {
           const Icon = item.icon;
           return (
@@ -21,8 +21,8 @@ export function TabBar(): ReactElement {
                 end={item.end}
                 className={({ isActive }) =>
                   clsx(
-                    'gap-f1 rounded-stone px-f2 py-f1 ease-stone flex min-h-14 min-w-16 flex-col items-center justify-center transition-colors duration-(--dur-press)',
-                    isActive ? 'text-lapis' : 'text-ink-muted hover:text-ink',
+                    'ease-standard flex min-h-14 min-w-16 flex-col items-center justify-center gap-1 rounded-md px-2 py-1 transition-colors duration-(--dur-fast)',
+                    isActive ? 'text-accent' : 'text-text-muted hover:text-text',
                   )
                 }
               >
@@ -30,11 +30,11 @@ export function TabBar(): ReactElement {
                   <>
                     <span
                       className={clsx(
-                        'ease-stone inline-flex h-8 w-10 items-center justify-center transition-shadow duration-(--dur-press)',
-                        isActive && 'recess rounded-arch bg-marble-sunken',
+                        'rounded-pill ease-standard inline-flex h-7 w-12 items-center justify-center transition-colors duration-(--dur-fast)',
+                        isActive && 'bg-accent-soft',
                       )}
                     >
-                      <Icon size={24} strokeWidth={1.5} aria-hidden="true" />
+                      <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
                     </span>
                     <span className="t-ui-sm">{item.label}</span>
                   </>

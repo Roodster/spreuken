@@ -18,16 +18,19 @@ export function EmptyState({
   className,
 }: EmptyStateProps): ReactElement {
   return (
-    <div className={clsx('hatch rounded-stone border-vein p-f1 border', className)}>
-      <div className="gap-f3 rounded-stone bg-marble-raised p-f5 flex flex-col items-center text-center">
-        <h2 className="t-heading text-ink">{title}</h2>
-        {description ? <p className="t-ui text-ink-muted max-w-md">{description}</p> : null}
-        {actionLabel && onAction ? (
-          <Button variant="primary" onClick={onAction} className="mt-f2">
-            {actionLabel}
-          </Button>
-        ) : null}
-      </div>
+    <div
+      className={clsx(
+        'rounded-card border-border-strong/50 bg-surface flex flex-col items-center gap-3 border border-dashed px-6 py-10 text-center',
+        className,
+      )}
+    >
+      <h2 className="t-heading text-text">{title}</h2>
+      {description ? <p className="t-ui text-text-muted max-w-md">{description}</p> : null}
+      {actionLabel && onAction ? (
+        <Button variant="primary" onClick={onAction} className="mt-2">
+          {actionLabel}
+        </Button>
+      ) : null}
     </div>
   );
 }

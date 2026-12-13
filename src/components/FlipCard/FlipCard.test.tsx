@@ -20,7 +20,7 @@ function ControlledFlipCard({
       label="Draai de kaart om"
       announceFront="Spreuk getoond"
       announceBack="Betekenis getoond: uitleg"
-      shape="arch"
+      size="hero"
     />
   );
 }

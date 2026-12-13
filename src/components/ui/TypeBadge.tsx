@@ -3,22 +3,20 @@ import { clsx } from 'clsx';
 import type { PhraseType } from '@/domain/phrase';
 import { nl } from '@/i18n/nl';
 
-export interface KeystoneProps {
+export interface TypeBadgeProps {
   readonly type: PhraseType;
   readonly className?: string;
 }
 
-export function Keystone({ type, className }: KeystoneProps): ReactElement {
-  const label = nl.phraseType[type].singular;
-
+export function TypeBadge({ type, className }: TypeBadgeProps): ReactElement {
   return (
     <span
       className={clsx(
-        't-inscription relief-sm rounded-chip bg-marble-raised px-f3 py-f1 text-ink-muted inline-flex items-center justify-center',
+        't-eyebrow rounded-pill border-border bg-surface-sub text-text-muted inline-flex items-center border px-2.5 py-1',
         className,
       )}
     >
-      {label}
+      {nl.phraseType[type].singular}
     </span>
   );
 }

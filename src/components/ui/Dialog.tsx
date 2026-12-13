@@ -71,22 +71,19 @@ export function Dialog({
         onClose();
       }}
       className={clsx(
-        'scultura-dialog relief-lg rounded-stone bg-marble-raised text-ink m-auto w-full max-w-md p-0',
+        'helder-dialog rounded-card border-border bg-surface text-text shadow-elev-lg m-auto w-full max-w-md border p-6',
         className,
       )}
     >
-      <div className="hatch border-vein h-2 w-full border-b" aria-hidden="true" />
-      <div className="p-f4">
-        <div className="gap-f3 flex items-start justify-between">
-          <h2 id={titleId} className="t-heading text-ink">
-            {title}
-          </h2>
-          <IconButton label={nl.common.close} variant="ghost" onClick={onClose}>
-            <X size={20} strokeWidth={1.5} aria-hidden="true" />
-          </IconButton>
-        </div>
-        <div className="mt-f3">{children}</div>
+      <div className="flex items-start justify-between gap-4">
+        <h2 id={titleId} className="t-heading text-text">
+          {title}
+        </h2>
+        <IconButton label={nl.common.close} variant="ghost" onClick={onClose}>
+          <X size={18} strokeWidth={1.75} aria-hidden="true" />
+        </IconButton>
       </div>
+      <div className="mt-4">{children}</div>
     </dialog>
   );
 }

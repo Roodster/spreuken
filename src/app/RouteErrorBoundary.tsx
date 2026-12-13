@@ -16,7 +16,7 @@ export function RouteErrorBoundary({ onRetry }: ErrorPanelProps): ReactElement {
   };
 
   return (
-    <div className="py-f6 mx-auto max-w-lg">
+    <div className="mx-auto max-w-lg py-12">
       <EmptyState
         title={nl.errors.title}
         description={nl.errors.text}
