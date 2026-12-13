@@ -356,13 +356,15 @@
 @media (forced-colors: active) {
   .flip-face,
   .helder-dialog,
+  .daily-navigator,
   button,
   a {
     box-shadow: none;
   }
 
   .flip-face,
-  .helder-dialog {
+  .helder-dialog,
+  .daily-navigator {
     border: 1px solid CanvasText;
   }
 

@@ -126,6 +126,113 @@ test.describe('R04 user journeys and accessibility', () => {
     );
   });
 
+  test('Journey E: Daily history navigator steps backward, returns to today, and clamps future URLs', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const heading = page.locator('main h1');
+    const nav = page.getByRole('navigation', { name: 'Dagnavigatie' });
+    const prevBtn = nav.getByRole('button', { name: 'Vorige dag' });
+    const nextBtn = nav.getByRole('button', { name: 'Volgende dag' });
+    const cardPhrase = page.locator('.flip-face-front p').first();
+
+    await expect(heading).toHaveText('Vandaag');
+    await expect(prevBtn).toBeEnabled();
+    await expect(nextBtn).toBeDisabled();
+
+    const todayPhraseText = (await cardPhrase.textContent()) ?? '';
+    expect(todayPhraseText.length).toBeGreaterThan(0);
+
+    // Step back 1 day -> yesterday
+    await prevBtn.click();
+    await expect(heading).toHaveText('Gisteren');
+    await expect(page).toHaveURL(/\?dag=\d{4}-\d{2}-\d{2}$/);
+    await expect(nextBtn).toBeEnabled();
+    await expect(nav.getByRole('button', { name: 'Terug naar vandaag' })).toBeVisible();
+    const yesterdayPhraseText = (await cardPhrase.textContent()) ?? '';
+    expect(yesterdayPhraseText).not.toBe(todayPhraseText);
+
+    // Step back 2 more days
+    await prevBtn.click();
+    await expect(page.getByText('2 dagen geleden')).toBeVisible();
+    const twoDaysAgoText = (await cardPhrase.textContent()) ?? '';
+    expect(twoDaysAgoText).not.toBe(yesterdayPhraseText);
+
+    await prevBtn.click();
+    await expect(page.getByText('3 dagen geleden')).toBeVisible();
+
+    // Step forward one day at a time back to today
+    await nextBtn.click();
+    await expect(page.getByText('2 dagen geleden')).toBeVisible();
+
+    await nextBtn.click();
+    await expect(heading).toHaveText('Gisteren');
+
+    await nextBtn.click();
+    await expect(heading).toHaveText('Vandaag');
+    await expect(nextBtn).toBeDisabled();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(cardPhrase).toHaveText(todayPhraseText);
+
+    // Verify ArrowRight cannot advance into the future
+    await page.keyboard.press('ArrowRight');
+    await expect(heading).toHaveText('Vandaag');
+    await expect(nextBtn).toBeDisabled();
+
+    // Step back 3 days and return directly via "Terug naar vandaag"
+    await prevBtn.click();
+    await prevBtn.click();
+    await prevBtn.click();
+    await expect(page.getByText('3 dagen geleden')).toBeVisible();
+
+    await nav.getByRole('button', { name: 'Terug naar vandaag' }).click();
+    await expect(heading).toHaveText('Vandaag');
+    await expect(nextBtn).toBeDisabled();
+    await expect(page).toHaveURL(/\/$/);
+
+    // Direct navigation to a future date clamps immediately to today
+    await page.goto('/?dag=2099-01-01');
+    await expect(heading).toHaveText('Vandaag');
+    await expect(nextBtn).toBeDisabled();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test('Daily history navigator has zero horizontal scroll at 320px and passes Axe in light & dark modes', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await page.goto('/');
+
+      const nav = page.getByRole('navigation', { name: 'Dagnavigatie' });
+      await expect(nav).toBeVisible();
+
+      const todayOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      );
+      expect(todayOverflow, `Horizontal overflow on today at 320px (${colorScheme})`).toBe(true);
+
+      const todayResults = await new AxeBuilder({ page }).analyze();
+      expect(todayResults.violations).toEqual([]);
+
+      await nav.getByRole('button', { name: 'Vorige dag' }).click();
+      await expect(nav.getByRole('button', { name: 'Terug naar vandaag' })).toBeVisible();
+
+      const historyOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      );
+      expect(historyOverflow, `Horizontal overflow on history at 320px (${colorScheme})`).toBe(
+        true,
+      );
+
+      const historyResults = await new AxeBuilder({ page }).analyze();
+      expect(historyResults.violations).toEqual([]);
+    }
+  });
+
   test('Axe WCAG scan passes on every route in light & dark mode with reduced motion', async ({
     page,
   }) => {

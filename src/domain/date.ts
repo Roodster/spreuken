@@ -99,3 +99,18 @@ export function addDays(key: string, days: number): string {
 export function previousDateKey(key: string): string {
   return addDays(key, -1);
 }
+
+/**
+ * Returns the YYYY-MM-DD date key for the calendar day immediately following the given key.
+ */
+export function nextDateKey(key: string): string {
+  return addDays(key, 1);
+}
+
+/**
+ * Returns the signed integer calendar-day difference (`toKey - fromKey`) without DST drift.
+ * Positive when `toKey` is after `fromKey`, `0` when equal, negative when `toKey` is before `fromKey`.
+ */
+export function diffCalendarDays(fromKey: string, toKey: string): number {
+  return dateKeyToDayNumber(toKey) - dateKeyToDayNumber(fromKey);
+}

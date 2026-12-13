@@ -16,6 +16,7 @@ import { Toast } from '@/components/ui/Toast';
 import { ToggleChip } from '@/components/ui/ToggleChip';
 import { TypeBadge } from '@/components/ui/TypeBadge';
 import { Wordmark } from '@/components/ui/Wordmark';
+import { DailyNavigator } from '@/features/today/DailyNavigator';
 import { nl } from '@/i18n/nl';
 
 const COUNT_OPTIONS = [
@@ -110,6 +111,32 @@ export function ComponentsSection(): ReactElement {
           <StreakBadge days={7} />
           <Wordmark size="sm" />
           <Wordmark size="md" />
+        </div>
+
+        <Divider />
+
+        <div className="flex flex-col gap-3">
+          <p className="t-eyebrow">{nl.today.historyNav}</p>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <DailyNavigator
+              label={`${nl.today.historyNav} (${nl.today.title})`}
+              isToday
+              canGoNext={false}
+              centerLabel="Vandaag · 13 dec"
+              onPrevious={() => undefined}
+              onNext={() => undefined}
+              onReturnToToday={() => undefined}
+            />
+            <DailyNavigator
+              label={`${nl.today.historyNav} (${nl.today.yesterday})`}
+              isToday={false}
+              canGoNext
+              centerLabel={nl.today.yesterday}
+              onPrevious={() => undefined}
+              onNext={() => undefined}
+              onReturnToToday={() => undefined}
+            />
+          </div>
         </div>
 
         <Divider />

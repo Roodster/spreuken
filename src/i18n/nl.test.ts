@@ -6,6 +6,10 @@ describe('nl string formatting helpers', () => {
     expect(nl.streak.days(1)).toBe('1 dag op rij');
     expect(nl.streak.days(2)).toBe('2 dagen op rij');
     expect(nl.today.streakExtended(3)).toBe('Mooi: dag 3 op rij.');
+    expect(nl.today.daysAgo(3)).toBe('3 dagen geleden');
+    expect(nl.today.announceDate('Gisteren, zaterdag 12 december')).toBe(
+      'Spreuk van Gisteren, zaterdag 12 december',
+    );
 
     expect(nl.browse.total(0)).toBe('0 spreuken');
     expect(nl.browse.total(1)).toBe('1 spreuk');

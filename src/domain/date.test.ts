@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, dateKeyToDayNumber, isValidDateKey, previousDateKey, toDateKey } from './date';
+import {
+  addDays,
+  dateKeyToDayNumber,
+  diffCalendarDays,
+  isValidDateKey,
+  nextDateKey,
+  previousDateKey,
+  toDateKey,
+} from './date';
 
 describe('date domain utilities', () => {
   describe('toDateKey', () => {
@@ -73,6 +81,39 @@ describe('date domain utilities', () => {
     it('throws on invalid key or non-integer days', () => {
       expect(() => addDays('bad', 1)).toThrow(RangeError);
       expect(() => addDays('2026-01-01', 1.5)).toThrow(RangeError);
+    });
+  });
+
+  describe('nextDateKey', () => {
+    it('steps forward across normal days, month-end, leap days, and year rollovers', () => {
+      expect(nextDateKey('2026-06-15')).toBe('2026-06-16');
+      expect(nextDateKey('2026-01-31')).toBe('2026-02-01');
+      expect(nextDateKey('2024-02-28')).toBe('2024-02-29');
+      expect(nextDateKey('2024-02-29')).toBe('2024-03-01');
+      expect(nextDateKey('2025-02-28')).toBe('2025-03-01');
+      expect(nextDateKey('2026-12-31')).toBe('2027-01-01');
+    });
+
+    it('throws on an invalid date key', () => {
+      expect(() => nextDateKey('2026-02-30')).toThrow(RangeError);
+    });
+  });
+
+  describe('diffCalendarDays', () => {
+    it('returns zero, positive, and negative day differences across DST and leap years', () => {
+      expect(diffCalendarDays('2026-06-15', '2026-06-15')).toBe(0);
+      expect(diffCalendarDays('2026-06-15', '2026-06-18')).toBe(3);
+      expect(diffCalendarDays('2026-06-18', '2026-06-15')).toBe(-3);
+      expect(diffCalendarDays('2026-03-28', '2026-03-31')).toBe(3);
+      expect(diffCalendarDays('2026-10-24', '2026-10-27')).toBe(3);
+      expect(diffCalendarDays('2024-02-28', '2024-03-01')).toBe(2);
+      expect(diffCalendarDays('2025-02-28', '2025-03-01')).toBe(1);
+      expect(diffCalendarDays('2025-12-31', '2026-01-01')).toBe(1);
+    });
+
+    it('throws when either key is invalid', () => {
+      expect(() => diffCalendarDays('bad', '2026-06-15')).toThrow(RangeError);
+      expect(() => diffCalendarDays('2026-06-15', '2026-02-30')).toThrow(RangeError);
     });
   });
 });
