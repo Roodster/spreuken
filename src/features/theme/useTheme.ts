@@ -12,8 +12,8 @@ export interface ThemeContextValue {
 export const THEME_STORAGE_KEY = 'spreuken:theme';
 
 export const THEME_COLORS: Readonly<Record<ResolvedTheme, string>> = {
-  light: '#f3efe8',
-  dark: '#12100d',
+  light: '#f8f9fb',
+  dark: '#0b0d11',
 };
 
 export const ThemeContext = createContext<ThemeContextValue | null>(null);

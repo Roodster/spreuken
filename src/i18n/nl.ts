@@ -110,12 +110,18 @@ export const nl = {
     favorites: (n: number): string => `Favorieten: ${String(n)}`,
     longestStreak: (n: number): string =>
       `Langste reeks: ${String(n)} ${n === 1 ? 'dag' : 'dagen'}`,
+    dataHeading: 'Gegevens',
+    resetDescription: 'Wis al je gekende spreuken, favorieten en reeks op dit apparaat.',
+    resetButton: 'Voortgang wissen',
+    resetTitle: 'Voortgang wissen?',
+    resetConfirmText:
+      'Al je gekende spreuken, favorieten en je reeks worden verwijderd. Je thema blijft behouden.',
+    resetConfirm: 'Ja, wis voortgang',
+    resetSuccess: 'Je voortgang is gewist.',
     aboutHeading: 'Over Spreuken',
     aboutText:
       'Spreuken helpt je Nederlandse spreekwoorden, gezegden en uitdrukkingen te leren, elke dag een beetje.',
     version: (v: string): string => `Versie ${v}`,
-    quote: 'Ik zag de engel in het marmer en beitelde tot ik hem bevrijd had.',
-    quoteSource: 'toegeschreven aan Michelangelo',
   },
   errors: {
     title: 'Er ging iets mis',
@@ -125,7 +131,7 @@ export const nl = {
   pages: {
     today: { eyebrow: 'Dagelijkse kaart', title: 'Vandaag' },
     all: { eyebrow: 'Bibliotheek', title: 'Alle spreuken' },
-    practice: { eyebrow: 'Atelier', title: 'Oefenen' },
+    practice: { eyebrow: 'Oefensessie', title: 'Oefenen' },
     settings: { eyebrow: 'Voorkeuren', title: 'Instellingen' },
     notFound: {
       eyebrow: '404',
@@ -135,17 +141,17 @@ export const nl = {
     },
   },
   design: {
-    eyebrow: 'Werkplaats',
-    title: 'Bottega',
-    subtitle: 'Scultura — materialen, licht, typografie en componenten',
+    eyebrow: 'Helder',
+    title: 'Ontwerpsysteem',
+    subtitle: 'Helder — kleuren, typografie, componenten en interactie',
     sections: {
       theme: 'Thema',
       colours: 'Kleurpalet & contrast',
       typography: 'Typografie',
-      spacing: 'Fibonacci-ruimte',
-      elevation: 'Reliëf & diepte',
+      radii: 'Hoekstralen',
+      elevation: 'Diepte & schaduwen',
       components: 'Componenten',
-      cards: 'Kaarten — steen & disegno',
+      cards: 'Kaarten — voor- & achterkant',
       motion: 'Beweging',
     },
     replayMotion: 'Herhaal opkomst',

@@ -1,14 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Spreuken">
-  <rect width="64" height="64" rx="14" fill="#1e293b" />
-  <text
-    x="32"
-    y="44"
-    text-anchor="middle"
-    font-family="system-ui, -apple-system, sans-serif"
-    font-size="36"
-    font-weight="700"
-    fill="#f8fafc"
-  >
-    S
-  </text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Spreuken">
+  <rect width="64" height="64" rx="16" fill="#0f141e" />
+  <rect x="16" y="15" width="26" height="34" rx="5" stroke="#f2f4f8" stroke-width="3.2" />
+  <rect x="26" y="21" width="22" height="28" rx="4" fill="#0f141e" stroke="#7ea6ff" stroke-width="3.2" />
+  <line x1="32" y1="31" x2="42" y2="31" stroke="#f2f4f8" stroke-width="2.8" stroke-linecap="round" />
+  <line x1="32" y1="38" x2="39" y2="38" stroke="#f2f4f8" stroke-width="2.8" stroke-linecap="round" />
 </svg>

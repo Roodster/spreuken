@@ -50,7 +50,7 @@ function contrastRatio(hexA: string, hexB: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-describe('Scultura design token WCAG contrast ratios', () => {
+describe('Helder design token WCAG contrast ratios', () => {
   const tokens = parseHexColorTokens(tokensCss);
 
   function getHex(name: string, mode: 'light' | 'dark'): string {
@@ -59,26 +59,28 @@ describe('Scultura design token WCAG contrast ratios', () => {
     return pair ? pair[mode] : '#000000';
   }
 
-  const grounds = ['c-marble', 'c-marble-raised', 'c-marble-sunken'] as const;
+  const grounds = ['c-bg', 'c-surface', 'c-surface-sub'] as const;
 
   const requirements: readonly {
     readonly fg: string;
     readonly bg: string;
     readonly min: number;
   }[] = [
-    ...grounds.map((bg) => ({ fg: 'c-ink', bg, min: 7 })),
-    ...grounds.map((bg) => ({ fg: 'c-ink-muted', bg, min: 4.5 })),
-    ...grounds.map((bg) => ({ fg: 'c-edge', bg, min: 3 })),
-    ...grounds.map((bg) => ({ fg: 'c-lapis', bg, min: 4.5 })),
-    { fg: 'c-on-lapis', bg: 'c-lapis', min: 4.5 },
-    { fg: 'c-on-lapis', bg: 'c-lapis-hover', min: 4.5 },
-    { fg: 'c-on-lapis', bg: 'c-lapis-pressed', min: 4.5 },
-    ...grounds.map((bg) => ({ fg: 'c-sanguine', bg, min: 4.5 })),
-    ...grounds.map((bg) => ({ fg: 'c-verdigris', bg, min: 4.5 })),
+    ...grounds.map((bg) => ({ fg: 'c-text', bg, min: 7 })),
+    ...grounds.map((bg) => ({ fg: 'c-text-muted', bg, min: 4.5 })),
+    ...grounds.map((bg) => ({ fg: 'c-border-strong', bg, min: 3 })),
+    ...grounds.map((bg) => ({ fg: 'c-accent', bg, min: 4.5 })),
+    { fg: 'c-accent', bg: 'c-accent-soft', min: 4.5 },
+    { fg: 'c-accent', bg: 'c-card-back', min: 4.5 },
+    { fg: 'c-on-accent', bg: 'c-accent', min: 4.5 },
+    { fg: 'c-on-accent', bg: 'c-accent-hover', min: 4.5 },
+    { fg: 'c-on-accent', bg: 'c-accent-pressed', min: 4.5 },
+    ...grounds.map((bg) => ({ fg: 'c-warm', bg, min: 4.5 })),
+    ...grounds.map((bg) => ({ fg: 'c-success', bg, min: 4.5 })),
     ...grounds.map((bg) => ({ fg: 'c-danger', bg, min: 4.5 })),
-    { fg: 'c-sanguine', bg: 'c-paper', min: 4.5 },
-    { fg: 'c-paper-ink', bg: 'c-paper', min: 7 },
-    { fg: 'c-paper-ink-muted', bg: 'c-paper', min: 4.5 },
+    { fg: 'c-warm', bg: 'c-card-back', min: 4.5 },
+    { fg: 'c-card-back-text', bg: 'c-card-back', min: 7 },
+    { fg: 'c-card-back-muted', bg: 'c-card-back', min: 4.5 },
   ];
 
   it.each(['light', 'dark'] as const)(

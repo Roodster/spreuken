@@ -85,6 +85,8 @@ describe('ThemeProvider', () => {
     expect(screen.getByTestId('pref')).toHaveTextContent('system');
     expect(screen.getByTestId('resolved')).toHaveTextContent('light');
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
+    expect(THEME_COLORS.light).toBe('#f8f9fb');
+    expect(THEME_COLORS.dark).toBe('#0b0d11');
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe(
       THEME_COLORS.light,
     );
@@ -122,6 +124,8 @@ describe('ThemeProvider', () => {
 
     expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('system');
+    expect(THEME_COLORS.light).toBe('#f8f9fb');
+    expect(THEME_COLORS.dark).toBe('#0b0d11');
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe(
       THEME_COLORS.light,
     );
