@@ -26,10 +26,11 @@ Why **Firebase Authentication on the Spark plan** fits Spreuken's constraints:
 
 ## 4. Out of scope
 
-- Saving or syncing progress in Cloud Firestore (`users/{uid}`), merging guest progress on sign-in, and expanded user preferences (`preferredTypes`, `practiceCount`) — all covered in **R06**.
+- Saving or syncing progress in Cloud Firestore (`users/{uid}`) and merging guest progress on sign-in — covered in **R06**.
+- Choosing which expression types appear on a daily basis (`settings.dailyTypes`) — covered in **R07**.
 - Phone/SMS authentication, Apple/GitHub/Microsoft OAuth providers, email-link (passwordless) redirects, or profile avatar/name editing.
 - Anonymous Firebase Auth accounts (unauthenticated users remain local guests with zero Firebase network calls).
-- PWA service worker, install prompts, or offline precaching (R07).
+- PWA service worker, install prompts, or offline precaching (R08).
 - Hosting any custom API or Cloud Functions.
 
 ---
