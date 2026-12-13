@@ -61,7 +61,7 @@ test.describe('AppShell navigation, theming and responsive layout', () => {
     await page.reload();
 
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#12100d');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0b0d11');
   });
 
   test('has no horizontal overflow at 320px viewport width and loads fonts locally only', async ({

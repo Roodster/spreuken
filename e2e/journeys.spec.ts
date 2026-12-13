@@ -89,8 +89,7 @@ test.describe('R04 user journeys and accessibility', () => {
 
     // Card 1: flip via Enter, mark missed via ArrowLeft
     const firstFlip = page.getByRole('button', { name: 'Draai de kaart om' });
-    await firstFlip.focus();
-    await page.keyboard.press('Enter');
+    await firstFlip.press('Enter');
     await expect(firstFlip).toHaveAttribute('aria-pressed', 'true');
     await page.keyboard.press('ArrowLeft');
 
@@ -98,8 +97,7 @@ test.describe('R04 user journeys and accessibility', () => {
     for (let card = 2; card <= 5; card += 1) {
       await expect(page.getByText(`${String(card)} van 5`)).toBeVisible();
       const flip = page.getByRole('button', { name: 'Draai de kaart om' });
-      await flip.focus();
-      await page.keyboard.press('Space');
+      await flip.press('Space');
       await expect(flip).toHaveAttribute('aria-pressed', 'true');
       await page.keyboard.press('ArrowRight');
     }
@@ -117,11 +115,11 @@ test.describe('R04 user journeys and accessibility', () => {
 
     await page.getByRole('radio', { name: 'Donker' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#12100d');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0b0d11');
 
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#12100d');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#0b0d11');
     await expect(page.getByRole('radio', { name: 'Donker' })).toHaveAttribute(
       'aria-checked',
       'true',
