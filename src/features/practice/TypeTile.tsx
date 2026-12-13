@@ -15,10 +15,10 @@ export function TypeTile({ type, count, selected, onToggle }: TypeTileProps): Re
   return (
     <label
       className={clsx(
-        'press gap-f2 rounded-stone p-f4 has-[:focus-visible]:outline-lapis relative flex min-h-22 cursor-pointer flex-col justify-between has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3',
+        'press ease-standard has-[:focus-visible]:outline-accent relative flex min-h-22 cursor-pointer flex-col justify-between gap-2 rounded-lg border p-4 transition-colors duration-(--dur-fast) has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2',
         selected
-          ? 'recess border-lapis bg-marble-sunken text-lapis'
-          : 'relief-md border-vein bg-marble-raised text-ink hover:bg-marble',
+          ? 'border-accent bg-accent-soft/60 text-accent'
+          : 'border-border bg-surface text-text shadow-elev-sm hover:border-border-strong',
       )}
     >
       <input
@@ -27,21 +27,23 @@ export function TypeTile({ type, count, selected, onToggle }: TypeTileProps): Re
         onChange={() => onToggle(type)}
         className="sr-only"
       />
-      <div className="gap-f2 flex items-start justify-between">
-        <span className={clsx('t-heading', selected ? 'text-lapis' : 'text-ink')}>
+      <div className="flex items-start justify-between gap-2">
+        <span className={clsx('t-heading', selected ? 'text-accent' : 'text-text')}>
           {nl.phraseType[type].plural}
         </span>
         <span
           aria-hidden="true"
           className={clsx(
-            'rounded-chip inline-flex size-6 shrink-0 items-center justify-center border',
-            selected ? 'border-lapis bg-lapis text-on-lapis' : 'border-edge bg-transparent',
+            'inline-flex size-5 shrink-0 items-center justify-center rounded-sm border',
+            selected
+              ? 'border-accent bg-accent text-on-accent'
+              : 'border-border-strong bg-transparent',
           )}
         >
-          {selected ? <Check size={16} strokeWidth={1.5} /> : null}
+          {selected ? <Check size={14} strokeWidth={1.75} /> : null}
         </span>
       </div>
-      <span className="t-ui-sm text-ink-muted">{nl.practice.available(count)}</span>
+      <span className="t-ui-sm text-text-muted tabular-nums">{nl.practice.available(count)}</span>
     </label>
   );
 }

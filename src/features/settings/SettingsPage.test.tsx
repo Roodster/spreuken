@@ -14,7 +14,7 @@ describe('SettingsPage', () => {
     document.documentElement.removeAttribute('data-theme');
   });
 
-  it('displays progress stats and syncs theme changes to data-theme and progress', async () => {
+  it('displays progress stats, syncs theme changes, and resets progress via destructive dialog', async () => {
     const user = userEvent.setup();
     const list = makePhrases(4);
     const first = list[0];
@@ -45,5 +45,16 @@ describe('SettingsPage', () => {
     await user.click(screen.getByRole('radio', { name: nl.theme.dark }));
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     expect(window.localStorage.getItem('spreuken:theme')).toBe('dark');
+
+    // Open destructive reset dialog and confirm
+    await user.click(screen.getByRole('button', { name: nl.settings.resetButton }));
+    expect(screen.getByRole('dialog', { name: nl.settings.resetTitle })).toHaveAttribute('open');
+    await user.click(screen.getByRole('button', { name: nl.settings.resetConfirm }));
+
+    expect(await screen.findByText(nl.settings.knownOf(0, 4))).toBeInTheDocument();
+    expect(screen.getByText(nl.settings.favorites(0))).toBeInTheDocument();
+    expect(screen.getByText(nl.settings.longestStreak(0))).toBeInTheDocument();
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(screen.getByText(nl.settings.resetSuccess)).toBeInTheDocument();
   });
 });

@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { Check, Heart } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Keystone } from '@/components/ui/Keystone';
 import { TextField } from '@/components/ui/TextField';
 import { ToggleChip } from '@/components/ui/ToggleChip';
+import { TypeBadge } from '@/components/ui/TypeBadge';
 import { VisuallyHidden } from '@/components/ui/VisuallyHidden';
 import { phrases as bundledPhrases } from '@/content/loadPhrases';
 import { PHRASE_TYPES, type Phrase, type PhraseType } from '@/domain/phrase';
@@ -34,23 +34,42 @@ export function BrowsePage({ phrasesList = bundledPhrases }: BrowsePageProps): R
     setQueryInput(filters.query);
   }
 
+  const debounceTimerRef = useRef<number | null>(null);
+
+  const cancelPendingSearchSync = (): void => {
+    if (debounceTimerRef.current !== null) {
+      window.clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+  };
+
   useEffect(() => {
     if (queryInput.trim() === filters.query.trim()) {
       return undefined;
     }
 
     const timer = window.setTimeout(() => {
-      const next = buildBrowseSearchParams({
-        ...filters,
-        query: queryInput,
-      });
-      setSearchParams(next, { replace: true });
+      debounceTimerRef.current = null;
+      setSearchParams(
+        (prev) => {
+          const current = parseBrowseFilters(prev);
+          return buildBrowseSearchParams({
+            ...current,
+            query: queryInput,
+          });
+        },
+        { replace: true },
+      );
     }, SEARCH_DEBOUNCE_MS);
+    debounceTimerRef.current = timer;
 
     return () => {
       window.clearTimeout(timer);
+      if (debounceTimerRef.current === timer) {
+        debounceTimerRef.current = null;
+      }
     };
-  }, [queryInput, filters, setSearchParams]);
+  }, [queryInput, filters.query, setSearchParams]);
 
   const knownSet = useMemo(
     () => new Set<string>(state.status === 'ready' ? state.progress.known : []),
@@ -69,26 +88,36 @@ export function BrowsePage({ phrasesList = bundledPhrases }: BrowsePageProps): R
   );
 
   const toggleType = (type: PhraseType): void => {
-    const nextTypes = filters.types.includes(type)
-      ? filters.types.filter((t) => t !== type)
-      : [...filters.types, type];
-    setSearchParams(buildBrowseSearchParams({ ...filters, query: queryInput, types: nextTypes }), {
-      replace: true,
-    });
+    cancelPendingSearchSync();
+    setSearchParams(
+      (prev) => {
+        const current = parseBrowseFilters(prev);
+        const nextTypes = current.types.includes(type)
+          ? current.types.filter((t) => t !== type)
+          : [...current.types, type];
+        return buildBrowseSearchParams({ ...current, query: queryInput, types: nextTypes });
+      },
+      { replace: true },
+    );
   };
 
   const toggleFavorites = (): void => {
+    cancelPendingSearchSync();
     setSearchParams(
-      buildBrowseSearchParams({
-        ...filters,
-        query: queryInput,
-        favoritesOnly: !filters.favoritesOnly,
-      }),
+      (prev) => {
+        const current = parseBrowseFilters(prev);
+        return buildBrowseSearchParams({
+          ...current,
+          query: queryInput,
+          favoritesOnly: !current.favoritesOnly,
+        });
+      },
       { replace: true },
     );
   };
 
   const clearFilters = (): void => {
+    cancelPendingSearchSync();
     setQueryInput('');
     setSearchParams(new URLSearchParams(), { replace: true });
   };
@@ -97,10 +126,10 @@ export function BrowsePage({ phrasesList = bundledPhrases }: BrowsePageProps): R
   const preservedSearch = queryString.length > 0 ? `?${queryString}` : '';
 
   return (
-    <div className="gap-f4 flex flex-col">
+    <div className="flex flex-col gap-5">
       <PageHeader eyebrow={nl.browse.total(phrasesList.length)} title={nl.browse.title} />
 
-      <div className="-mx-f2 gap-f3 border-vein bg-marble/95 px-f2 py-f3 sticky top-[env(safe-area-inset-top)] z-(--z-sticky) flex flex-col border-b">
+      <div className="border-border bg-bg/95 sticky top-[env(safe-area-inset-top)] z-(--z-sticky) -mx-2 flex flex-col gap-3 border-b px-2 py-3">
         <TextField
           type="search"
           label={nl.browse.searchLabel}
@@ -111,16 +140,13 @@ export function BrowsePage({ phrasesList = bundledPhrases }: BrowsePageProps): R
           value={queryInput}
           onChange={(event) => setQueryInput(event.target.value)}
           onClear={() => {
+            cancelPendingSearchSync();
             setQueryInput('');
             setSearchParams(buildBrowseSearchParams({ ...filters, query: '' }), { replace: true });
           }}
         />
 
-        <div
-          role="group"
-          aria-label={nl.browse.filterGroup}
-          className="gap-f2 pb-f1 flex overflow-x-auto"
-        >
+        <div role="group" aria-label={nl.browse.filterGroup} className="flex flex-wrap gap-2">
           {PHRASE_TYPES.map((type) => (
             <ToggleChip
               key={type}
@@ -136,12 +162,12 @@ export function BrowsePage({ phrasesList = bundledPhrases }: BrowsePageProps): R
             onPressedChange={toggleFavorites}
             className="shrink-0"
           >
-            <span className="gap-f1 inline-flex items-center">
+            <span className="inline-flex items-center gap-1.5">
               <Heart
-                size={16}
-                strokeWidth={1.5}
+                size={15}
+                strokeWidth={1.75}
                 aria-hidden="true"
-                className={filters.favoritesOnly ? 'fill-sanguine text-sanguine' : undefined}
+                className={filters.favoritesOnly ? 'fill-warm text-warm' : undefined}
               />
               <span>{nl.browse.favoritesOnly}</span>
             </span>
@@ -149,7 +175,7 @@ export function BrowsePage({ phrasesList = bundledPhrases }: BrowsePageProps): R
         </div>
       </div>
 
-      <p role="status" aria-live="polite" className="t-ui-sm text-ink-muted">
+      <p role="status" aria-live="polite" className="t-ui-sm text-text-muted tabular-nums">
         {nl.browse.results(filtered.length)}
       </p>
 
@@ -161,7 +187,7 @@ export function BrowsePage({ phrasesList = bundledPhrases }: BrowsePageProps): R
           onAction={clearFilters}
         />
       ) : (
-        <ul className="gap-f3 flex flex-col">
+        <ul className="divide-border border-border bg-surface shadow-elev-sm divide-y overflow-hidden rounded-lg border">
           {filtered.map((phrase) => {
             const isKnownPhrase = knownSet.has(phrase.id);
             const isFavoritePhrase = favoriteSet.has(phrase.id);
@@ -169,29 +195,29 @@ export function BrowsePage({ phrasesList = bundledPhrases }: BrowsePageProps): R
               <li key={phrase.id} className="list-virtual-item">
                 <Link
                   to={`/alle/${phrase.id}${preservedSearch}`}
-                  className="relief-sm press gap-f3 rounded-stone bg-marble-raised px-f4 py-f3 text-ink ease-stone hover:shadow-relief-md focus-visible:shadow-relief-md flex min-h-16 items-center justify-between transition-shadow duration-(--dur-press)"
+                  className="text-text ease-standard hover:bg-surface-sub/60 focus-visible:bg-surface-sub/60 flex min-h-14 items-center justify-between gap-4 px-4 py-3.5 transition-colors duration-(--dur-fast)"
                 >
-                  <div className="gap-f1 flex min-w-0 flex-1 flex-col">
-                    <span className="t-reading text-ink">{phrase.text}</span>
-                    <div>
-                      <Keystone type={phrase.type} />
+                  <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                    <span className="t-reading text-text">{phrase.text}</span>
+                    <div className="shrink-0">
+                      <TypeBadge type={phrase.type} />
                     </div>
                   </div>
 
-                  <div className="gap-f2 flex shrink-0 items-center">
+                  <div className="flex shrink-0 items-center gap-2">
                     {isKnownPhrase ? (
-                      <span className="text-verdigris inline-flex items-center">
-                        <Check size={20} strokeWidth={1.5} aria-hidden="true" />
+                      <span className="text-success inline-flex items-center">
+                        <Check size={18} strokeWidth={1.75} aria-hidden="true" />
                         <VisuallyHidden>{nl.browse.knownBadge}</VisuallyHidden>
                       </span>
                     ) : null}
                     {isFavoritePhrase ? (
-                      <span className="text-sanguine inline-flex items-center">
+                      <span className="text-warm inline-flex items-center">
                         <Heart
-                          size={20}
-                          strokeWidth={1.5}
+                          size={18}
+                          strokeWidth={1.75}
                           aria-hidden="true"
-                          className="fill-sanguine"
+                          className="fill-warm"
                         />
                         <VisuallyHidden>{nl.browse.favoriteBadge}</VisuallyHidden>
                       </span>

@@ -10,24 +10,24 @@ export interface SwatchToken {
 }
 
 const PAIRED_BACKGROUNDS: Readonly<Record<string, string>> = {
-  'c-marble': 'c-ink',
-  'c-marble-raised': 'c-ink',
-  'c-marble-sunken': 'c-ink',
-  'c-vein': 'c-marble',
-  'c-edge': 'c-marble',
-  'c-ink': 'c-marble',
-  'c-ink-muted': 'c-marble',
-  'c-lapis': 'c-marble',
-  'c-lapis-hover': 'c-on-lapis',
-  'c-lapis-pressed': 'c-on-lapis',
-  'c-on-lapis': 'c-lapis',
-  'c-sanguine': 'c-marble',
-  'c-gold': 'c-marble',
-  'c-verdigris': 'c-marble',
-  'c-danger': 'c-marble',
-  'c-paper': 'c-paper-ink',
-  'c-paper-ink': 'c-paper',
-  'c-paper-ink-muted': 'c-paper',
+  'c-bg': 'c-text',
+  'c-surface': 'c-text',
+  'c-surface-sub': 'c-text',
+  'c-border': 'c-bg',
+  'c-border-strong': 'c-bg',
+  'c-text': 'c-bg',
+  'c-text-muted': 'c-bg',
+  'c-accent': 'c-bg',
+  'c-accent-hover': 'c-on-accent',
+  'c-accent-pressed': 'c-on-accent',
+  'c-on-accent': 'c-accent',
+  'c-accent-soft': 'c-accent',
+  'c-warm': 'c-bg',
+  'c-success': 'c-bg',
+  'c-danger': 'c-bg',
+  'c-card-back': 'c-card-back-text',
+  'c-card-back-text': 'c-card-back',
+  'c-card-back-muted': 'c-card-back',
 };
 
 function toLinear(byte: number): number {
@@ -49,7 +49,7 @@ function contrastRatio(hexA: string, hexB: string): number {
 }
 
 /**
- * Parses colour tokens from tokens.css and computes light/dark WCAG contrast ratios.
+ * Parses Helder colour tokens from tokens.css and computes light/dark WCAG contrast ratios.
  */
 export function getSwatchTokens(): readonly SwatchToken[] {
   const raw = new Map<string, { readonly light: string; readonly dark: string }>();
@@ -68,7 +68,7 @@ export function getSwatchTokens(): readonly SwatchToken[] {
 
   const swatches: SwatchToken[] = [];
   for (const [name, pair] of raw.entries()) {
-    const pairedBg = PAIRED_BACKGROUNDS[name] ?? 'c-marble';
+    const pairedBg = PAIRED_BACKGROUNDS[name] ?? 'c-bg';
     const bgPair = raw.get(pairedBg) ?? pair;
     swatches.push({
       name,

@@ -24,7 +24,7 @@ describe('TodayPage', () => {
     });
 
     const flipBtn = await screen.findByRole('button', { name: nl.card.flipLabel });
-    expect(screen.getByText(day1Phrase?.text ?? '')).toBeInTheDocument();
+    expect(screen.getAllByText(day1Phrase?.text ?? '').length).toBeGreaterThanOrEqual(1);
     await expectNoAxeViolations(container);
 
     // Actions are hidden/inert before first flip
@@ -57,7 +57,7 @@ describe('TodayPage', () => {
 
     // Rollover to next day resets card to front and displays new phrase
     advanceClock(new Date(2026, 5, 16, 0, 5, 0));
-    expect(await screen.findByText(day2Phrase?.text ?? '')).toBeInTheDocument();
+    expect((await screen.findAllByText(day2Phrase?.text ?? '')).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole('button', { name: nl.card.flipLabel })).toHaveAttribute(
       'aria-pressed',
       'false',

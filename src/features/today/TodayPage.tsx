@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { TallyStreak } from '@/components/ui/TallyStreak';
+import { StreakBadge } from '@/components/ui/StreakBadge';
 import { VisuallyHidden } from '@/components/ui/VisuallyHidden';
 import { phrases as bundledPhrases } from '@/content/loadPhrases';
 import { getDailyPhrase } from '@/domain/dailyPick';
@@ -57,7 +57,6 @@ export function TodayPage({ phrasesList = bundledPhrases }: TodayPageProps): Rea
     statusMessage: '',
   });
 
-  // Reset card & announce politely when todayKey rolls over while the page stays open
   if (sessionState.dateKey !== todayKey) {
     setSessionState({
       dateKey: todayKey,
@@ -100,9 +99,9 @@ export function TodayPage({ phrasesList = bundledPhrases }: TodayPageProps): Rea
 
   if (state.status === 'loading') {
     return (
-      <div className="gap-f5 flex flex-col" aria-busy="true">
+      <div className="flex flex-col gap-6" aria-busy="true">
         <PageHeader eyebrow={dateEyebrow} title={nl.today.title} />
-        <Skeleton className="rounded-arch mx-auto aspect-5/8 w-full max-w-md" />
+        <Skeleton className="rounded-card mx-auto aspect-4/5 w-full max-w-(--card-max)" />
       </div>
     );
   }
@@ -113,7 +112,7 @@ export function TodayPage({ phrasesList = bundledPhrases }: TodayPageProps): Rea
 
   if (!phrase) {
     return (
-      <div className="gap-f5 flex flex-col">
+      <div className="flex flex-col gap-6">
         <PageHeader eyebrow={dateEyebrow} title={nl.today.title} />
         <EmptyState title={nl.today.emptyTitle} description={nl.today.emptyText} />
       </div>
@@ -146,20 +145,20 @@ export function TodayPage({ phrasesList = bundledPhrases }: TodayPageProps): Rea
   };
 
   const actionsBlock = (
-    <div className="gap-f4 flex flex-col">
+    <div className="flex flex-col gap-6">
       <div
         inert={!sessionState.hasFlipped}
         aria-hidden={!sessionState.hasFlipped || undefined}
         className={clsx(
-          'ease-stone min-h-24 transition-opacity duration-(--dur-fade)',
+          'ease-standard min-h-24 transition-opacity duration-(--dur-base)',
           sessionState.hasFlipped ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
       >
         <PhraseActions phraseId={phrase.id} />
       </div>
 
-      <div className="gap-f2 border-vein pt-f3 flex flex-wrap items-center justify-between border-t">
-        <p className="t-ui-sm text-ink-muted">{nl.today.tomorrow}</p>
+      <div className="border-border flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+        <p className="t-ui-sm text-text-muted">{nl.today.tomorrow}</p>
         <Button
           variant="ghost"
           onClick={() => {
@@ -173,14 +172,10 @@ export function TodayPage({ phrasesList = bundledPhrases }: TodayPageProps): Rea
   );
 
   return (
-    <div className="gap-f5 lg:gap-x-f6 lg:gap-y-f5 flex flex-col lg:grid lg:grid-cols-[1.618fr_1fr]">
-      <div className="gap-f3 lg:gap-f4 flex items-start justify-between lg:col-start-2 lg:row-start-1 lg:flex-col lg:justify-end lg:self-end">
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-10">
+      <div className="flex items-start justify-between gap-4 lg:col-start-2 lg:row-start-1 lg:flex-col lg:justify-end lg:gap-4 lg:self-end">
         <PageHeader eyebrow={dateEyebrow} title={nl.today.title} />
-        <TallyStreak
-          days={displayStreak}
-          animateNew={sessionState.animateStreak}
-          className="pt-f3 lg:pt-0"
-        />
+        <StreakBadge days={displayStreak} animateNew={sessionState.animateStreak} />
       </div>
 
       <div className="flex justify-center lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-center">
@@ -189,7 +184,7 @@ export function TodayPage({ phrasesList = bundledPhrases }: TodayPageProps): Rea
           phrase={phrase}
           flipped={sessionState.flipped}
           onFlippedChange={handleFlippedChange}
-          shape="arch"
+          size="hero"
           animateEntry
         />
       </div>

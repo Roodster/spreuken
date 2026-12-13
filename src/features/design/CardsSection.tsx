@@ -31,50 +31,50 @@ const SAMPLE_LONG: Phrase = {
 };
 
 export function CardsSection(): ReactElement {
-  const [archFlipped, setArchFlipped] = useState(false);
-  const [blockMedFlipped, setBlockMedFlipped] = useState(false);
-  const [blockLongFlipped, setBlockLongFlipped] = useState(false);
+  const [heroFlipped, setHeroFlipped] = useState(false);
+  const [compactMedFlipped, setCompactMedFlipped] = useState(false);
+  const [heroLongFlipped, setHeroLongFlipped] = useState(false);
   const [motionKey, setMotionKey] = useState(0);
 
   return (
-    <section className="gap-f4 flex flex-col">
-      <div className="gap-f3 flex flex-wrap items-center justify-between">
-        <h2 className="t-heading text-ink">{nl.design.sections.cards}</h2>
+    <section className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="t-heading text-text">{nl.design.sections.cards}</h2>
         <Button variant="secondary" onClick={() => setMotionKey((k) => k + 1)}>
           {nl.design.replayMotion}
         </Button>
       </div>
 
-      <div className="gap-f5 grid grid-cols-1 items-start lg:grid-cols-3">
-        <div className="gap-f2 flex flex-col items-center">
-          <p className="t-inscription">Arch · kort (lg)</p>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <div className="flex flex-col items-center gap-2">
+          <p className="t-eyebrow">Hero · kort (lg)</p>
           <PhraseCard
             key={motionKey}
             phrase={SAMPLE_SHORT}
-            flipped={archFlipped}
-            onFlippedChange={setArchFlipped}
-            shape="arch"
+            flipped={heroFlipped}
+            onFlippedChange={setHeroFlipped}
+            size="hero"
             animateEntry
           />
         </div>
 
-        <div className="gap-f2 flex flex-col items-center">
-          <p className="t-inscription">Block · middel (md)</p>
+        <div className="flex flex-col items-center gap-2">
+          <p className="t-eyebrow">Compact · middel (md)</p>
           <PhraseCard
             phrase={SAMPLE_MEDIUM}
-            flipped={blockMedFlipped}
-            onFlippedChange={setBlockMedFlipped}
-            shape="block"
+            flipped={compactMedFlipped}
+            onFlippedChange={setCompactMedFlipped}
+            size="compact"
           />
         </div>
 
-        <div className="gap-f2 flex flex-col items-center">
-          <p className="t-inscription">Arch · lang (sm)</p>
+        <div className="flex flex-col items-center gap-2">
+          <p className="t-eyebrow">Hero · lang (sm)</p>
           <PhraseCard
             phrase={SAMPLE_LONG}
-            flipped={blockLongFlipped}
-            onFlippedChange={setBlockLongFlipped}
-            shape="arch"
+            flipped={heroLongFlipped}
+            onFlippedChange={setHeroLongFlipped}
+            size="hero"
           />
         </div>
       </div>

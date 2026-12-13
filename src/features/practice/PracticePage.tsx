@@ -85,16 +85,16 @@ export function PracticePage({ phrasesList = bundledPhrases }: PracticePageProps
   };
 
   return (
-    <div className="gap-f5 mx-auto flex max-w-2xl flex-col">
+    <div className="mx-auto flex max-w-2xl flex-col gap-6">
       <PageHeader
         eyebrow={nl.pages.practice.eyebrow}
         title={nl.practice.title}
         subtitle={nl.practice.intro}
       />
 
-      <fieldset className="gap-f3 flex flex-col">
-        <legend className="t-inscription mb-f2">{nl.practice.typeLegend}</legend>
-        <div className="gap-f3 grid grid-cols-1 sm:grid-cols-3">
+      <fieldset className="flex flex-col gap-3">
+        <legend className="t-eyebrow mb-2">{nl.practice.typeLegend}</legend>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {PHRASE_TYPES.map((type) => (
             <TypeTile
               key={type}
@@ -107,8 +107,8 @@ export function PracticePage({ phrasesList = bundledPhrases }: PracticePageProps
         </div>
       </fieldset>
 
-      <fieldset className="gap-f3 flex flex-col">
-        <legend className="t-inscription mb-f2">{nl.practice.countLegend}</legend>
+      <fieldset className="flex flex-col gap-3">
+        <legend className="t-eyebrow mb-2">{nl.practice.countLegend}</legend>
         <SegmentedControl<CountOptionValue>
           label={nl.practice.countLegend}
           options={COUNT_OPTIONS}
@@ -118,8 +118,8 @@ export function PracticePage({ phrasesList = bundledPhrases }: PracticePageProps
         />
       </fieldset>
 
-      <div className="gap-f3 pt-f2 flex flex-col">
-        <p role="status" aria-live="polite" className="t-ui text-ink-muted">
+      <div className="flex flex-col gap-3 pt-2">
+        <p role="status" aria-live="polite" className="t-ui text-text-muted tabular-nums">
           {summaryText}
         </p>
 

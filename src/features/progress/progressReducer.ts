@@ -1,5 +1,6 @@
 import {
   completeDaily,
+  createEmptyProgress,
   pinDaily,
   recordSeen,
   setKnown,
@@ -31,6 +32,7 @@ export type ProgressAction =
   | { readonly type: 'completeDaily'; readonly dateKey: string }
   | { readonly type: 'setTheme'; readonly theme: ThemePreference }
   | { readonly type: 'pinDaily'; readonly pin: DailyPin }
+  | { readonly type: 'resetProgress' }
   | { readonly type: 'saveStart' }
   | { readonly type: 'saveSuccess' }
   | { readonly type: 'saveError' };
@@ -81,6 +83,8 @@ export function progressReducer(state: ProgressState, action: ProgressAction): P
       return applyDomainUpdate(state, (p) => setTheme(p, action.theme));
     case 'pinDaily':
       return applyDomainUpdate(state, (p) => pinDaily(p, action.pin));
+    case 'resetProgress':
+      return applyDomainUpdate(state, (p) => setTheme(createEmptyProgress(), p.settings.theme));
     case 'saveStart':
       return state.status === 'ready' ? { ...state, saveStatus: 'saving' } : state;
     case 'saveSuccess':

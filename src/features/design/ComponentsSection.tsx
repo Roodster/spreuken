@@ -2,18 +2,19 @@ import { useState, type ReactElement } from 'react';
 import { ChevronRight, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
+import { Divider } from '@/components/ui/Divider';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { IconButton } from '@/components/ui/IconButton';
-import { Keystone } from '@/components/ui/Keystone';
-import { Ornament } from '@/components/ui/Ornament';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatusMessage } from '@/components/ui/StatusMessage';
+import { StreakBadge } from '@/components/ui/StreakBadge';
 import { Surface } from '@/components/ui/Surface';
 import { TextField } from '@/components/ui/TextField';
 import { Toast } from '@/components/ui/Toast';
 import { ToggleChip } from '@/components/ui/ToggleChip';
+import { TypeBadge } from '@/components/ui/TypeBadge';
 import { Wordmark } from '@/components/ui/Wordmark';
 import { nl } from '@/i18n/nl';
 
@@ -32,21 +33,22 @@ export function ComponentsSection(): ReactElement {
   const [toastOpen, setToastOpen] = useState(false);
 
   return (
-    <section className="gap-f4 flex flex-col">
-      <h2 className="t-heading text-ink">{nl.design.sections.components}</h2>
+    <section className="flex flex-col gap-4">
+      <h2 className="t-heading text-text">{nl.design.sections.components}</h2>
 
-      <Surface variant="raised" className="gap-f5 p-f5 flex flex-col">
-        <div className="gap-f3 flex flex-wrap items-center">
+      <Surface variant="elevated" className="rounded-card flex flex-col gap-6 p-6">
+        <div className="flex flex-wrap items-center gap-3">
           <Button variant="primary">Primair</Button>
           <Button
             variant="primary"
             size="lg"
-            iconEnd={<ChevronRight size={20} strokeWidth={1.5} aria-hidden="true" />}
+            iconEnd={<ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />}
           >
             Groot
           </Button>
           <Button variant="secondary">Secundair</Button>
           <Button variant="ghost">Tekstknop</Button>
+          <Button variant="danger">Gevaar</Button>
           <Button variant="primary" loading>
             Laden
           </Button>
@@ -54,14 +56,19 @@ export function ComponentsSection(): ReactElement {
             Uitgeschakeld
           </Button>
           <IconButton label="Favoriet" variant="secondary">
-            <Heart size={20} strokeWidth={1.5} aria-hidden="true" className="text-sanguine" />
+            <Heart
+              size={18}
+              strokeWidth={1.75}
+              aria-hidden="true"
+              className="fill-warm text-warm"
+            />
           </IconButton>
           <IconButton label="Favoriet ghost" variant="ghost">
-            <Heart size={20} strokeWidth={1.5} aria-hidden="true" />
+            <Heart size={18} strokeWidth={1.75} aria-hidden="true" />
           </IconButton>
         </div>
 
-        <div className="gap-f3 flex flex-wrap items-center">
+        <div className="flex flex-wrap items-center gap-3">
           <ToggleChip pressed={chipSelected} onPressedChange={setChipSelected}>
             {nl.phraseType.proverb.plural}
           </ToggleChip>
@@ -79,7 +86,7 @@ export function ComponentsSection(): ReactElement {
           />
         </div>
 
-        <div className="gap-f4 grid grid-cols-1 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <TextField
             type="search"
             label="Zoeken in bibliotheek"
@@ -96,31 +103,32 @@ export function ComponentsSection(): ReactElement {
           />
         </div>
 
-        <div className="gap-f3 flex flex-wrap items-center">
-          <Keystone type="proverb" />
-          <Keystone type="saying" />
-          <Keystone type="idiom" />
+        <div className="flex flex-wrap items-center gap-3">
+          <TypeBadge type="proverb" />
+          <TypeBadge type="saying" />
+          <TypeBadge type="idiom" />
+          <StreakBadge days={7} />
           <Wordmark size="sm" />
           <Wordmark size="md" />
         </div>
 
-        <Ornament />
+        <Divider />
 
-        <div className="gap-f4 grid grid-cols-1 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <ProgressBar value={7} max={12} label="Gekende spreuken" valueText="7 / 12" />
-          <div className="gap-f2 flex flex-col">
+          <div className="flex flex-col gap-2">
             <Skeleton className="h-4 w-2/3" />
             <Skeleton className="h-10 w-full" />
           </div>
         </div>
 
-        <div className="gap-f3 flex flex-col">
-          <StatusMessage tone="info" message="Informatieve melding op verhoogd marmer." />
+        <div className="flex flex-col gap-3">
+          <StatusMessage tone="info" message="Informatieve melding op een helder oppervlak." />
           <StatusMessage tone="success" message="Spreuk gemarkeerd als gekend." />
           <StatusMessage tone="error" message="Verbinding mislukt. Probeer het opnieuw." />
         </div>
 
-        <div className="gap-f3 flex flex-wrap">
+        <div className="flex flex-wrap gap-3">
           <Button variant="secondary" onClick={() => setDialogOpen(true)}>
             {nl.design.openDialog}
           </Button>
@@ -129,10 +137,10 @@ export function ComponentsSection(): ReactElement {
           </Button>
         </div>
 
-        <Surface variant="paper" className="p-f4">
-          <p className="t-inscription text-sanguine">Surface · paper</p>
-          <p className="t-reading mt-f2 text-paper-ink">
-            IJzergalinkt op warm tekenpapier voor betekenis en voorbeeld.
+        <Surface variant="subtle" className="p-4">
+          <p className="t-eyebrow">Surface · subtle</p>
+          <p className="t-reading text-text mt-2">
+            Subtiel tonaal vlak met haarlijnrand voor rustige hiërarchie.
           </p>
         </Surface>
 
@@ -145,11 +153,11 @@ export function ComponentsSection(): ReactElement {
       </Surface>
 
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} title="Voorbeelddialoog">
-        <p className="t-ui text-ink-muted">
+        <p className="t-ui text-text-muted">
           Deze dialoog gebruikt het native &lt;dialog&gt;-element met focustrap en
           Escape-ondersteuning.
         </p>
-        <div className="mt-f4 gap-f2 flex justify-end">
+        <div className="mt-6 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setDialogOpen(false)}>
             {nl.common.cancel}
           </Button>
@@ -162,7 +170,7 @@ export function ComponentsSection(): ReactElement {
       <Toast
         open={toastOpen}
         tone="success"
-        message="Opgeslagen in de werkplaats."
+        message="Opgeslagen in het ontwerpsysteem."
         onDismiss={() => setToastOpen(false)}
       />
     </section>

@@ -109,7 +109,7 @@ export function PhraseDetailPage({
 
   if (!phrase) {
     return (
-      <div className="gap-f4 flex flex-col">
+      <div className="flex flex-col gap-4">
         <h1 tabIndex={-1} className="sr-only">
           {nl.browse.notFoundTitle}
         </h1>
@@ -136,13 +136,13 @@ export function PhraseDetailPage({
   };
 
   return (
-    <div className="gap-f5 mx-auto flex max-w-2xl flex-col">
-      <div className="gap-f3 flex items-center justify-between">
+    <div className="mx-auto flex max-w-2xl flex-col gap-6">
+      <div className="flex items-center justify-between gap-3">
         <Link
           to={backPath}
-          className="t-ui gap-f1 rounded-stone px-f2 text-lapis inline-flex min-h-11 items-center hover:underline"
+          className="t-ui text-accent hover:bg-surface-sub inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 font-medium"
         >
-          <ChevronLeft size={20} strokeWidth={1.5} aria-hidden="true" />
+          <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
           <span>{nl.browse.back}</span>
         </Link>
         <h1 tabIndex={-1} className="sr-only">
@@ -156,18 +156,18 @@ export function PhraseDetailPage({
           phrase={phrase}
           flipped={cardState.flipped}
           onFlippedChange={handleFlippedChange}
-          shape="block"
+          size="compact"
         />
       </div>
 
       <PhraseActions phraseId={phrase.id} />
 
-      <div className="gap-f3 border-vein pt-f4 flex items-center justify-between border-t">
+      <div className="border-border flex items-center justify-between gap-3 border-t pt-6">
         <Button
           variant="secondary"
           disabled={!previousPhrase}
           aria-keyshortcuts="ArrowLeft"
-          iconStart={<ChevronLeft size={20} strokeWidth={1.5} aria-hidden="true" />}
+          iconStart={<ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />}
           onClick={() => goToPhrase(previousPhrase)}
         >
           {nl.browse.previous}
@@ -177,7 +177,7 @@ export function PhraseDetailPage({
           variant="secondary"
           disabled={!nextPhrase}
           aria-keyshortcuts="ArrowRight"
-          iconEnd={<ChevronRight size={20} strokeWidth={1.5} aria-hidden="true" />}
+          iconEnd={<ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />}
           onClick={() => goToPhrase(nextPhrase)}
         >
           {nl.browse.next}

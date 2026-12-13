@@ -2,10 +2,10 @@ import type { ReactElement } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
-import { Keystone } from '@/components/ui/Keystone';
-import { Ornament } from '@/components/ui/Ornament';
+import { Divider } from '@/components/ui/Divider';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Surface } from '@/components/ui/Surface';
+import { TypeBadge } from '@/components/ui/TypeBadge';
 import { nl } from '@/i18n/nl';
 import type { PracticeSummaryData } from './practiceReducer';
 
@@ -18,11 +18,11 @@ export function PracticeSummary({ summary, onRetryMissed }: PracticeSummaryProps
   const navigate = useNavigate();
 
   return (
-    <div className="gap-f5 mx-auto flex max-w-2xl flex-col">
+    <div className="mx-auto flex max-w-2xl flex-col gap-6">
       <PageHeader eyebrow={nl.pages.practice.eyebrow} title={nl.practice.doneTitle} />
 
-      <Surface variant="raised" className="gap-f4 p-f5 flex flex-col">
-        <p className="t-title text-ink tabular-nums">
+      <Surface variant="elevated" className="rounded-card flex flex-col gap-4 p-6">
+        <p className="t-title text-text tabular-nums">
           {nl.practice.doneScore(summary.knownCount, summary.total)}
         </p>
 
@@ -33,28 +33,25 @@ export function PracticeSummary({ summary, onRetryMissed }: PracticeSummaryProps
           valueText={nl.practice.progress(summary.knownCount, summary.total)}
         />
 
-        {summary.allKnown ? (
-          <div className="gap-f3 pt-f2 flex flex-col">
-            <Ornament />
-            <p className="t-reading text-ink">{nl.practice.doneAll}</p>
-          </div>
-        ) : (
-          <p className="t-reading text-ink-muted">{nl.practice.doneFlavour}</p>
-        )}
+        <Divider />
+
+        <p className={summary.allKnown ? 't-reading text-text' : 't-reading text-text-muted'}>
+          {summary.allKnown ? nl.practice.doneAll : nl.practice.doneFlavour}
+        </p>
       </Surface>
 
       {summary.missed.length > 0 ? (
-        <section className="gap-f3 flex flex-col">
-          <h2 className="t-heading text-ink">{nl.practice.missedHeading}</h2>
-          <ul className="gap-f2 flex flex-col">
+        <section className="flex flex-col gap-3">
+          <h2 className="t-heading text-text">{nl.practice.missedHeading}</h2>
+          <ul className="divide-border border-border bg-surface shadow-elev-sm divide-y overflow-hidden rounded-lg border">
             {summary.missed.map((phrase) => (
               <li key={phrase.id}>
                 <Link
                   to={`/alle/${phrase.id}`}
-                  className="relief-sm press gap-f3 rounded-stone bg-marble-raised px-f4 py-f3 text-ink hover:shadow-relief-md flex min-h-14 items-center justify-between"
+                  className="text-text ease-standard hover:bg-surface-sub/60 flex min-h-14 items-center justify-between gap-4 px-4 py-3.5 transition-colors duration-(--dur-fast)"
                 >
-                  <span className="t-reading text-ink">{phrase.text}</span>
-                  <Keystone type={phrase.type} className="shrink-0" />
+                  <span className="t-reading text-text">{phrase.text}</span>
+                  <TypeBadge type={phrase.type} className="shrink-0" />
                 </Link>
               </li>
             ))}
@@ -62,14 +59,14 @@ export function PracticeSummary({ summary, onRetryMissed }: PracticeSummaryProps
         </section>
       ) : null}
 
-      <div className="gap-f3 flex flex-col">
+      <div className="flex flex-col gap-3">
         {summary.missed.length > 0 ? (
           <Button variant="primary" size="lg" fullWidth onClick={onRetryMissed}>
             {nl.practice.retryMissed}
           </Button>
         ) : null}
 
-        <div className="gap-f3 flex flex-wrap items-center">
+        <div className="flex flex-wrap items-center gap-3">
           <Button
             variant="secondary"
             onClick={() => {

@@ -1,6 +1,6 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createEmptyProgress, setKnown, toggleFavorite } from '@/domain/progress';
 import { nl } from '@/i18n/nl';
 import { expectNoAxeViolations } from '@/test/a11y';
@@ -31,6 +31,9 @@ const TEST_PHRASES = [
 ];
 
 describe('BrowsePage and PhraseDetailPage', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
   it('filters by query, type chips, and favorites with live result count and empty reset', async () => {
     const user = userEvent.setup();
     let progress = createEmptyProgress();
@@ -100,6 +103,30 @@ describe('BrowsePage and PhraseDetailPage', () => {
     // Back link preserves ?types=proverb,idiom
     await user.click(screen.getByRole('link', { name: nl.browse.back }));
     expect(await screen.findByText(nl.browse.results(2))).toBeInTheDocument();
+  });
+
+  it('keeps type filter active when clicked before search debounce finishes', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    renderWithProviders(null, {
+      initialEntries: ['/alle'],
+      routes: [{ path: '/alle', element: <BrowsePage phrasesList={TEST_PHRASES} /> }],
+    });
+
+    const search = await screen.findByRole('searchbox', { name: nl.browse.searchLabel });
+    await user.type(search, 'kat');
+
+    const idiomChip = screen.getByRole('button', { name: nl.phraseType.idiom.plural });
+    await user.click(idiomChip);
+    expect(idiomChip).toHaveAttribute('aria-pressed', 'true');
+
+    // Advance past the 200ms search debounce window to ensure no stale timer clobbers the type filter
+    act(() => {
+      vi.advanceTimersByTime(300);
+    });
+    expect(idiomChip).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(nl.browse.results(1))).toBeInTheDocument();
   });
 
   it('shows EmptyState on unknown phrase id', async () => {

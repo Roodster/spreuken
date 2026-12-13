@@ -183,14 +183,14 @@ export function PracticeSessionPage({
   };
 
   return (
-    <div className="gap-f5 mx-auto flex max-w-2xl flex-col">
+    <div className="mx-auto flex max-w-2xl flex-col gap-6">
       <h1 tabIndex={-1} className="sr-only">
         {nl.practice.title}
       </h1>
 
-      <div className="gap-f3 flex items-center">
+      <div className="flex items-center gap-4">
         <IconButton label={nl.practice.stop} variant="secondary" onClick={handleStopRequest}>
-          <X size={20} strokeWidth={1.5} aria-hidden="true" />
+          <X size={18} strokeWidth={1.75} aria-hidden="true" />
         </IconButton>
 
         <ProgressBar
@@ -203,12 +203,12 @@ export function PracticeSessionPage({
       </div>
 
       <div ref={cardRegionRef} className="flex justify-center">
-        <div key={currentPhrase.id} className="animate-practice-enter flex w-full justify-center">
+        <div key={currentPhrase.id} className="animate-card-enter flex w-full justify-center">
           <PhraseCard
             phrase={currentPhrase}
             flipped={state.flipped}
             onFlippedChange={(next) => dispatch({ type: 'flip', flipped: next })}
-            shape="block"
+            size="compact"
           />
         </div>
       </div>
@@ -217,11 +217,11 @@ export function PracticeSessionPage({
         inert={!state.flipped}
         aria-hidden={!state.flipped || undefined}
         className={clsx(
-          'gap-f3 ease-stone flex min-h-24 flex-col transition-opacity duration-(--dur-fade)',
+          'ease-standard flex min-h-24 flex-col gap-3 transition-opacity duration-(--dur-base)',
           state.flipped ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
       >
-        <div className="gap-f3 grid grid-cols-2">
+        <div className="grid grid-cols-2 gap-3">
           <Button
             variant="secondary"
             size="lg"
@@ -241,7 +241,7 @@ export function PracticeSessionPage({
         </div>
 
         {pointerKind === 'pointer' ? (
-          <p className="t-ui-sm text-ink-muted text-center">{nl.practice.shortcuts}</p>
+          <p className="t-ui-sm text-text-muted text-center">{nl.practice.shortcuts}</p>
         ) : null}
       </div>
 
@@ -250,8 +250,8 @@ export function PracticeSessionPage({
         onClose={() => setStopDialogOpen(false)}
         title={nl.practice.stopTitle}
       >
-        <p className="t-ui text-ink-muted">{nl.practice.stopText}</p>
-        <div className="mt-f4 gap-f2 flex justify-end">
+        <p className="t-ui text-text-muted">{nl.practice.stopText}</p>
+        <div className="mt-6 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setStopDialogOpen(false)}>
             {nl.practice.continue}
           </Button>

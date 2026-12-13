@@ -148,6 +148,10 @@ export function ProgressProvider({ repository, children }: ProgressProviderProps
     [dispatchAndPersist],
   );
 
+  const resetProgress = useCallback((): void => {
+    dispatchAndPersist({ type: 'resetProgress' });
+  }, [dispatchAndPersist]);
+
   return (
     <ProgressContext.Provider
       value={{
@@ -159,6 +163,7 @@ export function ProgressProvider({ repository, children }: ProgressProviderProps
         completeDaily,
         setTheme,
         pinDaily,
+        resetProgress,
       }}
     >
       {children}

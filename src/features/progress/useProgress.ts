@@ -11,6 +11,7 @@ export interface ProgressContextValue {
   readonly completeDaily: () => void;
   readonly setTheme: (theme: ThemePreference) => void;
   readonly pinDaily: (pin: DailyPin) => void;
+  readonly resetProgress: () => void;
 }
 
 export const ProgressContext = createContext<ProgressContextValue | null>(null);

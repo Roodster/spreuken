@@ -50,6 +50,12 @@ describe('progressReducer', () => {
     });
     expect(state.status === 'ready' && state.progress.daily?.phraseId).toBe('a');
 
+    state = progressReducer(state, { type: 'resetProgress' });
+    expect(state.status === 'ready' && state.progress).toEqual({
+      ...createEmptyProgress(),
+      settings: { theme: 'dark' },
+    });
+
     state = progressReducer(state, { type: 'saveStart' });
     expect(state.status === 'ready' && state.saveStatus).toBe('saving');
     state = progressReducer(state, { type: 'saveError' });
