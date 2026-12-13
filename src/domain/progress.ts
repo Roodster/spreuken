@@ -1,9 +1,17 @@
 import type { Phrase } from './phrase';
+import type { PracticeCount } from './practice';
 import { applyDailyCompletion, type Streak } from './streak';
 
 export type { Streak } from './streak';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
+
+export const DEFAULT_PRACTICE_COUNT: PracticeCount = 10;
+
+export interface ProgressSettings {
+  readonly theme: ThemePreference;
+  readonly practiceCount: PracticeCount;
+}
 
 export interface DailyPin {
   readonly dateKey: string;
@@ -11,13 +19,14 @@ export interface DailyPin {
 }
 
 export interface Progress {
-  readonly schemaVersion: 1;
-  readonly settings: { readonly theme: ThemePreference };
+  readonly schemaVersion: 2;
+  readonly settings: ProgressSettings;
   readonly known: readonly string[];
   readonly favorites: readonly string[];
   readonly seen: Readonly<Record<string, string>>;
   readonly streak: Streak;
   readonly daily: DailyPin | null;
+  readonly updatedAt: string | null;
 }
 
 function compareLex(a: string, b: string): number {
@@ -45,17 +54,18 @@ function removeSorted(list: readonly string[], item: string): readonly string[] 
 }
 
 /**
- * Creates a fresh, empty Progress document at schema version 1.
+ * Creates a fresh, empty Progress document at schema version 2.
  */
 export function createEmptyProgress(): Progress {
   return {
-    schemaVersion: 1,
-    settings: { theme: 'system' },
+    schemaVersion: 2,
+    settings: { theme: 'system', practiceCount: DEFAULT_PRACTICE_COUNT },
     known: [],
     favorites: [],
     seen: {},
     streak: { current: 0, longest: 0, lastDay: null },
     daily: null,
+    updatedAt: null,
   };
 }
 
@@ -124,6 +134,51 @@ export function setTheme(progress: Progress, theme: ThemePreference): Progress {
       ...progress.settings,
       theme,
     },
+  };
+}
+
+/**
+ * Updates the user's default practice count. Returns the same reference if unchanged.
+ */
+export function setPracticeCount(
+  progress: Progress,
+  count: PracticeCount,
+  updatedAt?: string,
+): Progress {
+  if (progress.settings.practiceCount === count) {
+    return progress;
+  }
+
+  return {
+    ...progress,
+    settings: {
+      ...progress.settings,
+      practiceCount: count,
+    },
+    ...(updatedAt !== undefined ? { updatedAt } : {}),
+  };
+}
+
+/**
+ * Returns a copy of `progress` with its `updatedAt` ISO-8601 timestamp updated.
+ */
+export function touchUpdatedAt(progress: Progress, updatedAt: string): Progress {
+  return {
+    ...progress,
+    updatedAt,
+  };
+}
+
+/**
+ * Clears all learning progress (known, favorites, seen, streak, daily) while preserving settings.
+ */
+export function resetLearningProgress(progress: Progress, updatedAt?: string): Progress {
+  return {
+    ...createEmptyProgress(),
+    settings: {
+      ...progress.settings,
+    },
+    updatedAt: updatedAt ?? progress.updatedAt,
   };
 }
 

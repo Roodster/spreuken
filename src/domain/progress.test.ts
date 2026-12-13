@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makePhrase } from '@/test/factories';
 import {
+  DEFAULT_PRACTICE_COUNT,
   completeDaily,
   countKnown,
   createEmptyProgress,
@@ -8,21 +9,25 @@ import {
   isKnown,
   pinDaily,
   recordSeen,
+  resetLearningProgress,
   setKnown,
+  setPracticeCount,
   setTheme,
   toggleFavorite,
+  touchUpdatedAt,
 } from './progress';
 
 describe('progress domain transitions', () => {
-  it('creates an empty progress document at schemaVersion 1', () => {
+  it('creates an empty progress document at schemaVersion 2 with defaults', () => {
     expect(createEmptyProgress()).toEqual({
-      schemaVersion: 1,
-      settings: { theme: 'system' },
+      schemaVersion: 2,
+      settings: { theme: 'system', practiceCount: DEFAULT_PRACTICE_COUNT },
       known: [],
       favorites: [],
       seen: {},
       streak: { current: 0, longest: 0, lastDay: null },
       daily: null,
+      updatedAt: null,
     });
   });
 
@@ -99,5 +104,55 @@ describe('progress domain transitions', () => {
     progress = setKnown(progress, 'removed-id', true);
 
     expect(countKnown(progress, phrases)).toBe(1);
+  });
+
+  it('updates practiceCount with same-reference optimization and optional updatedAt', () => {
+    const p0 = createEmptyProgress();
+    expect(setPracticeCount(p0, 10)).toBe(p0);
+
+    const p1 = setPracticeCount(p0, 20);
+    expect(p1.settings.practiceCount).toBe(20);
+    expect(p1.updatedAt).toBeNull();
+    expect(setPracticeCount(p1, 20)).toBe(p1);
+
+    const p2 = setPracticeCount(p1, 'all', '2026-06-15T10:00:00.000Z');
+    expect(p2.settings.practiceCount).toBe('all');
+    expect(p2.updatedAt).toBe('2026-06-15T10:00:00.000Z');
+  });
+
+  it('touches updatedAt without mutating the original progress object', () => {
+    const p0 = createEmptyProgress();
+    const p1 = touchUpdatedAt(p0, '2026-06-15T12:00:00.000Z');
+
+    expect(p1).not.toBe(p0);
+    expect(p1.updatedAt).toBe('2026-06-15T12:00:00.000Z');
+    expect(p0.updatedAt).toBeNull();
+  });
+
+  it('resets learning progress while preserving theme and practiceCount', () => {
+    let progress = createEmptyProgress();
+    progress = setTheme(progress, 'dark');
+    progress = setPracticeCount(progress, 20, '2026-06-14T10:00:00.000Z');
+    progress = setKnown(progress, 'alpha', true);
+    progress = toggleFavorite(progress, 'beta');
+    progress = recordSeen(progress, 'alpha', '2026-06-14');
+    progress = completeDaily(progress, '2026-06-14');
+    progress = pinDaily(progress, { dateKey: '2026-06-14', phraseId: 'alpha' });
+
+    const reset = resetLearningProgress(progress, '2026-06-15T09:00:00.000Z');
+    expect(reset).toEqual({
+      schemaVersion: 2,
+      settings: { theme: 'dark', practiceCount: 20 },
+      known: [],
+      favorites: [],
+      seen: {},
+      streak: { current: 0, longest: 0, lastDay: null },
+      daily: null,
+      updatedAt: '2026-06-15T09:00:00.000Z',
+    });
+
+    const resetPreservingTimestamp = resetLearningProgress(progress);
+    expect(resetPreservingTimestamp.updatedAt).toBe('2026-06-14T10:00:00.000Z');
+    expect(resetPreservingTimestamp.settings).toEqual({ theme: 'dark', practiceCount: 20 });
   });
 });

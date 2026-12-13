@@ -1,11 +1,21 @@
-import { screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DisabledAuthService } from '@/data/local/DisabledAuthService';
 import { InMemoryAuthService } from '@/data/memory/InMemoryAuthService';
+import { InMemoryRemoteProgressRepository } from '@/data/memory/InMemoryRemoteProgressRepository';
 import type { AuthUser } from '@/domain/auth';
-import { completeDaily, createEmptyProgress, setKnown, toggleFavorite } from '@/domain/progress';
+import {
+  completeDaily,
+  createEmptyProgress,
+  setKnown,
+  setPracticeCount,
+  setTheme,
+  toggleFavorite,
+} from '@/domain/progress';
+import { SyncStatusIndicator } from '@/features/auth/SyncStatusIndicator';
 import { nl } from '@/i18n/nl';
+import { logger } from '@/lib/logger';
 import { expectNoAxeViolations } from '@/test/a11y';
 import { makePhrases } from '@/test/factories';
 import { renderWithProviders } from '@/test/renderWithProviders';
@@ -137,5 +147,86 @@ describe('SettingsPage', () => {
     await user.click(screen.getByRole('button', { name: nl.auth.deleteConfirm }));
     expect(await screen.findByText(nl.auth.accountDeletedToast)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: nl.auth.signInButton })).toBeInTheDocument();
+  });
+
+  it('displays account-aware reset copy, sync status, and retry recovery when signed in with cloud sync', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(logger, 'error').mockImplementation(() => undefined);
+    const list = makePhrases(3);
+    const first = list[0];
+    expect(first).toBeDefined();
+    if (!first) {
+      return;
+    }
+
+    const initialUser: AuthUser = {
+      uid: 'uid-sync-1',
+      email: 'sync@voorbeeld.nl',
+      displayName: 'Sync Gebruiker',
+      providerId: 'google',
+    };
+    let remoteDoc = createEmptyProgress();
+    remoteDoc = setKnown(remoteDoc, first.id, true);
+    remoteDoc = setTheme(remoteDoc, 'dark');
+    remoteDoc = setPracticeCount(remoteDoc, 20, '2026-06-15T09:00:00.000Z');
+
+    const authService = new InMemoryAuthService({ initialUser });
+    const remoteRepository = new InMemoryRemoteProgressRepository({ 'uid-sync-1': remoteDoc });
+
+    const { container } = renderWithProviders(<SettingsPage phrasesList={list} />, {
+      authService,
+      remoteRepository,
+    });
+
+    expect(await screen.findByText(nl.sync.synced)).toBeInTheDocument();
+    expect(screen.getByText(nl.settings.resetDescriptionSynced)).toBeInTheDocument();
+    expect(screen.getByText(nl.settings.knownOf(1, 3))).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    // Open reset dialog and verify account-aware copy, preserving theme and practiceCount
+    await user.click(screen.getByRole('button', { name: nl.settings.resetButton }));
+    expect(screen.getByText(nl.settings.resetConfirmTextSynced)).toBeInTheDocument();
+
+    remoteRepository.failNextSave(new Error('Simulated network hiccup'));
+    await user.click(screen.getByRole('button', { name: nl.settings.resetConfirm }));
+    expect(await screen.findByText(nl.settings.knownOf(0, 3))).toBeInTheDocument();
+
+    // Flush debounced cloud save via pagehide to hit the error state immediately
+    await act(async () => {
+      window.dispatchEvent(new Event('pagehide'));
+      await Promise.resolve();
+    });
+
+    expect(await screen.findByText(nl.sync.error)).toBeInTheDocument();
+    const retryBtn = screen.getByRole('button', { name: nl.sync.retry });
+    await expectNoAxeViolations(container);
+
+    // Clicking retry syncs cleanly and preserves theme + practiceCount in remote
+    await user.click(retryBtn);
+    expect(await screen.findByText(nl.sync.synced)).toBeInTheDocument();
+    expect(remoteRepository.getSnapshot('uid-sync-1')?.known).toEqual([]);
+    expect(remoteRepository.getSnapshot('uid-sync-1')?.settings).toEqual({
+      theme: 'dark',
+      practiceCount: 20,
+    });
+  });
+
+  it('renders synced, syncing, offline, and error states cleanly in SyncStatusIndicator with zero axe violations', async () => {
+    const user = userEvent.setup();
+    const onRetry = vi.fn();
+
+    for (const status of ['synced', 'syncing', 'offline', 'error'] as const) {
+      const { container, unmount } = render(
+        <SyncStatusIndicator syncStatus={status} onRetry={onRetry} />,
+      );
+
+      expect(screen.getByText(nl.sync[status])).toBeInTheDocument();
+      if (status === 'error') {
+        await user.click(screen.getByRole('button', { name: nl.sync.retry }));
+        expect(onRetry).toHaveBeenCalledTimes(1);
+      }
+      await expectNoAxeViolations(container);
+      unmount();
+    }
   });
 });

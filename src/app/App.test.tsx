@@ -13,6 +13,7 @@ describe('App', () => {
           clock: () => new Date(2026, 5, 15, 10, 0, 0),
           createProgressRepository: () => new InMemoryProgressRepository(),
           createAuthService: () => new InMemoryAuthService(),
+          createRemoteProgressRepository: () => null,
         }}
       />,
     );

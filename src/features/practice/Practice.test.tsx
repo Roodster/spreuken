@@ -1,6 +1,7 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { createEmptyProgress, setPracticeCount } from '@/domain/progress';
 import { nl } from '@/i18n/nl';
 import { expectNoAxeViolations } from '@/test/a11y';
 import { makePhrases } from '@/test/factories';
@@ -109,5 +110,30 @@ describe('Practice setup, session, and summary', () => {
       await screen.findByRole('heading', { level: 1, name: nl.practice.title }),
     ).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent(nl.practice.invalidSession);
+  });
+
+  it('initializes countOption from progress.settings.practiceCount and persists updates', async () => {
+    const user = userEvent.setup();
+    const list = makePhrases(24);
+    const initialProgress = setPracticeCount(createEmptyProgress(), 20);
+
+    const { repository } = renderWithProviders(<PracticePage phrasesList={list} />, {
+      initialProgress,
+    });
+
+    const radio20 = await screen.findByRole('radio', { name: '20' });
+    expect(radio20).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByText(nl.practice.summary(20, 3))).toBeInTheDocument();
+
+    const radioAll = screen.getByRole('radio', { name: nl.practice.countAll });
+    await user.click(radioAll);
+    expect(radioAll).toHaveAttribute('aria-checked', 'true');
+
+    await act(async () => {
+      window.dispatchEvent(new Event('pagehide'));
+      await Promise.resolve();
+    });
+
+    expect(repository.getSnapshot().settings.practiceCount).toBe('all');
   });
 });

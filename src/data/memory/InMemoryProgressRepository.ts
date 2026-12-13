@@ -42,4 +42,9 @@ export class InMemoryProgressRepository implements ProgressRepository {
     this.savedCalls.push(progress);
     return Promise.resolve();
   }
+
+  public clear(): Promise<void> {
+    this.current = createEmptyProgress();
+    return Promise.resolve();
+  }
 }

@@ -120,10 +120,14 @@ export const nl = {
       `Langste reeks: ${String(n)} ${n === 1 ? 'dag' : 'dagen'}`,
     dataHeading: 'Gegevens',
     resetDescription: 'Wis al je gekende spreuken, favorieten en reeks op dit apparaat.',
+    resetDescriptionSynced:
+      'Wis al je gekende spreuken, favorieten en reeks in je account en op dit apparaat.',
     resetButton: 'Voortgang wissen',
     resetTitle: 'Voortgang wissen?',
     resetConfirmText:
       'Al je gekende spreuken, favorieten en je reeks worden verwijderd. Je thema blijft behouden.',
+    resetConfirmTextSynced:
+      'Al je gekende spreuken, favorieten en je reeks worden verwijderd uit je account. Je weergave blijft behouden.',
     resetConfirm: 'Ja, wis voortgang',
     resetSuccess: 'Je voortgang is gewist.',
     aboutHeading: 'Over Spreuken',
@@ -197,6 +201,15 @@ export const nl = {
       'auth-disabled': 'Inloggen is momenteel niet beschikbaar.',
       unknown: 'Inloggen is niet gelukt. Probeer het opnieuw.',
     },
+  },
+  sync: {
+    synced: 'Gesynchroniseerd met je account',
+    syncing: 'Synchroniseren…',
+    offline: 'Offline — wordt opgeslagen zodra je weer online bent',
+    error: 'Synchronisatie mislukt. Je wijzigingen staan veilig op dit apparaat.',
+    retry: 'Opnieuw synchroniseren',
+    uploadedLocalToast: 'Je voortgang is opgeslagen in je account.',
+    mergedToast: 'Je lokale voortgang is samengevoegd met je account.',
   },
   pages: {
     today: { eyebrow: 'Dagelijkse kaart', title: 'Vandaag' },

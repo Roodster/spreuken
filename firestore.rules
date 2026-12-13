@@ -1,0 +1,59 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isValidTheme(theme) {
+      return theme in ['system', 'light', 'dark'];
+    }
+
+    function isValidPracticeCount(count) {
+      return count in [5, 10, 20, 'all'];
+    }
+
+    function isValidProgressDocument(data) {
+      return data.keys().hasOnly([
+          'schemaVersion',
+          'settings',
+          'known',
+          'favorites',
+          'seen',
+          'streak',
+          'daily',
+          'updatedAt'
+        ])
+        && data.schemaVersion == 2
+        && data.settings is map
+        && data.settings.keys().hasOnly(['theme', 'practiceCount'])
+        && isValidTheme(data.settings.theme)
+        && isValidPracticeCount(data.settings.practiceCount)
+        && data.known is list && data.known.size() <= 5000
+        && data.favorites is list && data.favorites.size() <= 5000
+        && data.seen is map && data.seen.size() <= 5000
+        && data.streak is map
+        && data.streak.keys().hasOnly(['current', 'longest', 'lastDay'])
+        && data.streak.current is int && data.streak.current >= 0
+        && data.streak.longest is int && data.streak.longest >= data.streak.current
+        && (data.streak.lastDay == null || data.streak.lastDay is string)
+        && (data.daily == null || (
+          data.daily is map
+          && data.daily.keys().hasOnly(['dateKey', 'phraseId'])
+          && data.daily.dateKey is string
+          && data.daily.phraseId is string
+        ))
+        && (data.updatedAt == null || data.updatedAt is string);
+    }
+
+    match /users/{userId} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidProgressDocument(request.resource.data);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

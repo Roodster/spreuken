@@ -1,15 +1,20 @@
 import { createContext, useContext } from 'react';
+import type { SyncStatus } from '@/data/ports';
+import type { PracticeCount } from '@/domain/practice';
 import { isFavorite, isKnown, type DailyPin, type ThemePreference } from '@/domain/progress';
 import type { ProgressState } from './progressReducer';
 
 export interface ProgressContextValue {
   readonly state: ProgressState;
+  readonly syncStatus: SyncStatus;
   readonly reload: () => void;
+  readonly syncNow: () => Promise<void>;
   readonly setKnown: (phraseId: string, known: boolean) => void;
   readonly toggleFavorite: (phraseId: string) => void;
   readonly markSeen: (phraseId: string) => void;
   readonly completeDaily: () => void;
   readonly setTheme: (theme: ThemePreference) => void;
+  readonly setPracticeCount: (count: PracticeCount) => void;
   readonly pinDaily: (pin: DailyPin) => void;
   readonly resetProgress: () => void;
 }

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { isValidDateKey } from '@/domain/date';
-import { createEmptyProgress, type Progress } from '@/domain/progress';
+import { DEFAULT_PRACTICE_COUNT, createEmptyProgress, type Progress } from '@/domain/progress';
 import { MAX_SLUG_LENGTH, PHRASE_ID_PATTERN } from '@/domain/slug';
 
 export const MAX_PROGRESS_ITEMS = 5000;
@@ -8,6 +8,10 @@ export const MAX_PROGRESS_ITEMS = 5000;
 const phraseIdSchema = z.string().min(1).max(MAX_SLUG_LENGTH).regex(PHRASE_ID_PATTERN);
 const dateKeySchema = z.string().refine(isValidDateKey, 'Invalid date key');
 const themeSchema = z.enum(['system', 'light', 'dark']);
+const practiceCountSchema = z
+  .union([z.literal(5), z.literal(10), z.literal(20), z.literal('all')])
+  .default(DEFAULT_PRACTICE_COUNT);
+const updatedAtSchema = z.iso.datetime().nullable().default(null);
 
 const streakSchema = z
   .object({
@@ -31,19 +35,32 @@ const seenSchema = z
     message: `seen must have at most ${String(MAX_PROGRESS_ITEMS)} entries`,
   });
 
-export const progressSchema = z.object({
-  schemaVersion: z.literal(1).default(1),
-  settings: z
-    .object({
-      theme: themeSchema.default('system'),
-    })
-    .default({ theme: 'system' }),
+const settingsSchema = z
+  .object({
+    theme: themeSchema.default('system'),
+    practiceCount: practiceCountSchema,
+  })
+  .default({ theme: 'system', practiceCount: DEFAULT_PRACTICE_COUNT });
+
+const sharedProgressFields = {
+  settings: settingsSchema,
   known: z.array(phraseIdSchema).max(MAX_PROGRESS_ITEMS).default([]),
   favorites: z.array(phraseIdSchema).max(MAX_PROGRESS_ITEMS).default([]),
   seen: seenSchema.default({}),
   streak: streakSchema.default({ current: 0, longest: 0, lastDay: null }),
   daily: dailyPinSchema.nullable().default(null),
+  updatedAt: updatedAtSchema,
+};
+
+export const progressSchema = z.object({
+  schemaVersion: z.literal(2).default(2),
+  ...sharedProgressFields,
 }) satisfies z.ZodType<Progress>;
+
+const rawProgressSchema = z.object({
+  schemaVersion: z.union([z.literal(1), z.literal(2)]).default(2),
+  ...sharedProgressFields,
+});
 
 export interface ParsedProgress {
   readonly progress: Progress;
@@ -51,11 +68,12 @@ export interface ParsedProgress {
 }
 
 /**
- * Validates unknown external data into a typed Progress document.
+ * Validates unknown external data into a typed schemaVersion 2 Progress document,
+ * losslessly upgrading valid schemaVersion 1 documents.
  * Never throws: invalid input yields an empty Progress with `wasValid: false`.
  */
 export function parseProgress(raw: unknown): ParsedProgress {
-  const result = progressSchema.safeParse(raw);
+  const result = rawProgressSchema.safeParse(raw);
   if (!result.success) {
     return {
       progress: createEmptyProgress(),
@@ -69,9 +87,17 @@ export function parseProgress(raw: unknown): ParsedProgress {
 
   return {
     progress: {
-      ...data,
+      schemaVersion: 2,
+      settings: {
+        theme: data.settings.theme,
+        practiceCount: data.settings.practiceCount,
+      },
       known,
       favorites,
+      seen: data.seen,
+      streak: data.streak,
+      daily: data.daily,
+      updatedAt: data.updatedAt,
     },
     wasValid: true,
   };

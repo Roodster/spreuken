@@ -5,10 +5,12 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { StatusMessage } from '@/components/ui/StatusMessage';
 import { Surface } from '@/components/ui/Surface';
 import { getUserLabel, type AuthErrorCode, type AuthUser } from '@/domain/auth';
+import { useProgress } from '@/features/progress/useProgress';
 import { useToast } from '@/features/toast/useToast';
 import { nl } from '@/i18n/nl';
 import { AuthDialog } from './AuthDialog';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
+import { SyncStatusIndicator } from './SyncStatusIndicator';
 import { useAuth } from './useAuth';
 
 function getProviderLabel(providerId: AuthUser['providerId']): string {
@@ -22,6 +24,7 @@ function getProviderLabel(providerId: AuthUser['providerId']): string {
 
 export function AccountSection(): ReactElement {
   const { state, signOut } = useAuth();
+  const { syncStatus, syncNow } = useProgress();
   const { showToast } = useToast();
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
@@ -99,6 +102,13 @@ export function AccountSection(): ReactElement {
                 {getProviderLabel(state.user.providerId)}
               </span>
             </div>
+
+            <SyncStatusIndicator
+              syncStatus={syncStatus}
+              onRetry={() => {
+                void syncNow();
+              }}
+            />
 
             {signOutError ? (
               <StatusMessage tone="error" message={nl.auth.errors[signOutError]} />

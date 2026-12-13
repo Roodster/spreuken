@@ -5,163 +5,139 @@ import {
   useRef,
   type ReactElement,
   type ReactNode,
+  type RefObject,
 } from 'react';
-import type { ProgressRepository } from '@/data/ports';
-import type { DailyPin, Progress, ThemePreference } from '@/domain/progress';
-import { useToday } from '@/features/clock/useClock';
-import { createDebouncedSaver, type DebouncedSaver } from '@/lib/debounce';
-import { logger } from '@/lib/logger';
+import type { ProgressRepository, SyncStatus } from '@/data/ports';
+import type { SyncedProgressRepository } from '@/data/synced/SyncedProgressRepository';
+import type { PracticeCount } from '@/domain/practice';
+import type { DailyPin, ThemePreference } from '@/domain/progress';
+import { useAuth } from '@/features/auth/useAuth';
+import { useClock, useToday } from '@/features/clock/useClock';
 import { progressReducer, type ProgressAction } from './progressReducer';
 import { ProgressContext } from './useProgress';
-
-const SAVE_DEBOUNCE_MS = 500;
+import { useProgressSync, type ProgressSyncController } from './useProgressSync';
 
 export interface ProgressProviderProps {
   readonly repository: ProgressRepository;
+  readonly syncedRepository?: SyncedProgressRepository | null;
+  readonly onSyncToast?: (message: string) => void;
+  readonly syncControllerRef?: RefObject<ProgressSyncController | null>;
   readonly children: ReactNode;
 }
 
-export function ProgressProvider({ repository, children }: ProgressProviderProps): ReactElement {
+export function ProgressProvider({
+  repository,
+  syncedRepository = null,
+  onSyncToast,
+  syncControllerRef,
+  children,
+}: ProgressProviderProps): ReactElement {
+  const clock = useClock();
   const todayKey = useToday();
+  const { state: authState } = useAuth();
   const [state, dispatch] = useReducer(progressReducer, { status: 'loading' });
   const stateRef = useRef(state);
-  const saverRef = useRef<DebouncedSaver<Progress> | null>(null);
-  const loadRequestIdRef = useRef(0);
 
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
 
-  useEffect(() => {
-    const saver = createDebouncedSaver<Progress>(async (progressToSave) => {
-      dispatch({ type: 'saveStart' });
-      try {
-        await repository.save(progressToSave);
-        dispatch({ type: 'saveSuccess' });
-      } catch (error) {
-        logger.error('Failed to persist progress', error);
-        dispatch({ type: 'saveError' });
+  const { reload, syncNow, schedulePersist } = useProgressSync({
+    repository,
+    syncedRepository,
+    authState,
+    clock,
+    stateRef,
+    dispatch,
+    onSyncToast,
+    syncControllerRef,
+  });
+
+  const dispatchAndPersist = useCallback(
+    (action: ProgressAction): void => {
+      const currentState = stateRef.current;
+      const nextState = progressReducer(currentState, action);
+      dispatch(action);
+      stateRef.current = nextState;
+
+      if (
+        currentState.status === 'ready' &&
+        nextState.status === 'ready' &&
+        nextState.progress !== currentState.progress
+      ) {
+        schedulePersist(nextState.progress);
       }
-    }, SAVE_DEBOUNCE_MS);
+    },
+    [schedulePersist],
+  );
 
-    saverRef.current = saver;
-
-    const handlePageHide = (): void => {
-      void saver.flush();
-    };
-    const handleVisibilityChange = (): void => {
-      if (document.visibilityState === 'hidden') {
-        void saver.flush();
-      }
-    };
-
-    window.addEventListener('pagehide', handlePageHide);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    return () => {
-      window.removeEventListener('pagehide', handlePageHide);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      void saver.flush();
-      saverRef.current = null;
-    };
-  }, [repository]);
-
-  const loadProgress = useCallback((): void => {
-    loadRequestIdRef.current += 1;
-    const requestId = loadRequestIdRef.current;
-    dispatch({ type: 'loadStart' });
-
-    repository
-      .load()
-      .then((loaded) => {
-        if (loadRequestIdRef.current === requestId) {
-          dispatch({ type: 'loadSuccess', progress: loaded });
-        }
-      })
-      .catch((error: unknown) => {
-        if (loadRequestIdRef.current === requestId) {
-          const normalized = error instanceof Error ? error : new Error(String(error));
-          logger.error('Failed to load progress', normalized);
-          dispatch({ type: 'loadError', error: normalized });
-        }
-      });
-  }, [repository]);
-
-  useEffect(() => {
-    loadProgress();
-    return () => {
-      loadRequestIdRef.current += 1;
-    };
-  }, [loadProgress]);
-
-  const dispatchAndPersist = useCallback((action: ProgressAction): void => {
-    const currentState = stateRef.current;
-    const nextState = progressReducer(currentState, action);
-    dispatch(action);
-    stateRef.current = nextState;
-
-    if (
-      currentState.status === 'ready' &&
-      nextState.status === 'ready' &&
-      nextState.progress !== currentState.progress
-    ) {
-      saverRef.current?.schedule(nextState.progress);
-    }
-  }, []);
+  const nowIso = useCallback((): string => clock().toISOString(), [clock]);
 
   const setKnown = useCallback(
     (phraseId: string, known: boolean): void => {
-      dispatchAndPersist({ type: 'setKnown', phraseId, known });
+      dispatchAndPersist({ type: 'setKnown', phraseId, known, updatedAt: nowIso() });
     },
-    [dispatchAndPersist],
+    [dispatchAndPersist, nowIso],
   );
 
   const toggleFavorite = useCallback(
     (phraseId: string): void => {
-      dispatchAndPersist({ type: 'toggleFavorite', phraseId });
+      dispatchAndPersist({ type: 'toggleFavorite', phraseId, updatedAt: nowIso() });
     },
-    [dispatchAndPersist],
+    [dispatchAndPersist, nowIso],
   );
 
   const markSeen = useCallback(
     (phraseId: string): void => {
-      dispatchAndPersist({ type: 'markSeen', phraseId, dateKey: todayKey });
+      dispatchAndPersist({ type: 'markSeen', phraseId, dateKey: todayKey, updatedAt: nowIso() });
     },
-    [dispatchAndPersist, todayKey],
+    [dispatchAndPersist, nowIso, todayKey],
   );
 
   const completeDaily = useCallback((): void => {
-    dispatchAndPersist({ type: 'completeDaily', dateKey: todayKey });
-  }, [dispatchAndPersist, todayKey]);
+    dispatchAndPersist({ type: 'completeDaily', dateKey: todayKey, updatedAt: nowIso() });
+  }, [dispatchAndPersist, nowIso, todayKey]);
 
   const setTheme = useCallback(
     (theme: ThemePreference): void => {
-      dispatchAndPersist({ type: 'setTheme', theme });
+      dispatchAndPersist({ type: 'setTheme', theme, updatedAt: nowIso() });
     },
-    [dispatchAndPersist],
+    [dispatchAndPersist, nowIso],
+  );
+
+  const setPracticeCount = useCallback(
+    (count: PracticeCount): void => {
+      dispatchAndPersist({ type: 'setPracticeCount', count, updatedAt: nowIso() });
+    },
+    [dispatchAndPersist, nowIso],
   );
 
   const pinDaily = useCallback(
     (pin: DailyPin): void => {
-      dispatchAndPersist({ type: 'pinDaily', pin });
+      dispatchAndPersist({ type: 'pinDaily', pin, updatedAt: nowIso() });
     },
-    [dispatchAndPersist],
+    [dispatchAndPersist, nowIso],
   );
 
   const resetProgress = useCallback((): void => {
-    dispatchAndPersist({ type: 'resetProgress' });
-  }, [dispatchAndPersist]);
+    dispatchAndPersist({ type: 'resetProgress', updatedAt: nowIso() });
+  }, [dispatchAndPersist, nowIso]);
+
+  const syncStatus: SyncStatus = state.status === 'ready' ? state.syncStatus : 'local';
 
   return (
     <ProgressContext.Provider
       value={{
         state,
-        reload: loadProgress,
+        syncStatus,
+        reload,
+        syncNow,
         setKnown,
         toggleFavorite,
         markSeen,
         completeDaily,
         setTheme,
+        setPracticeCount,
         pinDaily,
         resetProgress,
       }}

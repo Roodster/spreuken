@@ -6,12 +6,14 @@ import { AuthContext, type AuthState } from './useAuth';
 
 export interface AuthProviderProps {
   readonly authService: AuthService;
+  readonly onBeforeSignOut?: (uid: string) => Promise<void>;
   readonly onBeforeDeleteAccount?: (uid: string) => Promise<void>;
   readonly children: ReactNode;
 }
 
 export function AuthProvider({
   authService,
+  onBeforeSignOut,
   onBeforeDeleteAccount,
   children,
 }: AuthProviderProps): ReactElement {
@@ -44,7 +46,17 @@ export function AuthProvider({
   const sendPasswordReset = (email: string): Promise<AuthResult> =>
     authService.sendPasswordReset(email);
 
-  const signOut = (): Promise<AuthResult> => authService.signOut();
+  const signOut = async (): Promise<AuthResult> => {
+    if (state.status === 'signed-in' && onBeforeSignOut) {
+      try {
+        await onBeforeSignOut(state.user.uid);
+      } catch (error: unknown) {
+        logger.warn('Pre-sign-out flush failed; continuing with sign-out', error);
+      }
+    }
+
+    return authService.signOut();
+  };
 
   const deleteAccount = async (): Promise<AuthResult> => {
     if (state.status === 'signed-in' && onBeforeDeleteAccount) {

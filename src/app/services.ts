@@ -1,16 +1,19 @@
 import type { Env } from '@/config/env';
 import type { FirebaseConfig } from '@/data/firebase/firebaseApp';
 import { FirebaseAuthService } from '@/data/firebase/FirebaseAuthService';
+import { FirestoreProgressRepository } from '@/data/firebase/FirestoreProgressRepository';
 import { DisabledAuthService } from '@/data/local/DisabledAuthService';
 import { LocalProgressRepository } from '@/data/local/LocalProgressRepository';
 import { MockAuthService } from '@/data/local/MockAuthService';
-import type { AuthService, ProgressRepository } from '@/data/ports';
+import { MockRemoteProgressRepository } from '@/data/local/MockRemoteProgressRepository';
+import type { AuthService, ProgressRepository, RemoteProgressRepository } from '@/data/ports';
 import type { Clock } from '@/domain/date';
 
 export interface Services {
   readonly clock: Clock;
   readonly createProgressRepository: () => ProgressRepository;
   readonly createAuthService: () => AuthService;
+  readonly createRemoteProgressRepository: () => RemoteProgressRepository | null;
 }
 
 function extractFirebaseConfig(env: Env): FirebaseConfig {
@@ -43,14 +46,16 @@ export function createServices(env: Env): Services {
         createProgressRepository: () => new LocalProgressRepository(),
         createAuthService: () =>
           env.VITE_AUTH_MODE === 'mock' ? new MockAuthService() : new DisabledAuthService(),
+        createRemoteProgressRepository: () =>
+          env.VITE_AUTH_MODE === 'mock' ? new MockRemoteProgressRepository() : null,
       };
     case 'firebase': {
       const firebaseConfig = extractFirebaseConfig(env);
       return {
         clock: () => new Date(),
-        // LocalProgressRepository stays active until R06 introduces SyncedProgressRepository.
         createProgressRepository: () => new LocalProgressRepository(),
         createAuthService: () => new FirebaseAuthService(firebaseConfig),
+        createRemoteProgressRepository: () => new FirestoreProgressRepository(firebaseConfig),
       };
     }
   }

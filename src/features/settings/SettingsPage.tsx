@@ -12,6 +12,7 @@ import { phrases as bundledPhrases } from '@/content/loadPhrases';
 import type { Phrase } from '@/domain/phrase';
 import { countKnown, type ThemePreference } from '@/domain/progress';
 import { AccountSection } from '@/features/auth/AccountSection';
+import { useAuth } from '@/features/auth/useAuth';
 import { useProgress } from '@/features/progress/useProgress';
 import { useTheme } from '@/features/theme/useTheme';
 import { useToast } from '@/features/toast/useToast';
@@ -43,9 +44,11 @@ export interface SettingsPageProps {
 export function SettingsPage({ phrasesList = bundledPhrases }: SettingsPageProps): ReactElement {
   useDocumentTitle(nl.settings.title);
   const { preference, setPreference } = useTheme();
+  const { state: authState } = useAuth();
   const { state, reload, setTheme, resetProgress } = useProgress();
   const { showToast } = useToast();
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
+  const isSignedIn = authState.status === 'signed-in';
 
   const handleThemeChange = (next: ThemePreference): void => {
     setPreference(next);
@@ -124,7 +127,9 @@ export function SettingsPage({ phrasesList = bundledPhrases }: SettingsPageProps
 
       <Surface variant="elevated" className="rounded-card flex flex-col gap-3 p-6">
         <h2 className="t-heading text-text">{nl.settings.dataHeading}</h2>
-        <p className="t-ui text-text-muted">{nl.settings.resetDescription}</p>
+        <p className="t-ui text-text-muted">
+          {isSignedIn ? nl.settings.resetDescriptionSynced : nl.settings.resetDescription}
+        </p>
         <div className="pt-1">
           <Button variant="secondary" onClick={() => setResetDialogOpen(true)}>
             {nl.settings.resetButton}
@@ -144,7 +149,9 @@ export function SettingsPage({ phrasesList = bundledPhrases }: SettingsPageProps
         title={nl.settings.resetTitle}
         destructive
       >
-        <p className="t-ui text-text-muted">{nl.settings.resetConfirmText}</p>
+        <p className="t-ui text-text-muted">
+          {isSignedIn ? nl.settings.resetConfirmTextSynced : nl.settings.resetConfirmText}
+        </p>
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setResetDialogOpen(false)}>
             {nl.common.cancel}

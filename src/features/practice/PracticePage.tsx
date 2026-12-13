@@ -6,6 +6,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { phrases as bundledPhrases } from '@/content/loadPhrases';
 import { PHRASE_TYPES, type Phrase, type PhraseType } from '@/domain/phrase';
 import type { PracticeCount } from '@/domain/practice';
+import { useProgress } from '@/features/progress/useProgress';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { nl } from '@/i18n/nl';
 import { createPracticeSeed } from '@/lib/seed';
@@ -27,6 +28,13 @@ function toPracticeCount(value: CountOptionValue): PracticeCount {
   return Number(value) as 5 | 10 | 20;
 }
 
+function toCountOptionValue(count: PracticeCount): CountOptionValue {
+  if (count === 'all') {
+    return 'all';
+  }
+  return String(count) as CountOptionValue;
+}
+
 export interface PracticePageProps {
   readonly phrasesList?: readonly Phrase[];
 }
@@ -35,11 +43,22 @@ export function PracticePage({ phrasesList = bundledPhrases }: PracticePageProps
   useDocumentTitle(nl.practice.title);
   const navigate = useNavigate();
   const helperId = useId();
+  const { state: progressState, setPracticeCount } = useProgress();
 
   const [selectedTypes, setSelectedTypes] = useState<readonly PhraseType[]>(() => [
     ...PHRASE_TYPES,
   ]);
-  const [countOption, setCountOption] = useState<CountOptionValue>('10');
+  const [localCountOverride, setLocalCountOverride] = useState<CountOptionValue | null>(null);
+  const storedCountOption: CountOptionValue =
+    progressState.status === 'ready'
+      ? toCountOptionValue(progressState.progress.settings.practiceCount)
+      : '10';
+  const countOption = localCountOverride ?? storedCountOption;
+
+  const handleCountChange = (next: CountOptionValue): void => {
+    setLocalCountOverride(next);
+    setPracticeCount(toPracticeCount(next));
+  };
 
   const countsByType = useMemo(() => {
     const counts: Record<PhraseType, number> = { proverb: 0, saying: 0, idiom: 0 };
@@ -113,7 +132,7 @@ export function PracticePage({ phrasesList = bundledPhrases }: PracticePageProps
           label={nl.practice.countLegend}
           options={COUNT_OPTIONS}
           value={countOption}
-          onChange={setCountOption}
+          onChange={handleCountChange}
           className="w-full"
         />
       </fieldset>
