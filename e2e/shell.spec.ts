@@ -12,6 +12,7 @@ test.describe('AppShell navigation, theming and responsive layout', () => {
 
     const viewport = page.viewportSize();
     const isDesktop = (viewport?.width ?? 0) >= 1024;
+    await page.emulateMedia({ reducedMotion: 'reduce' });
 
     if (isDesktop) {
       await expect(page.getByTestId('side-rail')).toBeVisible();
@@ -116,6 +117,7 @@ test.describe('AppShell navigation, theming and responsive layout', () => {
   }) => {
     const viewport = page.viewportSize();
     const isDesktop = (viewport?.width ?? 0) >= 1024;
+    await page.emulateMedia({ reducedMotion: 'reduce' });
 
     for (const theme of ['light', 'dark'] as const) {
       await page.goto('/');

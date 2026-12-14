@@ -51,6 +51,21 @@ describe('phrasesFileSchema', () => {
     expect(tooLong.success).toBe(false);
   });
 
+  it('accepts concise 1-word meanings of at least 5 characters', () => {
+    const result = phrasesFileSchema.safeParse({
+      schemaVersion: 1,
+      phrases: [
+        makePhrase({
+          id: 'nooit-spreuk',
+          text: 'Wanneer Pasen en Pinksteren op één dag vallen.',
+          meaning: 'Nooit.',
+        }),
+      ],
+    });
+
+    expect(result.success).toBe(true);
+  });
+
   it('rejects invalid type, meaning bounds, and example bounds', () => {
     const badType = phrasesFileSchema.safeParse({
       schemaVersion: 1,
@@ -58,7 +73,7 @@ describe('phrasesFileSchema', () => {
     });
     const shortMeaning = phrasesFileSchema.safeParse({
       schemaVersion: 1,
-      phrases: [makePhrase({ meaning: 'Te kort.' })],
+      phrases: [makePhrase({ meaning: 'Kort' })],
     });
     const longMeaning = phrasesFileSchema.safeParse({
       schemaVersion: 1,

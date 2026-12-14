@@ -23,7 +23,9 @@
     "e2e": "playwright test",
     "validate:content": "tsx scripts/validate-content.ts",
     "validate:firebase": "tsx scripts/check-firebase-config.ts",
+    "content:build-csv": "python3 scripts/build_phrases_csv.py",
     "content:import": "tsx scripts/import-csv.ts",
+    "content:sync": "pnpm content:build-csv && pnpm content:import content/phrases.csv && pnpm validate:content",
     "content:today": "tsx scripts/print-today.ts",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm validate:content",
     "prepare": "husky"

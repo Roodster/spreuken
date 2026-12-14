@@ -90,7 +90,7 @@ test.describe('R06 cloud-synced progression & preferences', () => {
     // Reload preserves signed-in synced progress & settings
     await page.reload();
     await expect(page.getByText('Gesynchroniseerd met je account')).toBeVisible();
-    await expect(page.getByText('Gekend: 1 van 12')).toBeVisible();
+    await expect(page.getByText(/^Gekend: 1 van \d+$/)).toBeVisible();
     await expect(page.getByText('Favorieten: 1')).toBeVisible();
     await expect(page.getByText('Langste reeks: 1 dag')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -98,7 +98,7 @@ test.describe('R06 cloud-synced progression & preferences', () => {
     // 3. Sign out -> clean guest state on device, user mirror removed, cloud record preserved
     await page.getByRole('button', { name: 'Uitloggen' }).click();
     await expect(page.getByRole('button', { name: 'Inloggen' })).toBeVisible();
-    await expect(page.getByText('Gekend: 0 van 12')).toBeVisible();
+    await expect(page.getByText(/^Gekend: 0 van \d+$/)).toBeVisible();
     await expect(page.getByText('Favorieten: 0')).toBeVisible();
     await expect(page.getByText('Langste reeks: 0 dagen')).toBeVisible();
 
@@ -112,7 +112,7 @@ test.describe('R06 cloud-synced progression & preferences', () => {
     await signInEmailAccount(page, SYNC_EMAIL, SYNC_PASSWORD);
 
     await expect(page.getByText('Gesynchroniseerd met je account')).toBeVisible();
-    await expect(page.getByText('Gekend: 1 van 12')).toBeVisible();
+    await expect(page.getByText(/^Gekend: 1 van \d+$/)).toBeVisible();
     await expect(page.getByText('Favorieten: 1')).toBeVisible();
     await expect(page.getByText('Langste reeks: 1 dag')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

@@ -5,7 +5,8 @@ import { MAX_SLUG_LENGTH, PHRASE_ID_PATTERN } from '../domain/slug';
 
 export const MIN_TEXT_LENGTH = 3;
 export const MAX_TEXT_LENGTH = 120;
-export const MIN_DESCRIPTION_LENGTH = 10;
+export const MIN_MEANING_LENGTH = 5;
+export const MIN_EXAMPLE_LENGTH = 10;
 export const MAX_DESCRIPTION_LENGTH = 300;
 
 export const phraseSchema = z.object({
@@ -23,10 +24,7 @@ export const phraseSchema = z.object({
   meaning: z
     .string()
     .trim()
-    .min(
-      MIN_DESCRIPTION_LENGTH,
-      `meaning must be at least ${String(MIN_DESCRIPTION_LENGTH)} characters`,
-    )
+    .min(MIN_MEANING_LENGTH, `meaning must be at least ${String(MIN_MEANING_LENGTH)} characters`)
     .max(
       MAX_DESCRIPTION_LENGTH,
       `meaning must be at most ${String(MAX_DESCRIPTION_LENGTH)} characters`,
@@ -34,10 +32,7 @@ export const phraseSchema = z.object({
   example: z
     .string()
     .trim()
-    .min(
-      MIN_DESCRIPTION_LENGTH,
-      `example must be at least ${String(MIN_DESCRIPTION_LENGTH)} characters`,
-    )
+    .min(MIN_EXAMPLE_LENGTH, `example must be at least ${String(MIN_EXAMPLE_LENGTH)} characters`)
     .max(
       MAX_DESCRIPTION_LENGTH,
       `example must be at most ${String(MAX_DESCRIPTION_LENGTH)} characters`,

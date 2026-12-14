@@ -49,10 +49,10 @@ test.describe('R04 user journeys and accessibility', () => {
     await page.goto('/alle');
 
     const search = page.getByRole('searchbox', { name: 'Zoek in spreuken en betekenissen' });
-    await search.fill('kat');
+    await search.fill('kat uit de boom');
     await page.getByRole('button', { name: 'Uitdrukkingen' }).click();
 
-    await expect(page).toHaveURL(/q=kat/);
+    await expect(page).toHaveURL(/q=kat\+uit\+de\+boom/);
     await expect(page).toHaveURL(/types=idiom/);
     await expect(page.getByText('1 resultaat')).toBeVisible();
 
@@ -64,14 +64,14 @@ test.describe('R04 user journeys and accessibility', () => {
     await expect(favBtn).toHaveAttribute('aria-pressed', 'true');
 
     await page.getByRole('link', { name: 'Alle spreuken' }).click();
-    await expect(page).toHaveURL(/q=kat/);
+    await expect(page).toHaveURL(/q=kat\+uit\+de\+boom/);
     await expect(page).toHaveURL(/types=idiom/);
     await expect(page.getByText('1 resultaat')).toBeVisible();
 
     await page.reload();
     await expect(
       page.getByRole('searchbox', { name: 'Zoek in spreuken en betekenissen' }),
-    ).toHaveValue('kat');
+    ).toHaveValue('kat uit de boom');
     await expect(page.getByText('1 resultaat')).toBeVisible();
   });
 
