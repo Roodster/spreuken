@@ -43,12 +43,16 @@ export type AuthStateListener = (user: AuthUser | null) => void;
 
 export interface AuthService {
   readonly isEnabled: boolean;
+  readonly isMock: boolean;
   subscribe(listener: AuthStateListener): () => void;
   getCurrentUser(): AuthUser | null;
-  signInWithGoogle(): Promise<AuthResult<AuthUser>>;
   signInWithEmail(email: string, password: string): Promise<AuthResult<AuthUser>>;
   registerWithEmail(email: string, password: string): Promise<AuthResult<AuthUser>>;
   sendPasswordReset(email: string): Promise<AuthResult>;
+  verifyPasswordResetCode(oobCode: string): Promise<AuthResult<string>>;
+  confirmPasswordReset(oobCode: string, newPassword: string): Promise<AuthResult>;
+  reauthenticateWithPassword(currentPassword: string): Promise<AuthResult>;
+  changePassword(currentPassword: string, newPassword: string): Promise<AuthResult>;
   signOut(): Promise<AuthResult>;
   deleteAccount(): Promise<AuthResult>;
 }

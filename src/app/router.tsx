@@ -76,6 +76,14 @@ export function createAppRoutes(): RouteObject[] {
             return { Component: mod.default };
           },
         },
+        {
+          path: 'account/actie',
+          errorElement: <RouterErrorElement />,
+          lazy: async () => {
+            const mod = await import('@/features/auth/AccountActionPage');
+            return { Component: mod.default };
+          },
+        },
         ...devRoutes,
         {
           path: '*',

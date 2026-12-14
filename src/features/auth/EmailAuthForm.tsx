@@ -1,15 +1,15 @@
 import { useState, type ReactElement } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { IconButton } from '@/components/ui/IconButton';
 import { TextField } from '@/components/ui/TextField';
 import {
   validateRegisterInput,
   validateSignInInput,
+  type ConfirmPasswordValidationError,
   type EmailValidationError,
   type RegisterPasswordValidationError,
 } from '@/domain/auth';
 import { nl } from '@/i18n/nl';
+import { PasswordField } from './PasswordField';
 
 export type EmailAuthMode = 'sign-in' | 'register';
 
@@ -44,6 +44,19 @@ function mapPasswordError(error: RegisterPasswordValidationError | undefined): s
   }
 }
 
+function mapConfirmPasswordError(
+  error: ConfirmPasswordValidationError | undefined,
+): string | undefined {
+  switch (error) {
+    case 'required':
+      return nl.auth.validation.confirmPasswordRequired;
+    case 'mismatch':
+      return nl.auth.validation.passwordMismatch;
+    case undefined:
+      return undefined;
+  }
+}
+
 export function EmailAuthForm({
   mode,
   email,
@@ -53,22 +66,38 @@ export function EmailAuthForm({
   onSubmit,
 }: EmailAuthFormProps): ReactElement {
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [emailError, setEmailError] = useState<EmailValidationError | undefined>(undefined);
   const [passwordError, setPasswordError] = useState<RegisterPasswordValidationError | undefined>(
     undefined,
   );
+  const [confirmPasswordError, setConfirmPasswordError] = useState<
+    ConfirmPasswordValidationError | undefined
+  >(undefined);
 
   const handleSubmit = async (): Promise<void> => {
-    const validation =
-      mode === 'sign-in'
-        ? validateSignInInput(email, password)
-        : validateRegisterInput(email, password);
+    if (mode === 'sign-in') {
+      const validation = validateSignInInput(email, password);
+      setEmailError(validation.emailError);
+      setPasswordError(validation.passwordError);
+      setConfirmPasswordError(undefined);
+      if (validation.emailError !== undefined || validation.passwordError !== undefined) {
+        return;
+      }
+      await onSubmit(email, password);
+      return;
+    }
 
+    const validation = validateRegisterInput(email, password, confirmPassword);
     setEmailError(validation.emailError);
     setPasswordError(validation.passwordError);
+    setConfirmPasswordError(validation.confirmPasswordError);
 
-    if (validation.emailError !== undefined || validation.passwordError !== undefined) {
+    if (
+      validation.emailError !== undefined ||
+      validation.passwordError !== undefined ||
+      validation.confirmPasswordError !== undefined
+    ) {
       return;
     }
 
@@ -101,36 +130,39 @@ export function EmailAuthForm({
         }}
       />
 
-      <TextField
+      <PasswordField
         label={nl.auth.passwordLabel}
-        type={showPassword ? 'text' : 'password'}
         autoComplete={mode === 'sign-in' ? 'current-password' : 'new-password'}
         hint={mode === 'register' ? nl.auth.passwordHint : undefined}
         value={password}
         disabled={busy}
         error={mapPasswordError(passwordError)}
-        onChange={(event) => {
-          setPassword(event.target.value);
+        onChange={(value) => {
+          setPassword(value);
           if (passwordError !== undefined) {
             setPasswordError(undefined);
           }
+          if (confirmPasswordError !== undefined) {
+            setConfirmPasswordError(undefined);
+          }
         }}
-        endAdornment={
-          <IconButton
-            label={showPassword ? nl.auth.hidePassword : nl.auth.showPassword}
-            variant="ghost"
-            aria-pressed={showPassword}
-            disabled={busy}
-            onClick={() => setShowPassword((prev) => !prev)}
-          >
-            {showPassword ? (
-              <EyeOff size={18} strokeWidth={1.75} aria-hidden="true" />
-            ) : (
-              <Eye size={18} strokeWidth={1.75} aria-hidden="true" />
-            )}
-          </IconButton>
-        }
       />
+
+      {mode === 'register' ? (
+        <PasswordField
+          label={nl.auth.confirmPasswordLabel}
+          autoComplete="new-password"
+          value={confirmPassword}
+          disabled={busy}
+          error={mapConfirmPasswordError(confirmPasswordError)}
+          onChange={(value) => {
+            setConfirmPassword(value);
+            if (confirmPasswordError !== undefined) {
+              setConfirmPasswordError(undefined);
+            }
+          }}
+        />
+      ) : null}
 
       <Button type="submit" variant="primary" fullWidth loading={submitting} disabled={busy}>
         {mode === 'sign-in' ? nl.auth.submitSignIn : nl.auth.submitRegister}

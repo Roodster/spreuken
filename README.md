@@ -22,30 +22,31 @@ Install Playwright browsers (required once before running end-to-end tests):
 pnpm exec playwright install chromium webkit
 ```
 
-Optionally copy `.env.example` to `.env.local` if you want to override environment variables locally. In default local mode (`VITE_BACKEND=local`), you can sign in and test cloud progress sync using in-browser mock accounts (set `VITE_AUTH_MODE=disabled` to turn accounts off). To enable real external user accounts and Firestore sync on the free Spark tier, follow [`docs/firebase-setup.md`](./docs/firebase-setup.md).
+Optionally copy `.env.example` to `.env.local` if you want to override environment variables locally. In default local mode (`VITE_BACKEND=local`, `VITE_AUTH_MODE=auto`), Spreuken runs in local-only guest mode with accounts turned off. Set `VITE_AUTH_MODE=mock` only for explicit local UI testing or Playwright E2E (`pnpm e2e`). To enable real external Email & Password accounts and Firestore cloud sync on the free Spark tier, follow [`docs/firebase-setup.md`](./docs/firebase-setup.md) and verify your `.env.local` with `pnpm validate:firebase`.
 
 ## Scripts
 
-| Script                  | Description                                                             |
-| ----------------------- | ----------------------------------------------------------------------- |
-| `pnpm dev`              | Start the Vite development server                                       |
-| `pnpm build`            | Typecheck with `tsc -b` and build the production bundle                 |
-| `pnpm build:e2e`        | Typecheck and build the production bundle in `e2e` mode (`.env.e2e`)    |
-| `pnpm preview`          | Preview the built production bundle locally                             |
-| `pnpm typecheck`        | Run strict TypeScript project-reference typechecking (`tsc -b`)         |
-| `pnpm lint`             | Run ESLint across the repository                                        |
-| `pnpm lint:fix`         | Run ESLint and auto-fix issues where possible                           |
-| `pnpm format`           | Format all supported files with Prettier                                |
-| `pnpm format:check`     | Verify formatting with Prettier without writing changes                 |
-| `pnpm test`             | Run unit and component tests once with Vitest                           |
-| `pnpm test:watch`       | Run Vitest in interactive watch mode                                    |
-| `pnpm test:coverage`    | Run Vitest with V8 code coverage reporting                              |
-| `pnpm e2e`              | Run Playwright end-to-end tests against the production build            |
-| `pnpm validate:content` | Validate `src/content/phrases.json` and print a content summary         |
-| `pnpm content:import`   | Merge approved rows from a CSV file into `src/content/phrases.json`     |
-| `pnpm content:today`    | Print today's daily phrase and the schedule for the next 7 days         |
-| `pnpm check`            | Run `typecheck`, `lint`, `format:check`, `test`, and `validate:content` |
-| `pnpm prepare`          | Install Husky Git hooks (runs automatically on `pnpm install`)          |
+| Script                   | Description                                                             |
+| ------------------------ | ----------------------------------------------------------------------- |
+| `pnpm dev`               | Start the Vite development server                                       |
+| `pnpm build`             | Typecheck with `tsc -b` and build the production bundle                 |
+| `pnpm build:e2e`         | Typecheck and build the production bundle in `e2e` mode (`.env.e2e`)    |
+| `pnpm preview`           | Preview the built production bundle locally                             |
+| `pnpm typecheck`         | Run strict TypeScript project-reference typechecking (`tsc -b`)         |
+| `pnpm lint`              | Run ESLint across the repository                                        |
+| `pnpm lint:fix`          | Run ESLint and auto-fix issues where possible                           |
+| `pnpm format`            | Format all supported files with Prettier                                |
+| `pnpm format:check`      | Verify formatting with Prettier without writing changes                 |
+| `pnpm test`              | Run unit and component tests once with Vitest                           |
+| `pnpm test:watch`        | Run Vitest in interactive watch mode                                    |
+| `pnpm test:coverage`     | Run Vitest with V8 code coverage reporting                              |
+| `pnpm e2e`               | Run Playwright end-to-end tests against the production build            |
+| `pnpm validate:content`  | Validate `src/content/phrases.json` and print a content summary         |
+| `pnpm validate:firebase` | Validate `.env.local` Firebase Spark config (values masked)             |
+| `pnpm content:import`    | Merge approved rows from a CSV file into `src/content/phrases.json`     |
+| `pnpm content:today`     | Print today's daily phrase and the schedule for the next 7 days         |
+| `pnpm check`             | Run `typecheck`, `lint`, `format:check`, `test`, and `validate:content` |
+| `pnpm prepare`           | Install Husky Git hooks (runs automatically on `pnpm install`)          |
 
 ## Project structure
 

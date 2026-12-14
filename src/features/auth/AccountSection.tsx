@@ -4,29 +4,22 @@ import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatusMessage } from '@/components/ui/StatusMessage';
 import { Surface } from '@/components/ui/Surface';
-import { getUserLabel, type AuthErrorCode, type AuthUser } from '@/domain/auth';
+import { getUserLabel, type AuthErrorCode } from '@/domain/auth';
 import { useProgress } from '@/features/progress/useProgress';
 import { useToast } from '@/features/toast/useToast';
 import { nl } from '@/i18n/nl';
 import { AuthDialog } from './AuthDialog';
+import { ChangePasswordDialog } from './ChangePasswordDialog';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
 import { SyncStatusIndicator } from './SyncStatusIndicator';
 import { useAuth } from './useAuth';
 
-function getProviderLabel(providerId: AuthUser['providerId']): string {
-  switch (providerId) {
-    case 'google':
-      return nl.auth.providerGoogle;
-    case 'password':
-      return nl.auth.providerPassword;
-  }
-}
-
 export function AccountSection(): ReactElement {
-  const { state, signOut } = useAuth();
+  const { state, isMock, signOut } = useAuth();
   const { syncStatus, syncNow } = useProgress();
   const { showToast } = useToast();
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<AuthErrorCode | null>(null);
@@ -82,25 +75,20 @@ export function AccountSection(): ReactElement {
             <div
               role="group"
               aria-label={nl.auth.signedInAs(label)}
-              className="border-border bg-surface-sub flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3"
+              className="border-border bg-surface-sub flex items-center gap-3 rounded-lg border px-4 py-3"
             >
-              <div className="flex min-w-0 items-center gap-3">
-                <User
-                  size={18}
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                  className="text-text-muted shrink-0"
-                />
-                <div className="min-w-0">
-                  <p className="t-ui text-text truncate font-medium">{label}</p>
-                  {showEmailSubline ? (
-                    <p className="t-ui-sm text-text-muted truncate">{state.user.email}</p>
-                  ) : null}
-                </div>
+              <User
+                size={18}
+                strokeWidth={1.75}
+                aria-hidden="true"
+                className="text-text-muted shrink-0"
+              />
+              <div className="min-w-0">
+                <p className="t-ui text-text truncate font-medium">{label}</p>
+                {showEmailSubline ? (
+                  <p className="t-ui-sm text-text-muted truncate">{state.user.email}</p>
+                ) : null}
               </div>
-              <span className="border-border bg-surface t-ui-sm text-text-muted rounded-pill shrink-0 border px-2.5 py-0.5">
-                {getProviderLabel(state.user.providerId)}
-              </span>
             </div>
 
             <SyncStatusIndicator
@@ -125,6 +113,13 @@ export function AccountSection(): ReactElement {
                 {nl.auth.signOutButton}
               </Button>
               <Button
+                variant="secondary"
+                disabled={signingOut}
+                onClick={() => setChangePasswordOpen(true)}
+              >
+                {nl.auth.changePasswordButton}
+              </Button>
+              <Button
                 variant="ghost"
                 disabled={signingOut}
                 className="text-danger hover:text-danger"
@@ -141,12 +136,26 @@ export function AccountSection(): ReactElement {
 
   return (
     <Surface variant="elevated" className="rounded-card flex flex-col gap-4 p-6">
-      <h2 className="t-heading text-text">{nl.auth.heading}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="t-heading text-text">{nl.auth.heading}</h2>
+        {isMock ? (
+          <span className="border-border bg-surface-sub t-ui-sm text-text-muted rounded-pill border px-2.5 py-0.5">
+            {nl.auth.mockModeBadge}
+          </span>
+        ) : null}
+      </div>
+
+      {isMock ? <p className="t-ui-sm text-text-muted">{nl.auth.mockModeNotice}</p> : null}
+
       {renderContent()}
 
       {state.status !== 'disabled' ? (
         <>
           <AuthDialog open={authDialogOpen} onClose={() => setAuthDialogOpen(false)} />
+          <ChangePasswordDialog
+            open={changePasswordOpen}
+            onClose={() => setChangePasswordOpen(false)}
+          />
           <DeleteAccountDialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)} />
         </>
       ) : null}

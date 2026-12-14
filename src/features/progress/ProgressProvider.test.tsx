@@ -149,7 +149,6 @@ describe('ProgressProvider', () => {
       uid: 'uid-cloud-probe',
       email: 'probe@voorbeeld.nl',
       displayName: 'Probe',
-      providerId: 'google',
     };
     const authService = new InMemoryAuthService({ initialUser: signedInUser });
     const repo = new InMemoryProgressRepository();

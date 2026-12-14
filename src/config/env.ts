@@ -7,17 +7,26 @@ const REQUIRED_FIREBASE_KEYS = [
   'VITE_FIREBASE_APP_ID',
 ] as const;
 
-const envSchema = z
-  .object({
-    VITE_BACKEND: z.enum(['local', 'firebase']).default('local'),
-    VITE_AUTH_MODE: z.enum(['auto', 'mock', 'disabled']).default('auto'),
-    VITE_FIREBASE_API_KEY: z.string().optional(),
-    VITE_FIREBASE_AUTH_DOMAIN: z.string().optional(),
-    VITE_FIREBASE_PROJECT_ID: z.string().optional(),
-    VITE_FIREBASE_APP_ID: z.string().optional(),
-    VITE_FIREBASE_USE_EMULATOR: z.enum(['true', 'false']).default('false'),
-  })
-  .superRefine((data, ctx) => {
+const baseEnvSchema = z.object({
+  VITE_BACKEND: z.enum(['local', 'firebase']).default('local'),
+  VITE_AUTH_MODE: z.enum(['auto', 'mock', 'disabled']).default('auto'),
+  VITE_FIREBASE_API_KEY: z.string().optional(),
+  VITE_FIREBASE_AUTH_DOMAIN: z.string().optional(),
+  VITE_FIREBASE_PROJECT_ID: z.string().optional(),
+  VITE_FIREBASE_APP_ID: z.string().optional(),
+  VITE_FIREBASE_USE_EMULATOR: z.enum(['true', 'false']).default('false'),
+});
+
+function createEnvSchema(mode?: string): z.ZodType<z.infer<typeof baseEnvSchema>> {
+  return baseEnvSchema.superRefine((data, ctx) => {
+    if (data.VITE_AUTH_MODE === 'mock' && mode === 'production') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['VITE_AUTH_MODE'],
+        message: 'VITE_AUTH_MODE=mock is not allowed in production builds',
+      });
+    }
+
     if (data.VITE_BACKEND !== 'firebase') {
       return;
     }
@@ -41,14 +50,18 @@ const envSchema = z
       }
     }
   });
+}
 
-export type Env = Readonly<z.infer<typeof envSchema>>;
+export type Env = Readonly<z.infer<typeof baseEnvSchema>>;
 
 /**
  * Parses and validates environment variables into a frozen typed config object.
  */
-export function parseEnv(raw: Record<string, unknown>): Env {
-  const result = envSchema.safeParse(raw);
+export function parseEnv(
+  raw: Record<string, unknown>,
+  mode: string | undefined = import.meta.env.MODE,
+): Env {
+  const result = createEnvSchema(mode).safeParse(raw);
 
   if (!result.success) {
     const issues = result.error.issues
@@ -60,4 +73,4 @@ export function parseEnv(raw: Record<string, unknown>): Env {
   return Object.freeze(result.data);
 }
 
-export const env: Env = parseEnv(import.meta.env);
+export const env: Env = parseEnv(import.meta.env, import.meta.env.MODE);

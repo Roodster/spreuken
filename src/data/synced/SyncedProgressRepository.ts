@@ -127,7 +127,10 @@ export class SyncedProgressRepository {
     let remoteProgress: Progress | null;
     try {
       remoteProgress = await this.remoteRepo.load(uid);
-    } catch {
+    } catch (error: unknown) {
+      if (classifySyncError(error) !== 'offline') {
+        logger.error('Cloud progress sync failed during sign-in hydration', error);
+      }
       await this.trySaveLocalMirror(userRepo, effectiveLocal);
       if (!guestEmpty || wasDirty) {
         this.markDirty(uid);
@@ -143,7 +146,10 @@ export class SyncedProgressRepository {
         this.clearDirty(uid);
         await this.localGuestRepo.clear?.();
         return { progress: toUpload, outcome: 'uploaded-local', didUploadLocalData: !guestEmpty };
-      } catch {
+      } catch (error: unknown) {
+        if (classifySyncError(error) !== 'offline') {
+          logger.error('Cloud progress sync failed during sign-in hydration', error);
+        }
         this.markDirty(uid);
         return { progress: toUpload, outcome: 'offline-fallback', didUploadLocalData: false };
       }
@@ -163,7 +169,10 @@ export class SyncedProgressRepository {
       this.clearDirty(uid);
       await this.localGuestRepo.clear?.();
       return { progress: merged, outcome: 'merged', didUploadLocalData: !guestEmpty };
-    } catch {
+    } catch (error: unknown) {
+      if (classifySyncError(error) !== 'offline') {
+        logger.error('Cloud progress sync failed during sign-in hydration', error);
+      }
       this.markDirty(uid);
       return { progress: merged, outcome: 'offline-fallback', didUploadLocalData: false };
     }

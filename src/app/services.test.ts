@@ -8,13 +8,27 @@ import { MockRemoteProgressRepository } from '@/data/local/MockRemoteProgressRep
 import { createServices } from './services';
 
 describe('createServices', () => {
-  it('enables local mock auth and simulated cloud sync by default in local mode', () => {
+  it('uses DisabledAuthService and local-only storage by default in local mode', () => {
     const services = createServices(parseEnv({ VITE_BACKEND: 'local' }));
+    const authService = services.createAuthService();
+    const remoteRepo = services.createRemoteProgressRepository();
+
+    expect(authService).toBeInstanceOf(DisabledAuthService);
+    expect(authService.isEnabled).toBe(false);
+    expect(authService.isMock).toBe(false);
+    expect(remoteRepo).toBeNull();
+  });
+
+  it('enables MockAuthService and simulated cloud sync only when VITE_AUTH_MODE=mock', () => {
+    const services = createServices(
+      parseEnv({ VITE_BACKEND: 'local', VITE_AUTH_MODE: 'mock' }, 'e2e'),
+    );
     const authService = services.createAuthService();
     const remoteRepo = services.createRemoteProgressRepository();
 
     expect(authService).toBeInstanceOf(MockAuthService);
     expect(authService.isEnabled).toBe(true);
+    expect(authService.isMock).toBe(true);
     expect(remoteRepo).toBeInstanceOf(MockRemoteProgressRepository);
   });
 

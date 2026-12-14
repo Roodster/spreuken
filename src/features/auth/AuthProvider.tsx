@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import type { AuthService } from '@/data/ports';
 import type { AuthResult, AuthUser } from '@/domain/auth';
 import { logger } from '@/lib/logger';
@@ -35,8 +35,6 @@ export function AuthProvider({
     };
   }, [authService]);
 
-  const signInWithGoogle = (): Promise<AuthResult<AuthUser>> => authService.signInWithGoogle();
-
   const signInWithEmail = (email: string, password: string): Promise<AuthResult<AuthUser>> =>
     authService.signInWithEmail(email, password);
 
@@ -45,6 +43,17 @@ export function AuthProvider({
 
   const sendPasswordReset = (email: string): Promise<AuthResult> =>
     authService.sendPasswordReset(email);
+
+  const verifyPasswordResetCode = useCallback(
+    (oobCode: string): Promise<AuthResult<string>> => authService.verifyPasswordResetCode(oobCode),
+    [authService],
+  );
+
+  const confirmPasswordReset = (oobCode: string, newPassword: string): Promise<AuthResult> =>
+    authService.confirmPasswordReset(oobCode, newPassword);
+
+  const changePassword = (currentPassword: string, newPassword: string): Promise<AuthResult> =>
+    authService.changePassword(currentPassword, newPassword);
 
   const signOut = async (): Promise<AuthResult> => {
     if (state.status === 'signed-in' && onBeforeSignOut) {
@@ -58,8 +67,17 @@ export function AuthProvider({
     return authService.signOut();
   };
 
-  const deleteAccount = async (): Promise<AuthResult> => {
-    if (state.status === 'signed-in' && onBeforeDeleteAccount) {
+  const deleteAccount = async (currentPassword: string): Promise<AuthResult> => {
+    if (state.status !== 'signed-in') {
+      return { ok: false, code: 'requires-recent-login' };
+    }
+
+    const reauth = await authService.reauthenticateWithPassword(currentPassword);
+    if (!reauth.ok) {
+      return reauth;
+    }
+
+    if (onBeforeDeleteAccount) {
       try {
         await onBeforeDeleteAccount(state.user.uid);
       } catch (error: unknown) {
@@ -75,10 +93,13 @@ export function AuthProvider({
     <AuthContext.Provider
       value={{
         state,
-        signInWithGoogle,
+        isMock: authService.isMock,
         signInWithEmail,
         registerWithEmail,
         sendPasswordReset,
+        verifyPasswordResetCode,
+        confirmPasswordReset,
+        changePassword,
         signOut,
         deleteAccount,
       }}

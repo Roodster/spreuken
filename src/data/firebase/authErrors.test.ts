@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { logger } from '@/lib/logger';
-import { mapFirebaseAuthError } from './authErrors';
+import { isFirebaseErrorCode, mapFirebaseAuthError } from './authErrors';
 
 describe('mapFirebaseAuthError', () => {
   afterEach(() => {
@@ -16,11 +16,23 @@ describe('mapFirebaseAuthError', () => {
     ['auth/weak-password', 'weak-password'],
     ['auth/invalid-email', 'invalid-email'],
     ['auth/too-many-requests', 'too-many-requests'],
-    ['auth/popup-closed-by-user', 'popup-closed'],
-    ['auth/cancelled-popup-request', 'popup-closed'],
-    ['auth/popup-blocked', 'popup-blocked'],
     ['auth/network-request-failed', 'network-error'],
+    ['auth/timeout', 'network-error'],
     ['auth/requires-recent-login', 'requires-recent-login'],
+    ['auth/operation-not-allowed', 'operation-not-allowed'],
+    ['auth/unauthorized-domain', 'unauthorized-domain'],
+    ['auth/unauthorized-continue-uri', 'unauthorized-domain'],
+    ['auth/invalid-continue-uri', 'unauthorized-domain'],
+    ['auth/invalid-api-key', 'configuration-error'],
+    ['auth/app-not-authorized', 'configuration-error'],
+    ['auth/configuration-not-found', 'configuration-error'],
+    ['auth/auth-domain-config-required', 'configuration-error'],
+    ['auth/invalid-app-id', 'configuration-error'],
+    ['auth/user-disabled', 'user-disabled'],
+    ['auth/expired-action-code', 'expired-action-code'],
+    ['auth/invalid-action-code', 'invalid-action-code'],
+    ['auth/user-token-expired', 'session-expired'],
+    ['auth/invalid-user-token', 'session-expired'],
   ] as const;
 
   it.each(knownCases)('maps %s to %s without logging an unexpected error', (rawCode, expected) => {
@@ -39,5 +51,14 @@ describe('mapFirebaseAuthError', () => {
     expect(mapFirebaseAuthError(null)).toBe('unknown');
     expect(mapFirebaseAuthError({ code: 42 })).toBe('unknown');
     expect(errorSpy).toHaveBeenCalledTimes(5);
+  });
+});
+
+describe('isFirebaseErrorCode', () => {
+  it('matches exact Firebase error codes safely', () => {
+    expect(isFirebaseErrorCode({ code: 'auth/user-not-found' }, 'auth/user-not-found')).toBe(true);
+    expect(isFirebaseErrorCode({ code: 'auth/wrong-password' }, 'auth/user-not-found')).toBe(false);
+    expect(isFirebaseErrorCode(null, 'auth/user-not-found')).toBe(false);
+    expect(isFirebaseErrorCode('auth/user-not-found', 'auth/user-not-found')).toBe(false);
   });
 });

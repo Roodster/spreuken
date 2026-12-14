@@ -1,19 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AUTH_PROVIDERS,
   MIN_PASSWORD_LENGTH,
   getUserLabel,
   isValidEmailFormat,
   normalizeEmail,
+  parseAccountActionParams,
+  validateChangePasswordInput,
+  validateConfirmPassword,
   validateEmailInput,
+  validateNewPasswordInput,
   validateRegisterInput,
   validateSignInInput,
   type AuthUser,
 } from './auth';
 
 describe('domain/auth', () => {
-  it('exposes the supported auth providers and minimum password length', () => {
-    expect(AUTH_PROVIDERS).toEqual(['google', 'password']);
+  it('exposes the minimum password length constant', () => {
     expect(MIN_PASSWORD_LENGTH).toBe(8);
   });
 
@@ -58,6 +60,20 @@ describe('domain/auth', () => {
     });
   });
 
+  describe('validateConfirmPassword', () => {
+    it('returns required when confirmation is empty', () => {
+      expect(validateConfirmPassword('geheim123', '')).toBe('required');
+    });
+
+    it('returns mismatch when confirmation differs from password', () => {
+      expect(validateConfirmPassword('geheim123', 'geheim124')).toBe('mismatch');
+    });
+
+    it('returns undefined when confirmation matches password', () => {
+      expect(validateConfirmPassword('geheim123', 'geheim123')).toBeUndefined();
+    });
+  });
+
   describe('validateSignInInput', () => {
     it('reports both required errors when empty', () => {
       expect(validateSignInInput('', '')).toEqual({
@@ -79,27 +95,101 @@ describe('domain/auth', () => {
 
   describe('validateRegisterInput', () => {
     it('reports required errors for empty fields', () => {
-      expect(validateRegisterInput('   ', '')).toEqual({
+      expect(validateRegisterInput('   ', '', '')).toEqual({
         emailError: 'required',
         passwordError: 'required',
+        confirmPasswordError: 'required',
       });
     });
 
     it('reports too-short when password has fewer than MIN_PASSWORD_LENGTH characters', () => {
-      expect(validateRegisterInput('jan@voorbeeld.nl', '1234567')).toEqual({
+      expect(validateRegisterInput('jan@voorbeeld.nl', '1234567', '1234567')).toEqual({
         passwordError: 'too-short',
       });
     });
 
-    it('accepts a valid email and password of at least MIN_PASSWORD_LENGTH characters', () => {
-      expect(validateRegisterInput('jan@voorbeeld.nl', '12345678')).toEqual({});
+    it('reports mismatch when confirmPassword does not match password', () => {
+      expect(validateRegisterInput('jan@voorbeeld.nl', '12345678', '12345679')).toEqual({
+        confirmPasswordError: 'mismatch',
+      });
     });
 
-    it('reports both invalid email and too-short password simultaneously', () => {
-      expect(validateRegisterInput('ongeldig', 'kort')).toEqual({
+    it('accepts valid email and matching password of at least MIN_PASSWORD_LENGTH characters', () => {
+      expect(validateRegisterInput('jan@voorbeeld.nl', '12345678', '12345678')).toEqual({});
+    });
+
+    it('reports invalid email, too-short password, and mismatched confirmation simultaneously', () => {
+      expect(validateRegisterInput('ongeldig', 'kort', 'anders')).toEqual({
         emailError: 'invalid',
         passwordError: 'too-short',
+        confirmPasswordError: 'mismatch',
       });
+    });
+  });
+
+  describe('validateNewPasswordInput', () => {
+    it('reports required errors when both fields are empty', () => {
+      expect(validateNewPasswordInput('', '')).toEqual({
+        passwordError: 'required',
+        confirmPasswordError: 'required',
+      });
+    });
+
+    it('reports too-short and mismatch errors independently', () => {
+      expect(validateNewPasswordInput('kort', 'kort')).toEqual({
+        passwordError: 'too-short',
+      });
+      expect(validateNewPasswordInput('nieuw1234', 'anders123')).toEqual({
+        confirmPasswordError: 'mismatch',
+      });
+    });
+
+    it('accepts a valid matching new password', () => {
+      expect(validateNewPasswordInput('nieuw1234', 'nieuw1234')).toEqual({});
+    });
+  });
+
+  describe('validateChangePasswordInput', () => {
+    it('reports required errors when all fields are empty', () => {
+      expect(validateChangePasswordInput('', '', '')).toEqual({
+        currentPasswordError: 'required',
+        newPasswordError: 'required',
+        confirmPasswordError: 'required',
+      });
+    });
+
+    it('reports too-short and mismatch errors while accepting a non-empty current password', () => {
+      expect(validateChangePasswordInput('oud', 'kort', 'anders')).toEqual({
+        newPasswordError: 'too-short',
+        confirmPasswordError: 'mismatch',
+      });
+    });
+
+    it('accepts valid current, new, and confirmation passwords', () => {
+      expect(validateChangePasswordInput('oud12345', 'nieuw1234', 'nieuw1234')).toEqual({});
+    });
+  });
+
+  describe('parseAccountActionParams', () => {
+    it('parses a valid resetPassword query string and trims oobCode', () => {
+      expect(parseAccountActionParams('?mode=resetPassword&oobCode=%20abc123%20')).toEqual({
+        kind: 'reset-password',
+        oobCode: 'abc123',
+      });
+    });
+
+    it('returns invalid when oobCode is missing or whitespace-only', () => {
+      expect(parseAccountActionParams('?mode=resetPassword')).toEqual({ kind: 'invalid' });
+      expect(parseAccountActionParams('?mode=resetPassword&oobCode=%20%20')).toEqual({
+        kind: 'invalid',
+      });
+    });
+
+    it('returns invalid for unsupported modes or empty query strings', () => {
+      expect(parseAccountActionParams('?mode=verifyEmail&oobCode=abc123')).toEqual({
+        kind: 'invalid',
+      });
+      expect(parseAccountActionParams('')).toEqual({ kind: 'invalid' });
     });
   });
 
@@ -109,7 +199,6 @@ describe('domain/auth', () => {
         uid: 'u1',
         email: 'jan@voorbeeld.nl',
         displayName: '  Jan Jansen  ',
-        providerId: 'google',
       };
       expect(getUserLabel(user)).toBe('Jan Jansen');
     });
@@ -119,13 +208,11 @@ describe('domain/auth', () => {
         uid: 'u2',
         email: 'jan@voorbeeld.nl',
         displayName: null,
-        providerId: 'password',
       };
       const userBlankName: AuthUser = {
         uid: 'u3',
         email: '  sanne@voorbeeld.nl ',
         displayName: '   ',
-        providerId: 'password',
       };
       expect(getUserLabel(userNullName)).toBe('jan@voorbeeld.nl');
       expect(getUserLabel(userBlankName)).toBe('sanne@voorbeeld.nl');
@@ -136,7 +223,6 @@ describe('domain/auth', () => {
         uid: 'u4',
         email: null,
         displayName: null,
-        providerId: 'google',
       };
       expect(getUserLabel(user)).toBe('Account');
     });

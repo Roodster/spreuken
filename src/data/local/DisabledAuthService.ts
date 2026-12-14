@@ -4,10 +4,11 @@ import type { AuthResult, AuthUser } from '@/domain/auth';
 const DISABLED_RESULT: AuthResult<never> = { ok: false, code: 'auth-disabled' };
 
 /**
- * No-op AuthService used when VITE_BACKEND=local and VITE_AUTH_MODE=auto.
+ * No-op AuthService used when VITE_BACKEND=local and VITE_AUTH_MODE=auto or disabled.
  */
 export class DisabledAuthService implements AuthService {
   public readonly isEnabled = false;
+  public readonly isMock = false;
 
   public subscribe(listener: AuthStateListener): () => void {
     listener(null);
@@ -16,10 +17,6 @@ export class DisabledAuthService implements AuthService {
 
   public getCurrentUser(): AuthUser | null {
     return null;
-  }
-
-  public signInWithGoogle(): Promise<AuthResult<AuthUser>> {
-    return Promise.resolve(DISABLED_RESULT);
   }
 
   public signInWithEmail(): Promise<AuthResult<AuthUser>> {
@@ -31,6 +28,22 @@ export class DisabledAuthService implements AuthService {
   }
 
   public sendPasswordReset(): Promise<AuthResult> {
+    return Promise.resolve(DISABLED_RESULT);
+  }
+
+  public verifyPasswordResetCode(): Promise<AuthResult<string>> {
+    return Promise.resolve(DISABLED_RESULT);
+  }
+
+  public confirmPasswordReset(): Promise<AuthResult> {
+    return Promise.resolve(DISABLED_RESULT);
+  }
+
+  public reauthenticateWithPassword(): Promise<AuthResult> {
+    return Promise.resolve(DISABLED_RESULT);
+  }
+
+  public changePassword(): Promise<AuthResult> {
     return Promise.resolve(DISABLED_RESULT);
   }
 

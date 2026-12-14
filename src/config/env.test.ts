@@ -19,14 +19,27 @@ describe('parseEnv', () => {
     expect(Object.isFrozen(parsed)).toBe(true);
   });
 
-  it('allows VITE_AUTH_MODE=mock and disabled when VITE_BACKEND=local without Firebase vars', () => {
-    const mockParsed = parseEnv({ VITE_BACKEND: 'local', VITE_AUTH_MODE: 'mock' });
-    expect(mockParsed.VITE_BACKEND).toBe('local');
-    expect(mockParsed.VITE_AUTH_MODE).toBe('mock');
+  it('allows VITE_AUTH_MODE=mock in development and e2e modes when VITE_BACKEND=local', () => {
+    const devParsed = parseEnv({ VITE_BACKEND: 'local', VITE_AUTH_MODE: 'mock' }, 'development');
+    expect(devParsed.VITE_BACKEND).toBe('local');
+    expect(devParsed.VITE_AUTH_MODE).toBe('mock');
 
-    const disabledParsed = parseEnv({ VITE_BACKEND: 'local', VITE_AUTH_MODE: 'disabled' });
+    const e2eParsed = parseEnv({ VITE_BACKEND: 'local', VITE_AUTH_MODE: 'mock' }, 'e2e');
+    expect(e2eParsed.VITE_BACKEND).toBe('local');
+    expect(e2eParsed.VITE_AUTH_MODE).toBe('mock');
+
+    const disabledParsed = parseEnv(
+      { VITE_BACKEND: 'local', VITE_AUTH_MODE: 'disabled' },
+      'production',
+    );
     expect(disabledParsed.VITE_BACKEND).toBe('local');
     expect(disabledParsed.VITE_AUTH_MODE).toBe('disabled');
+  });
+
+  it('rejects VITE_AUTH_MODE=mock in production mode', () => {
+    expect(() => parseEnv({ VITE_BACKEND: 'local', VITE_AUTH_MODE: 'mock' }, 'production')).toThrow(
+      /VITE_AUTH_MODE.*production/,
+    );
   });
 
   it('accepts firebase backend when all four required Firebase config keys are present', () => {

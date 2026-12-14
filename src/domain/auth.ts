@@ -1,11 +1,7 @@
-export const AUTH_PROVIDERS = ['google', 'password'] as const;
-export type AuthProviderId = (typeof AUTH_PROVIDERS)[number];
-
 export interface AuthUser {
   readonly uid: string;
   readonly email: string | null;
   readonly displayName: string | null;
-  readonly providerId: AuthProviderId;
 }
 
 export type AuthErrorCode =
@@ -14,10 +10,15 @@ export type AuthErrorCode =
   | 'weak-password'
   | 'invalid-email'
   | 'too-many-requests'
-  | 'popup-closed'
-  | 'popup-blocked'
   | 'network-error'
   | 'requires-recent-login'
+  | 'operation-not-allowed'
+  | 'unauthorized-domain'
+  | 'configuration-error'
+  | 'user-disabled'
+  | 'expired-action-code'
+  | 'invalid-action-code'
+  | 'session-expired'
   | 'auth-disabled'
   | 'unknown';
 
@@ -28,10 +29,14 @@ export const MIN_PASSWORD_LENGTH = 8;
 
 const EMAIL_FORMAT_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FALLBACK_USER_LABEL = 'Account';
+const ACTION_MODE_PARAM = 'mode';
+const ACTION_OOB_CODE_PARAM = 'oobCode';
+const RESET_PASSWORD_ACTION_MODE = 'resetPassword';
 
 export type EmailValidationError = 'required' | 'invalid';
 export type SignInPasswordValidationError = 'required';
 export type RegisterPasswordValidationError = 'required' | 'too-short';
+export type ConfirmPasswordValidationError = 'required' | 'mismatch';
 
 export interface SignInValidationResult {
   readonly emailError?: EmailValidationError;
@@ -41,6 +46,31 @@ export interface SignInValidationResult {
 export interface RegisterValidationResult {
   readonly emailError?: EmailValidationError;
   readonly passwordError?: RegisterPasswordValidationError;
+  readonly confirmPasswordError?: ConfirmPasswordValidationError;
+}
+
+export interface NewPasswordValidationResult {
+  readonly passwordError?: RegisterPasswordValidationError;
+  readonly confirmPasswordError?: ConfirmPasswordValidationError;
+}
+
+export interface ChangePasswordValidationResult {
+  readonly currentPasswordError?: SignInPasswordValidationError;
+  readonly newPasswordError?: RegisterPasswordValidationError;
+  readonly confirmPasswordError?: ConfirmPasswordValidationError;
+}
+
+export type AccountActionParams =
+  { readonly kind: 'reset-password'; readonly oobCode: string } | { readonly kind: 'invalid' };
+
+function validateNewPasswordValue(password: string): RegisterPasswordValidationError | undefined {
+  if (password.length === 0) {
+    return 'required';
+  }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return 'too-short';
+  }
+  return undefined;
 }
 
 /**
@@ -72,6 +102,22 @@ export function validateEmailInput(email: string): EmailValidationError | undefi
 }
 
 /**
+ * Validates a confirmation password field against the primary password value.
+ */
+export function validateConfirmPassword(
+  password: string,
+  confirmPassword: string,
+): ConfirmPasswordValidationError | undefined {
+  if (confirmPassword.length === 0) {
+    return 'required';
+  }
+  if (confirmPassword !== password) {
+    return 'mismatch';
+  }
+  return undefined;
+}
+
+/**
  * Validates email and password fields for signing in with an existing account.
  */
 export function validateSignInInput(email: string, password: string): SignInValidationResult {
@@ -86,22 +132,73 @@ export function validateSignInInput(email: string, password: string): SignInVali
 }
 
 /**
- * Validates email and password fields for creating a new account.
+ * Validates email, password, and password confirmation fields for creating a new account.
  */
-export function validateRegisterInput(email: string, password: string): RegisterValidationResult {
+export function validateRegisterInput(
+  email: string,
+  password: string,
+  confirmPassword: string,
+): RegisterValidationResult {
   const emailError = validateEmailInput(email);
-  let passwordError: RegisterPasswordValidationError | undefined;
-
-  if (password.length === 0) {
-    passwordError = 'required';
-  } else if (password.length < MIN_PASSWORD_LENGTH) {
-    passwordError = 'too-short';
-  }
+  const passwordError = validateNewPasswordValue(password);
+  const confirmPasswordError = validateConfirmPassword(password, confirmPassword);
 
   return {
     ...(emailError !== undefined ? { emailError } : {}),
     ...(passwordError !== undefined ? { passwordError } : {}),
+    ...(confirmPasswordError !== undefined ? { confirmPasswordError } : {}),
   };
+}
+
+/**
+ * Validates a new password and its confirmation for password recovery completion.
+ */
+export function validateNewPasswordInput(
+  newPassword: string,
+  confirmPassword: string,
+): NewPasswordValidationResult {
+  const passwordError = validateNewPasswordValue(newPassword);
+  const confirmPasswordError = validateConfirmPassword(newPassword, confirmPassword);
+
+  return {
+    ...(passwordError !== undefined ? { passwordError } : {}),
+    ...(confirmPasswordError !== undefined ? { confirmPasswordError } : {}),
+  };
+}
+
+/**
+ * Validates current password, new password, and confirmation for in-settings password changes.
+ */
+export function validateChangePasswordInput(
+  currentPassword: string,
+  newPassword: string,
+  confirmPassword: string,
+): ChangePasswordValidationResult {
+  const currentPasswordError: SignInPasswordValidationError | undefined =
+    currentPassword.length === 0 ? 'required' : undefined;
+  const newPasswordError = validateNewPasswordValue(newPassword);
+  const confirmPasswordError = validateConfirmPassword(newPassword, confirmPassword);
+
+  return {
+    ...(currentPasswordError !== undefined ? { currentPasswordError } : {}),
+    ...(newPasswordError !== undefined ? { newPasswordError } : {}),
+    ...(confirmPasswordError !== undefined ? { confirmPasswordError } : {}),
+  };
+}
+
+/**
+ * Parses Firebase email-action query parameters into a typed discriminated union.
+ */
+export function parseAccountActionParams(search: string): AccountActionParams {
+  const params = new URLSearchParams(search);
+  const mode = params.get(ACTION_MODE_PARAM);
+  const oobCode = params.get(ACTION_OOB_CODE_PARAM)?.trim() ?? '';
+
+  if (mode === RESET_PASSWORD_ACTION_MODE && oobCode.length > 0) {
+    return { kind: 'reset-password', oobCode };
+  }
+
+  return { kind: 'invalid' };
 }
 
 /**

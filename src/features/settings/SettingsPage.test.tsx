@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DisabledAuthService } from '@/data/local/DisabledAuthService';
@@ -82,6 +82,17 @@ describe('SettingsPage', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('displays demo-mode badge and notice when authService.isMock is true', async () => {
+    const authService = new InMemoryAuthService({ isMock: true });
+    const { container } = renderWithProviders(<SettingsPage phrasesList={makePhrases(2)} />, {
+      authService,
+    });
+
+    expect(await screen.findByText(nl.auth.mockModeBadge)).toBeInTheDocument();
+    expect(screen.getByText(nl.auth.mockModeNotice)).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
   it('renders loading skeletons while auth state is loading', async () => {
     const authService = new InMemoryAuthService({ deferInitialEmit: true });
     const { container } = renderWithProviders(<SettingsPage phrasesList={makePhrases(2)} />, {
@@ -93,9 +104,10 @@ describe('SettingsPage', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('supports signing in from signed-out state and signing out with toast feedback', async () => {
+  it('supports signing in with email/password and signing out with toast feedback', async () => {
     const user = userEvent.setup();
     const authService = new InMemoryAuthService();
+    authService.seedAccount('jan@voorbeeld.nl', 'geheim1234');
 
     const { container } = renderWithProviders(<SettingsPage phrasesList={makePhrases(2)} />, {
       authService,
@@ -105,13 +117,16 @@ describe('SettingsPage', () => {
     await expectNoAxeViolations(container);
 
     await user.click(screen.getByRole('button', { name: nl.auth.signInButton }));
-    expect(screen.getByRole('dialog', { name: nl.auth.dialogSignInTitle })).toHaveAttribute('open');
+    const dialog = screen.getByRole('dialog', { name: nl.auth.dialogSignInTitle });
+    expect(dialog).toHaveAttribute('open');
+    expect(screen.queryByRole('button', { name: /google/i })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: nl.auth.continueWithGoogle }));
+    await user.type(within(dialog).getByLabelText(nl.auth.emailLabel), 'jan@voorbeeld.nl');
+    await user.type(within(dialog).getByLabelText(nl.auth.passwordLabel), 'geheim1234');
+    await user.click(within(dialog).getByRole('button', { name: nl.auth.submitSignIn }));
 
-    expect(await screen.findByText('Jan Jansen')).toBeInTheDocument();
-    expect(screen.getByText('jan@voorbeeld.nl')).toBeInTheDocument();
-    expect(screen.getByText(nl.auth.providerGoogle)).toBeInTheDocument();
+    expect(await screen.findByText('jan@voorbeeld.nl')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: nl.auth.changePasswordButton })).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
     await user.click(screen.getByRole('button', { name: nl.auth.signOutButton }));
@@ -119,35 +134,53 @@ describe('SettingsPage', () => {
     expect(screen.getByRole('button', { name: nl.auth.signInButton })).toBeInTheDocument();
   });
 
-  it('handles requires-recent-login error and completes destructive account deletion', async () => {
+  it('requires current password before deleting account, keeping data intact on wrong password', async () => {
     const user = userEvent.setup();
+    const list = makePhrases(2);
+    const first = list[0];
+    expect(first).toBeDefined();
+    if (!first) {
+      return;
+    }
+
     const initialUser: AuthUser = {
       uid: 'u-del',
       email: 'sanne@voorbeeld.nl',
       displayName: null,
-      providerId: 'password',
     };
-    const authService = new InMemoryAuthService({ initialUser });
+    const authService = new InMemoryAuthService({
+      initialUser,
+      initialPassword: 'juistwachtwoord',
+    });
+    const remoteRepository = new InMemoryRemoteProgressRepository({
+      'u-del': setKnown(createEmptyProgress(), first.id, true),
+    });
 
-    const { container } = renderWithProviders(<SettingsPage phrasesList={makePhrases(2)} />, {
+    const { container } = renderWithProviders(<SettingsPage phrasesList={list} />, {
       authService,
+      remoteRepository,
     });
 
     expect(await screen.findByText('sanne@voorbeeld.nl')).toBeInTheDocument();
-    expect(screen.getByText(nl.auth.providerPassword)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: nl.auth.deleteAccountButton }));
     expect(screen.getByRole('dialog', { name: nl.auth.deleteTitle })).toHaveAttribute('open');
     await expectNoAxeViolations(container);
 
-    authService.failNextWith('requires-recent-login');
+    // Wrong password rejects and keeps cloud progress intact
+    const passwordField = screen.getByLabelText(nl.auth.currentPasswordLabel);
+    await user.type(passwordField, 'verkeerdwachtwoord');
     await user.click(screen.getByRole('button', { name: nl.auth.deleteConfirm }));
-    expect(await screen.findByText(nl.auth.errors['requires-recent-login'])).toBeInTheDocument();
+    expect(await screen.findByText(nl.auth.errors['invalid-credentials'])).toBeInTheDocument();
+    expect(remoteRepository.getSnapshot('u-del')?.known).toEqual([first.id]);
 
-    // Retry succeeds
+    // Correct password deletes cloud progress and account
+    await user.clear(passwordField);
+    await user.type(passwordField, 'juistwachtwoord');
     await user.click(screen.getByRole('button', { name: nl.auth.deleteConfirm }));
     expect(await screen.findByText(nl.auth.accountDeletedToast)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: nl.auth.signInButton })).toBeInTheDocument();
+    expect(remoteRepository.getSnapshot('u-del')).toBeNull();
   });
 
   it('displays account-aware reset copy, sync status, and retry recovery when signed in with cloud sync', async () => {
@@ -164,7 +197,6 @@ describe('SettingsPage', () => {
       uid: 'uid-sync-1',
       email: 'sync@voorbeeld.nl',
       displayName: 'Sync Gebruiker',
-      providerId: 'google',
     };
     let remoteDoc = createEmptyProgress();
     remoteDoc = setKnown(remoteDoc, first.id, true);
