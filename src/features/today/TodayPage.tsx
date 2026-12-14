@@ -11,8 +11,9 @@ import { StreakBadge } from '@/components/ui/StreakBadge';
 import { VisuallyHidden } from '@/components/ui/VisuallyHidden';
 import { phrases as bundledPhrases } from '@/content/loadPhrases';
 import { resolvePhraseForDate } from '@/domain/dailyNavigation';
-import type { Phrase } from '@/domain/phrase';
+import { PHRASE_TYPES, type Phrase } from '@/domain/phrase';
 import { applyDailyCompletion, getDisplayStreak } from '@/domain/streak';
+import { useAuth } from '@/features/auth/useAuth';
 import { useToday } from '@/features/clock/useClock';
 import { PhraseActions } from '@/features/phrase/PhraseActions';
 import { useProgress } from '@/features/progress/useProgress';
@@ -43,6 +44,7 @@ export function TodayPage({ phrasesList = bundledPhrases }: TodayPageProps): Rea
   const header = formatTodayHeader(viewedDateKey, todayKey);
   useDocumentTitle(header.documentTitle);
 
+  const { state: authState } = useAuth();
   const { state, reload, markSeen, completeDaily, pinDaily } = useProgress();
 
   const [sessionState, setSessionState] = useState<TodaySessionState>({
@@ -81,19 +83,24 @@ export function TodayPage({ phrasesList = bundledPhrases }: TodayPageProps): Rea
     setSessionState((prev) => ({ ...prev, lastTodayKey: todayKey }));
   }
 
-  const pinnedDateRef = useRef<string | null>(null);
+  const pinnedKeyRef = useRef<string | null>(null);
   const pinned = state.status === 'ready' ? state.progress.daily : null;
-  const phrase = resolvePhraseForDate(phrasesList, viewedDateKey, todayKey, pinned);
+  const dailyTypes =
+    authState.status === 'signed-in' && state.status === 'ready'
+      ? state.progress.settings.dailyTypes
+      : PHRASE_TYPES;
+  const phrase = resolvePhraseForDate(phrasesList, viewedDateKey, todayKey, pinned, dailyTypes);
 
   useEffect(() => {
     if (state.status !== 'ready' || !isToday || !phrase) {
       return;
     }
+    const expectedPinKey = `${todayKey}:${phrase.id}`;
     const alreadyPinned =
       state.progress.daily?.dateKey === todayKey && state.progress.daily.phraseId === phrase.id;
 
-    if (!alreadyPinned && pinnedDateRef.current !== todayKey) {
-      pinnedDateRef.current = todayKey;
+    if (!alreadyPinned && pinnedKeyRef.current !== expectedPinKey) {
+      pinnedKeyRef.current = expectedPinKey;
       pinDaily({ dateKey: todayKey, phraseId: phrase.id });
     }
   }, [state, isToday, phrase, todayKey, pinDaily]);

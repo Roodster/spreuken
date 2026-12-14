@@ -18,6 +18,7 @@ import { useTheme } from '@/features/theme/useTheme';
 import { useToast } from '@/features/toast/useToast';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { nl } from '@/i18n/nl';
+import { DailyTypesSection } from './DailyTypesSection';
 
 const THEME_OPTIONS = [
   {
@@ -82,6 +83,8 @@ export function SettingsPage({ phrasesList = bundledPhrases }: SettingsPageProps
           className="w-full"
         />
       </Surface>
+
+      <DailyTypesSection phrasesList={phrasesList} />
 
       <Surface variant="elevated" className="rounded-card flex flex-col gap-4 p-6">
         <h2 className="t-heading text-text">{nl.settings.progressHeading}</h2>

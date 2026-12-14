@@ -87,7 +87,7 @@ Spreuken stores each signed-in user's progress and preferences in one compact do
 2. Choose **Standard edition** on the **Spark (free) plan** (do **not** enable Blaze or add a billing account).
 3. Pick an EU region closest to Dutch users (for example `eur3 (europe-west)` or `europe-west4 (Netherlands)`).
 4. Start in **production mode** and click **Create**.
-5. Open the **Rules** tab, paste the exact contents of [`firestore.rules`](../firestore.rules), and click **Publish**.
+5. Open the **Rules** tab, paste the exact contents of [`firestore.rules`](../firestore.rules), and click **Publish**. _(Important: whenever `firestore.rules` changes — for example adding `settings.dailyTypes` validation — re-paste and re-publish the updated rules in Firebase Console so cloud sync stays permitted.)_
 6. Check the **Usage** tab to confirm Spark free daily limits (50,000 reads/day, 20,000 writes/day, 20,000 deletes/day, 1 GiB storage) and zero Cloud Functions or paid add-ons.
 
 ## 7. Optional: Offline Local Testing with the Firebase Emulators

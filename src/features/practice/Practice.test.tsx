@@ -1,7 +1,9 @@
 import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { createEmptyProgress, setPracticeCount } from '@/domain/progress';
+import { InMemoryAuthService } from '@/data/memory/InMemoryAuthService';
+import { InMemoryRemoteProgressRepository } from '@/data/memory/InMemoryRemoteProgressRepository';
+import { createEmptyProgress, setDailyTypes, setPracticeCount } from '@/domain/progress';
 import { nl } from '@/i18n/nl';
 import { expectNoAxeViolations } from '@/test/a11y';
 import { makePhrases } from '@/test/factories';
@@ -135,5 +137,23 @@ describe('Practice setup, session, and summary', () => {
     });
 
     expect(repository.getSnapshot().settings.practiceCount).toBe('all');
+  });
+
+  it('starts with all 3 types selected independently of signed-in dailyTypes preference', async () => {
+    const user = { uid: 'u-practice-reg', email: 'oefen@voorbeeld.nl', displayName: null };
+    const authService = new InMemoryAuthService({ initialUser: user });
+    const remoteRepository = new InMemoryRemoteProgressRepository({
+      [user.uid]: setDailyTypes(createEmptyProgress(), ['proverb']),
+    });
+
+    renderWithProviders(<PracticePage phrasesList={makePhrases(6)} />, {
+      authService,
+      remoteRepository,
+    });
+
+    expect(await screen.findByText(nl.practice.summaryAll(6))).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /Spreekwoorden/i })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Gezegden/i })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Uitdrukkingen/i })).toBeChecked();
   });
 });

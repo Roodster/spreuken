@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createEmptyProgress } from '@/domain/progress';
+import { ALL_PHRASE_TYPES, createEmptyProgress } from '@/domain/progress';
 import { MAX_PROGRESS_ITEMS, parseProgress } from './progressSchema';
 
 describe('parseProgress', () => {
@@ -21,7 +21,11 @@ describe('parseProgress', () => {
     expect(partial.progress.schemaVersion).toBe(2);
     expect(partial.progress.known).toEqual(['alpha', 'zeta']);
     expect(partial.progress.favorites).toEqual(['beta']);
-    expect(partial.progress.settings).toEqual({ theme: 'dark', practiceCount: 20 });
+    expect(partial.progress.settings).toEqual({
+      theme: 'dark',
+      practiceCount: 20,
+      dailyTypes: [...ALL_PHRASE_TYPES],
+    });
     expect(partial.progress.daily).toEqual({ dateKey: '2026-06-10', phraseId: 'alpha' });
     expect(partial.progress.updatedAt).toBe('2026-06-15T10:30:00.000Z');
   });
@@ -41,7 +45,7 @@ describe('parseProgress', () => {
     expect(parsed.wasValid).toBe(true);
     expect(parsed.progress).toEqual({
       schemaVersion: 2,
-      settings: { theme: 'light', practiceCount: 10 },
+      settings: { theme: 'light', practiceCount: 10, dailyTypes: [...ALL_PHRASE_TYPES] },
       known: ['a-phrase', 'b-phrase'],
       favorites: ['a-phrase'],
       seen: { 'a-phrase': '2026-06-12', 'b-phrase': '2026-06-13' },
@@ -64,7 +68,31 @@ describe('parseProgress', () => {
     }
   });
 
-  it('rejects corrupt inputs, invalid versions/ids/dates/practiceCount/updatedAt, and size limit violations', () => {
+  it('validates and canonically normalises valid dailyTypes subsets', () => {
+    const parsed = parseProgress({
+      schemaVersion: 2,
+      settings: {
+        theme: 'dark',
+        practiceCount: 10,
+        dailyTypes: ['idiom', 'proverb', 'idiom'],
+      },
+    });
+    expect(parsed.wasValid).toBe(true);
+    expect(parsed.progress.settings.dailyTypes).toEqual(['proverb', 'idiom']);
+
+    const single = parseProgress({
+      schemaVersion: 2,
+      settings: {
+        theme: 'system',
+        practiceCount: 5,
+        dailyTypes: ['saying'],
+      },
+    });
+    expect(single.wasValid).toBe(true);
+    expect(single.progress.settings.dailyTypes).toEqual(['saying']);
+  });
+
+  it('rejects corrupt inputs, invalid versions/ids/dates/practiceCount/dailyTypes/updatedAt, and size limit violations', () => {
     const cases: unknown[] = [
       null,
       'string',
@@ -73,6 +101,15 @@ describe('parseProgress', () => {
       { settings: { theme: 'neon' } },
       { settings: { theme: 'dark', practiceCount: 15 } },
       { settings: { theme: 'dark', practiceCount: '10' } },
+      { settings: { theme: 'dark', practiceCount: 10, dailyTypes: [] } },
+      { settings: { theme: 'dark', practiceCount: 10, dailyTypes: ['quote'] } },
+      {
+        settings: {
+          theme: 'dark',
+          practiceCount: 10,
+          dailyTypes: ['proverb', 'saying', 'idiom', 'proverb'],
+        },
+      },
       { updatedAt: 'not-an-iso-timestamp' },
       { updatedAt: '2026-06-15' },
       { updatedAt: 1718448000000 },

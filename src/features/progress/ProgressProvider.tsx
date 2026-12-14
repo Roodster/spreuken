@@ -1,6 +1,6 @@
 import {
   useCallback,
-  useEffect,
+  useLayoutEffect,
   useReducer,
   useRef,
   type ReactElement,
@@ -9,6 +9,7 @@ import {
 } from 'react';
 import type { ProgressRepository, SyncStatus } from '@/data/ports';
 import type { SyncedProgressRepository } from '@/data/synced/SyncedProgressRepository';
+import type { PhraseType } from '@/domain/phrase';
 import type { PracticeCount } from '@/domain/practice';
 import type { DailyPin, ThemePreference } from '@/domain/progress';
 import { useAuth } from '@/features/auth/useAuth';
@@ -38,7 +39,7 @@ export function ProgressProvider({
   const [state, dispatch] = useReducer(progressReducer, { status: 'loading' });
   const stateRef = useRef(state);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     stateRef.current = state;
   }, [state]);
 
@@ -112,6 +113,16 @@ export function ProgressProvider({
     [dispatchAndPersist, nowIso],
   );
 
+  const setDailyTypes = useCallback(
+    (types: readonly PhraseType[]): void => {
+      if (authState.status !== 'signed-in') {
+        return;
+      }
+      dispatchAndPersist({ type: 'setDailyTypes', types, updatedAt: nowIso() });
+    },
+    [authState.status, dispatchAndPersist, nowIso],
+  );
+
   const pinDaily = useCallback(
     (pin: DailyPin): void => {
       dispatchAndPersist({ type: 'pinDaily', pin, updatedAt: nowIso() });
@@ -138,6 +149,7 @@ export function ProgressProvider({
         completeDaily,
         setTheme,
         setPracticeCount,
+        setDailyTypes,
         pinDaily,
         resetProgress,
       }}

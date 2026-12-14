@@ -9,6 +9,7 @@ import type { AuthUser } from '@/domain/auth';
 import {
   completeDaily,
   createEmptyProgress,
+  setDailyTypes,
   setKnown,
   setPracticeCount,
   setTheme,
@@ -202,6 +203,7 @@ describe('SettingsPage', () => {
     remoteDoc = setKnown(remoteDoc, first.id, true);
     remoteDoc = setTheme(remoteDoc, 'dark');
     remoteDoc = setPracticeCount(remoteDoc, 20, '2026-06-15T09:00:00.000Z');
+    remoteDoc = setDailyTypes(remoteDoc, ['saying', 'idiom'], '2026-06-15T09:05:00.000Z');
 
     const authService = new InMemoryAuthService({ initialUser });
     const remoteRepository = new InMemoryRemoteProgressRepository({ 'uid-sync-1': remoteDoc });
@@ -241,6 +243,7 @@ describe('SettingsPage', () => {
     expect(remoteRepository.getSnapshot('uid-sync-1')?.settings).toEqual({
       theme: 'dark',
       practiceCount: 20,
+      dailyTypes: ['saying', 'idiom'],
     });
   });
 

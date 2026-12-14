@@ -1,7 +1,7 @@
 import { getDailyPhrase } from './dailyPick';
 import { diffCalendarDays, isValidDateKey, nextDateKey, previousDateKey } from './date';
-import type { Phrase } from './phrase';
-import type { DailyPin } from './progress';
+import { PHRASE_TYPES, type Phrase, type PhraseType } from './phrase';
+import { filterPhrasesByTypes, type DailyPin } from './progress';
 
 export type NavigationDirection = 'prev' | 'next';
 export type RelativeDayKind = 'today' | 'yesterday' | 'past';
@@ -80,27 +80,30 @@ export function describeRelativeDay(
 }
 
 /**
- * Resolves the phrase for `viewedDateKey`: uses `pinned` only when viewing `todayKey`
- * and `pinned` matches `todayKey`; otherwise resolves deterministically via `getDailyPhrase`.
+ * Resolves the phrase for `viewedDateKey` within the active `dailyTypes` pool:
+ * uses `pinned` strictly when viewing `todayKey`, `pinned` matches `todayKey`, and the pinned
+ * phrase belongs to `dailyTypes`; otherwise resolves deterministically via `getDailyPhrase`.
  */
 export function resolvePhraseForDate(
   phrases: readonly Phrase[],
   viewedDateKey: string,
   todayKey: string,
   pinned: DailyPin | null,
+  dailyTypes: readonly PhraseType[] = PHRASE_TYPES,
 ): Phrase | null {
-  if (phrases.length === 0) {
+  const activePool = filterPhrasesByTypes(phrases, dailyTypes);
+  if (activePool.length === 0) {
     return null;
   }
 
   const safeViewedKey = clampDateKeyToPresent(viewedDateKey, todayKey);
 
   if (safeViewedKey === todayKey && pinned?.dateKey === todayKey) {
-    const pinnedPhrase = phrases.find((phrase) => phrase.id === pinned.phraseId);
+    const pinnedPhrase = activePool.find((phrase) => phrase.id === pinned.phraseId);
     if (pinnedPhrase) {
       return pinnedPhrase;
     }
   }
 
-  return getDailyPhrase(phrases, safeViewedKey);
+  return getDailyPhrase(activePool, safeViewedKey);
 }

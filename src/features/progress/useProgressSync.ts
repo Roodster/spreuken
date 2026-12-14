@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, type Dispatch, type RefObject } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type Dispatch,
+  type RefObject,
+} from 'react';
 import { CloudSyncError, type ProgressRepository, type SyncStatus } from '@/data/ports';
 import type { SyncedProgressRepository } from '@/data/synced/SyncedProgressRepository';
 import type { Clock } from '@/domain/date';
@@ -75,7 +82,7 @@ export function useProgressSync({
   const signedInUid = authState.status === 'signed-in' ? authState.user.uid : null;
   const activeUidRef = useRef<string | null>(signedInUid);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     activeUidRef.current = signedInUid;
   }, [signedInUid]);
 

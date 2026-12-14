@@ -14,6 +14,13 @@ service cloud.firestore {
       return count in [5, 10, 20, 'all'];
     }
 
+    function isValidDailyTypes(types) {
+      return types is list
+        && types.size() >= 1
+        && types.size() <= 3
+        && types.hasOnly(['proverb', 'saying', 'idiom']);
+    }
+
     function isValidProgressDocument(data) {
       return data.keys().hasOnly([
           'schemaVersion',
@@ -27,9 +34,10 @@ service cloud.firestore {
         ])
         && data.schemaVersion == 2
         && data.settings is map
-        && data.settings.keys().hasOnly(['theme', 'practiceCount'])
+        && data.settings.keys().hasOnly(['theme', 'practiceCount', 'dailyTypes'])
         && isValidTheme(data.settings.theme)
         && isValidPracticeCount(data.settings.practiceCount)
+        && isValidDailyTypes(data.settings.dailyTypes)
         && data.known is list && data.known.size() <= 5000
         && data.favorites is list && data.favorites.size() <= 5000
         && data.seen is map && data.seen.size() <= 5000

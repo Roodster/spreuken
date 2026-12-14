@@ -1,7 +1,9 @@
 import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createEmptyProgress, setKnown, toggleFavorite } from '@/domain/progress';
+import { InMemoryAuthService } from '@/data/memory/InMemoryAuthService';
+import { InMemoryRemoteProgressRepository } from '@/data/memory/InMemoryRemoteProgressRepository';
+import { createEmptyProgress, setDailyTypes, setKnown, toggleFavorite } from '@/domain/progress';
 import { nl } from '@/i18n/nl';
 import { expectNoAxeViolations } from '@/test/a11y';
 import { makePhrase } from '@/test/factories';
@@ -127,6 +129,23 @@ describe('BrowsePage and PhraseDetailPage', () => {
     });
     expect(idiomChip).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText(nl.browse.results(1))).toBeInTheDocument();
+  });
+
+  it('still shows all phrase types by default even when signed-in dailyTypes is restricted', async () => {
+    const user = { uid: 'u-browse-reg', email: 'browse@voorbeeld.nl', displayName: null };
+    const authService = new InMemoryAuthService({ initialUser: user });
+    const remoteRepository = new InMemoryRemoteProgressRepository({
+      [user.uid]: setDailyTypes(createEmptyProgress(), ['saying']),
+    });
+
+    renderWithProviders(null, {
+      initialEntries: ['/alle'],
+      authService,
+      remoteRepository,
+      routes: [{ path: '/alle', element: <BrowsePage phrasesList={TEST_PHRASES} /> }],
+    });
+
+    expect(await screen.findByText(nl.browse.results(3))).toBeInTheDocument();
   });
 
   it('shows EmptyState on unknown phrase id', async () => {

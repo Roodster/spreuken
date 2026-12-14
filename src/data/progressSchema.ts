@@ -1,6 +1,13 @@
 import { z } from 'zod';
 import { isValidDateKey } from '@/domain/date';
-import { DEFAULT_PRACTICE_COUNT, createEmptyProgress, type Progress } from '@/domain/progress';
+import { PHRASE_TYPES } from '@/domain/phrase';
+import {
+  ALL_PHRASE_TYPES,
+  DEFAULT_PRACTICE_COUNT,
+  createEmptyProgress,
+  normalizePhraseTypes,
+  type Progress,
+} from '@/domain/progress';
 import { MAX_SLUG_LENGTH, PHRASE_ID_PATTERN } from '@/domain/slug';
 
 export const MAX_PROGRESS_ITEMS = 5000;
@@ -11,6 +18,12 @@ const themeSchema = z.enum(['system', 'light', 'dark']);
 const practiceCountSchema = z
   .union([z.literal(5), z.literal(10), z.literal(20), z.literal('all')])
   .default(DEFAULT_PRACTICE_COUNT);
+const dailyTypesSchema = z
+  .array(z.enum(PHRASE_TYPES))
+  .min(1)
+  .max(PHRASE_TYPES.length)
+  .transform((types) => normalizePhraseTypes(types))
+  .default([...ALL_PHRASE_TYPES]);
 const updatedAtSchema = z.iso.datetime().nullable().default(null);
 
 const streakSchema = z
@@ -39,8 +52,13 @@ const settingsSchema = z
   .object({
     theme: themeSchema.default('system'),
     practiceCount: practiceCountSchema,
+    dailyTypes: dailyTypesSchema,
   })
-  .default({ theme: 'system', practiceCount: DEFAULT_PRACTICE_COUNT });
+  .default({
+    theme: 'system',
+    practiceCount: DEFAULT_PRACTICE_COUNT,
+    dailyTypes: [...ALL_PHRASE_TYPES],
+  });
 
 const sharedProgressFields = {
   settings: settingsSchema,
@@ -91,6 +109,7 @@ export function parseProgress(raw: unknown): ParsedProgress {
       settings: {
         theme: data.settings.theme,
         practiceCount: data.settings.practiceCount,
+        dailyTypes: data.settings.dailyTypes,
       },
       known,
       favorites,

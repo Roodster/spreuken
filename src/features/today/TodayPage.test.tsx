@@ -1,7 +1,10 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { InMemoryAuthService } from '@/data/memory/InMemoryAuthService';
+import { InMemoryRemoteProgressRepository } from '@/data/memory/InMemoryRemoteProgressRepository';
 import { getDailyPhrase } from '@/domain/dailyPick';
+import { completeDaily, createEmptyProgress, pinDaily, setDailyTypes } from '@/domain/progress';
 import { nl } from '@/i18n/nl';
 import { expectNoAxeViolations } from '@/test/a11y';
 import { makePhrases } from '@/test/factories';
@@ -291,6 +294,79 @@ describe('TodayPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: nl.today.title })).toBeInTheDocument();
     expect(screen.getAllByText(newTodayPhrase?.text ?? '').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole('button', { name: nl.today.nextDay })).toBeDisabled();
+  });
+
+  it('filters Today and Daily History by dailyTypes for signed-in users and safely re-pins without breaking streak', async () => {
+    const user = userEvent.setup();
+    const list = makePhrases(9); // 3 proverb, 3 saying, 3 idiom
+    const todayDate = new Date(2026, 11, 13, 10, 0, 0);
+    const todayKey = '2026-12-13';
+    const proverb = list.find((p) => p.type === 'proverb');
+    expect(proverb).toBeDefined();
+
+    const signedInUser = { uid: 'u-today-filter', email: 'dag@voorbeeld.nl', displayName: null };
+    let remoteProgress = createEmptyProgress();
+    remoteProgress = completeDaily(remoteProgress, todayKey);
+    remoteProgress = pinDaily(remoteProgress, { dateKey: todayKey, phraseId: proverb?.id ?? '' });
+    remoteProgress = setDailyTypes(remoteProgress, ['saying'], '2026-12-13T09:00:00.000Z');
+
+    const authService = new InMemoryAuthService({ initialUser: signedInUser });
+    const remoteRepository = new InMemoryRemoteProgressRepository({
+      [signedInUser.uid]: remoteProgress,
+    });
+
+    const sayingsOnly = list.filter((p) => p.type === 'saying');
+    const expectedTodaySaying = getDailyPhrase(sayingsOnly, todayKey);
+    const expectedYesterdaySaying = getDailyPhrase(sayingsOnly, '2026-12-12');
+
+    const { unmount } = renderWithProviders(<TodayPage phrasesList={list} />, {
+      initialDate: todayDate,
+      authService,
+      remoteRepository,
+    });
+
+    await screen.findByRole('button', { name: nl.card.flipLabel });
+    // Proverb pin was replaced by deterministic saying without losing today's 1-day streak
+    expect(screen.getAllByText(expectedTodaySaying?.text ?? '').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(nl.streak.days(1)).length).toBeGreaterThanOrEqual(1);
+
+    // Stepping back in Daily History also resolves strictly within sayings
+    await user.click(screen.getByRole('button', { name: nl.today.previousDay }));
+    expect(screen.getAllByText(expectedYesterdaySaying?.text ?? '').length).toBeGreaterThanOrEqual(
+      1,
+    );
+
+    // Flush debounced cloud save before checking remote repository
+    await act(async () => {
+      window.dispatchEvent(new Event('pagehide'));
+      await Promise.resolve();
+    });
+
+    await waitFor(() => {
+      const synced = remoteRepository.getSnapshot(signedInUser.uid);
+      expect(synced?.daily).toEqual({
+        dateKey: todayKey,
+        phraseId: expectedTodaySaying?.id,
+      });
+      expect(synced?.streak.current).toBe(1);
+    });
+    unmount();
+  });
+
+  it('always uses all 3 expression types on Today for signed-out guests', async () => {
+    const list = makePhrases(9);
+    const todayDate = new Date(2026, 11, 13, 10, 0, 0);
+    const expectedAllPoolToday = getDailyPhrase(list, '2026-12-13');
+    const guestWithSubset = setDailyTypes(createEmptyProgress(), ['saying']);
+
+    renderWithProviders(<TodayPage phrasesList={list} />, {
+      initialDate: todayDate,
+      initialProgress: guestWithSubset,
+      authService: new InMemoryAuthService(),
+    });
+
+    await screen.findByRole('button', { name: nl.card.flipLabel });
+    expect(screen.getAllByText(expectedAllPoolToday?.text ?? '').length).toBeGreaterThanOrEqual(1);
   });
 
   it('shows EmptyState when the phrase list is empty', async () => {

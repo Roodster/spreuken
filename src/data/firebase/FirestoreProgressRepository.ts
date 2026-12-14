@@ -12,6 +12,7 @@ function toFirestorePayload(progress: Progress): Progress {
     settings: {
       theme: progress.settings.theme,
       practiceCount: progress.settings.practiceCount,
+      dailyTypes: [...progress.settings.dailyTypes],
     },
     known: [...progress.known],
     favorites: [...progress.favorites],

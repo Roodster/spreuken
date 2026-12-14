@@ -128,5 +128,31 @@ describe('dailyNavigation domain logic', () => {
       const expectedToday = getDailyPhrase(phrases, TODAY);
       expect(resolvePhraseForDate(phrases, '2099-01-01', TODAY, null)?.id).toBe(expectedToday?.id);
     });
+
+    it('filters today and historical dates strictly by dailyTypes and ignores pins outside dailyTypes', () => {
+      const phrases = makePhrases(9); // 3 proverb, 3 saying, 3 idiom
+      const proverb = phrases.find((p) => p.type === 'proverb');
+      const idiom = phrases.find((p) => p.type === 'idiom');
+      expect(proverb).toBeDefined();
+      expect(idiom).toBeDefined();
+
+      // Pinned proverb is kept when proverb is still in dailyTypes
+      const proverbPin = { dateKey: TODAY, phraseId: proverb?.id ?? '' };
+      expect(
+        resolvePhraseForDate(phrases, TODAY, TODAY, proverbPin, ['proverb', 'saying'])?.id,
+      ).toBe(proverb?.id);
+
+      // Pinned proverb is ignored when dailyTypes excludes proverb
+      const resolvedIdiom = resolvePhraseForDate(phrases, TODAY, TODAY, proverbPin, ['idiom']);
+      expect(resolvedIdiom?.type).toBe('idiom');
+
+      // Historical dates also resolve strictly within dailyTypes
+      const pastSaying = resolvePhraseForDate(phrases, '2026-12-10', TODAY, null, ['saying']);
+      expect(pastSaying?.type).toBe('saying');
+
+      // Returns null when no phrases match dailyTypes
+      const proverbsOnly = phrases.filter((p) => p.type === 'proverb');
+      expect(resolvePhraseForDate(proverbsOnly, TODAY, TODAY, null, ['idiom'])).toBeNull();
+    });
   });
 });

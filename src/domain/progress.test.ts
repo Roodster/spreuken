@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { makePhrase } from '@/test/factories';
 import {
+  ALL_PHRASE_TYPES,
   DEFAULT_PRACTICE_COUNT,
   completeDaily,
   countKnown,
   createEmptyProgress,
+  filterPhrasesByTypes,
   isFavorite,
   isKnown,
+  normalizePhraseTypes,
   pinDaily,
   recordSeen,
   resetLearningProgress,
+  setDailyTypes,
   setKnown,
   setPracticeCount,
   setTheme,
@@ -21,7 +25,11 @@ describe('progress domain transitions', () => {
   it('creates an empty progress document at schemaVersion 2 with defaults', () => {
     expect(createEmptyProgress()).toEqual({
       schemaVersion: 2,
-      settings: { theme: 'system', practiceCount: DEFAULT_PRACTICE_COUNT },
+      settings: {
+        theme: 'system',
+        practiceCount: DEFAULT_PRACTICE_COUNT,
+        dailyTypes: [...ALL_PHRASE_TYPES],
+      },
       known: [],
       favorites: [],
       seen: {},
@@ -129,10 +137,37 @@ describe('progress domain transitions', () => {
     expect(p0.updatedAt).toBeNull();
   });
 
-  it('resets learning progress while preserving theme and practiceCount', () => {
+  it('normalises, filters, and updates dailyTypes while enforcing the minimum-1 invariant', () => {
+    expect(normalizePhraseTypes(['idiom', 'proverb', 'idiom'])).toEqual(['proverb', 'idiom']);
+
+    const p0 = createEmptyProgress();
+    expect(setDailyTypes(p0, [])).toBe(p0);
+    expect(setDailyTypes(p0, ['idiom', 'saying', 'proverb'])).toBe(p0);
+
+    const p1 = setDailyTypes(p0, ['idiom', 'proverb'], '2026-06-15T10:00:00.000Z');
+    expect(p1.settings.dailyTypes).toEqual(['proverb', 'idiom']);
+    expect(p1.updatedAt).toBe('2026-06-15T10:00:00.000Z');
+    expect(setDailyTypes(p1, ['proverb', 'idiom'])).toBe(p1);
+    expect(setDailyTypes(p1, [])).toBe(p1);
+
+    const phrases = [
+      makePhrase({ id: 'p-1', type: 'proverb' }),
+      makePhrase({ id: 's-1', type: 'saying' }),
+      makePhrase({ id: 'i-1', type: 'idiom' }),
+    ];
+    expect(filterPhrasesByTypes(phrases, ['proverb', 'saying', 'idiom'])).toBe(phrases);
+    expect(filterPhrasesByTypes(phrases, ['saying']).map((p) => p.id)).toEqual(['s-1']);
+    expect(filterPhrasesByTypes(phrases, ['idiom', 'proverb']).map((p) => p.id)).toEqual([
+      'p-1',
+      'i-1',
+    ]);
+  });
+
+  it('resets learning progress while preserving theme, practiceCount, and dailyTypes', () => {
     let progress = createEmptyProgress();
     progress = setTheme(progress, 'dark');
     progress = setPracticeCount(progress, 20, '2026-06-14T10:00:00.000Z');
+    progress = setDailyTypes(progress, ['saying', 'idiom']);
     progress = setKnown(progress, 'alpha', true);
     progress = toggleFavorite(progress, 'beta');
     progress = recordSeen(progress, 'alpha', '2026-06-14');
@@ -142,7 +177,7 @@ describe('progress domain transitions', () => {
     const reset = resetLearningProgress(progress, '2026-06-15T09:00:00.000Z');
     expect(reset).toEqual({
       schemaVersion: 2,
-      settings: { theme: 'dark', practiceCount: 20 },
+      settings: { theme: 'dark', practiceCount: 20, dailyTypes: ['saying', 'idiom'] },
       known: [],
       favorites: [],
       seen: {},
@@ -153,6 +188,10 @@ describe('progress domain transitions', () => {
 
     const resetPreservingTimestamp = resetLearningProgress(progress);
     expect(resetPreservingTimestamp.updatedAt).toBe('2026-06-14T10:00:00.000Z');
-    expect(resetPreservingTimestamp.settings).toEqual({ theme: 'dark', practiceCount: 20 });
+    expect(resetPreservingTimestamp.settings).toEqual({
+      theme: 'dark',
+      practiceCount: 20,
+      dailyTypes: ['saying', 'idiom'],
+    });
   });
 });

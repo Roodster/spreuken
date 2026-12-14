@@ -1,3 +1,4 @@
+import { PHRASE_TYPES } from './phrase';
 import {
   DEFAULT_PRACTICE_COUNT,
   type DailyPin,
@@ -77,10 +78,10 @@ function mergeSettings(local: Progress, remote: Progress): ProgressSettings {
     const localTime = Date.parse(local.updatedAt);
     const remoteTime = Date.parse(remote.updatedAt);
     if (!Number.isNaN(localTime) && !Number.isNaN(remoteTime) && localTime > remoteTime) {
-      return { ...local.settings };
+      return { ...local.settings, dailyTypes: [...local.settings.dailyTypes] };
     }
   }
-  return { ...remote.settings };
+  return { ...remote.settings, dailyTypes: [...remote.settings.dailyTypes] };
 }
 
 /**
@@ -104,7 +105,8 @@ export function hasAnyLearningProgress(progress: Progress): boolean {
 export function hasCustomSettings(progress: Progress): boolean {
   return (
     progress.settings.theme !== 'system' ||
-    progress.settings.practiceCount !== DEFAULT_PRACTICE_COUNT
+    progress.settings.practiceCount !== DEFAULT_PRACTICE_COUNT ||
+    progress.settings.dailyTypes.length < PHRASE_TYPES.length
   );
 }
 

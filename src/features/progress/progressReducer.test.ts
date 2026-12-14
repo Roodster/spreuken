@@ -58,6 +58,13 @@ describe('progressReducer', () => {
     expect(state.status === 'ready' && state.progress.settings.practiceCount).toBe(20);
     expect(progressReducer(state, { type: 'setPracticeCount', count: 20 })).toBe(state);
 
+    state = progressReducer(state, { type: 'setDailyTypes', types: ['idiom', 'proverb'] });
+    expect(state.status === 'ready' && state.progress.settings.dailyTypes).toEqual([
+      'proverb',
+      'idiom',
+    ]);
+    expect(progressReducer(state, { type: 'setDailyTypes', types: [] })).toBe(state);
+
     state = progressReducer(state, {
       type: 'pinDaily',
       pin: { dateKey: '2026-06-01', phraseId: 'a' },
@@ -70,7 +77,7 @@ describe('progressReducer', () => {
     });
     expect(state.status === 'ready' && state.progress).toEqual({
       ...createEmptyProgress(),
-      settings: { theme: 'dark', practiceCount: 20 },
+      settings: { theme: 'dark', practiceCount: 20, dailyTypes: ['proverb', 'idiom'] },
       updatedAt: '2026-06-02T08:00:00.000Z',
     });
 

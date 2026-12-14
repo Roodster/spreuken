@@ -1,10 +1,12 @@
 import type { SyncStatus } from '@/data/ports';
+import type { PhraseType } from '@/domain/phrase';
 import type { PracticeCount } from '@/domain/practice';
 import {
   completeDaily,
   pinDaily,
   recordSeen,
   resetLearningProgress,
+  setDailyTypes,
   setKnown,
   setPracticeCount,
   setTheme,
@@ -61,6 +63,11 @@ export type ProgressAction =
   | {
       readonly type: 'setPracticeCount';
       readonly count: PracticeCount;
+      readonly updatedAt?: string;
+    }
+  | {
+      readonly type: 'setDailyTypes';
+      readonly types: readonly PhraseType[];
       readonly updatedAt?: string;
     }
   | { readonly type: 'pinDaily'; readonly pin: DailyPin; readonly updatedAt?: string }
@@ -146,6 +153,8 @@ export function progressReducer(state: ProgressState, action: ProgressAction): P
       return applyDomainUpdate(state, (p) => setTheme(p, action.theme), action.updatedAt);
     case 'setPracticeCount':
       return applyDomainUpdate(state, (p) => setPracticeCount(p, action.count), action.updatedAt);
+    case 'setDailyTypes':
+      return applyDomainUpdate(state, (p) => setDailyTypes(p, action.types), action.updatedAt);
     case 'pinDaily':
       return applyDomainUpdate(state, (p) => pinDaily(p, action.pin), action.updatedAt);
     case 'resetProgress':

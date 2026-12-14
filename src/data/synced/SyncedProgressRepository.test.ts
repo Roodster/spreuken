@@ -117,7 +117,11 @@ describe('SyncedProgressRepository', () => {
     expect(result.progress.known).toEqual(['local-phrase', 'remote-phrase']);
     expect(result.progress.streak).toEqual({ current: 1, longest: 1, lastDay: '2026-06-15' });
     // Local updatedAt was later than remote, so local settings win
-    expect(result.progress.settings).toEqual({ theme: 'dark', practiceCount: 10 });
+    expect(result.progress.settings).toEqual({
+      theme: 'dark',
+      practiceCount: 10,
+      dailyTypes: ['proverb', 'saying', 'idiom'],
+    });
     expect(remoteRepo.getSnapshot('uid-3')).toEqual(result.progress);
     expect(getUserMirror('uid-3').getSnapshot()).toEqual(result.progress);
     expect(guestRepo.getSnapshot()).toEqual(createEmptyProgress());

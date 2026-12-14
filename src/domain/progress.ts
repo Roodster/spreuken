@@ -1,4 +1,4 @@
-import type { Phrase } from './phrase';
+import { PHRASE_TYPES, type Phrase, type PhraseType } from './phrase';
 import type { PracticeCount } from './practice';
 import { applyDailyCompletion, type Streak } from './streak';
 
@@ -7,10 +7,12 @@ export type { Streak } from './streak';
 export type ThemePreference = 'system' | 'light' | 'dark';
 
 export const DEFAULT_PRACTICE_COUNT: PracticeCount = 10;
+export const ALL_PHRASE_TYPES: readonly PhraseType[] = PHRASE_TYPES;
 
 export interface ProgressSettings {
   readonly theme: ThemePreference;
   readonly practiceCount: PracticeCount;
+  readonly dailyTypes: readonly PhraseType[];
 }
 
 export interface DailyPin {
@@ -59,7 +61,11 @@ function removeSorted(list: readonly string[], item: string): readonly string[] 
 export function createEmptyProgress(): Progress {
   return {
     schemaVersion: 2,
-    settings: { theme: 'system', practiceCount: DEFAULT_PRACTICE_COUNT },
+    settings: {
+      theme: 'system',
+      practiceCount: DEFAULT_PRACTICE_COUNT,
+      dailyTypes: [...ALL_PHRASE_TYPES],
+    },
     known: [],
     favorites: [],
     seen: {},
@@ -67,6 +73,29 @@ export function createEmptyProgress(): Progress {
     daily: null,
     updatedAt: null,
   };
+}
+
+/**
+ * Deduplicates and canonically orders phrase types according to `PHRASE_TYPES`.
+ */
+export function normalizePhraseTypes(types: readonly PhraseType[]): readonly PhraseType[] {
+  return PHRASE_TYPES.filter((type) => types.includes(type));
+}
+
+/**
+ * Filters `phrases` to entries whose type is in `types`.
+ * Returns the original `phrases` reference unchanged when all phrase types are included.
+ */
+export function filterPhrasesByTypes(
+  phrases: readonly Phrase[],
+  types: readonly PhraseType[],
+): readonly Phrase[] {
+  const normalized = normalizePhraseTypes(types);
+  if (normalized.length === PHRASE_TYPES.length) {
+    return phrases;
+  }
+
+  return phrases.filter((phrase) => normalized.includes(phrase.type));
 }
 
 /**
@@ -160,6 +189,39 @@ export function setPracticeCount(
 }
 
 /**
+ * Updates the user's daily expression type filter.
+ * Enforces the minimum-1 invariant (empty input returns `progress` unchanged) and returns the same
+ * reference when the canonical type selection is unchanged.
+ */
+export function setDailyTypes(
+  progress: Progress,
+  types: readonly PhraseType[],
+  updatedAt?: string,
+): Progress {
+  const normalized = normalizePhraseTypes(types);
+  if (normalized.length === 0) {
+    return progress;
+  }
+
+  const current = progress.settings.dailyTypes;
+  if (
+    normalized.length === current.length &&
+    normalized.every((type, idx) => type === current[idx])
+  ) {
+    return progress;
+  }
+
+  return {
+    ...progress,
+    settings: {
+      ...progress.settings,
+      dailyTypes: normalized,
+    },
+    ...(updatedAt !== undefined ? { updatedAt } : {}),
+  };
+}
+
+/**
  * Returns a copy of `progress` with its `updatedAt` ISO-8601 timestamp updated.
  */
 export function touchUpdatedAt(progress: Progress, updatedAt: string): Progress {
@@ -177,6 +239,7 @@ export function resetLearningProgress(progress: Progress, updatedAt?: string): P
     ...createEmptyProgress(),
     settings: {
       ...progress.settings,
+      dailyTypes: [...progress.settings.dailyTypes],
     },
     updatedAt: updatedAt ?? progress.updatedAt,
   };
