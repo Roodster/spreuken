@@ -131,7 +131,16 @@ describe('BrowsePage and PhraseDetailPage', () => {
     expect(screen.getByText(nl.browse.results(1))).toBeInTheDocument();
   });
 
-  it('still shows all phrase types by default even when signed-in dailyTypes is restricted', async () => {
+  it('still shows all phrase types by default even when dailyTypes is restricted (guest or signed-in)', async () => {
+    const { unmount } = renderWithProviders(null, {
+      initialEntries: ['/alle'],
+      initialProgress: setDailyTypes(createEmptyProgress(), ['saying']),
+      routes: [{ path: '/alle', element: <BrowsePage phrasesList={TEST_PHRASES} /> }],
+    });
+
+    expect(await screen.findByText(nl.browse.results(3))).toBeInTheDocument();
+    unmount();
+
     const user = { uid: 'u-browse-reg', email: 'browse@voorbeeld.nl', displayName: null };
     const authService = new InMemoryAuthService({ initialUser: user });
     const remoteRepository = new InMemoryRemoteProgressRepository({

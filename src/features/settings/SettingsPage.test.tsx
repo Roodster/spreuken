@@ -61,15 +61,22 @@ describe('SettingsPage', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     expect(window.localStorage.getItem('spreuken:theme')).toBe('dark');
 
+    // Restrict daily types before resetting progress
+    const proverbsChip = screen.getByRole('button', { name: /^Spreekwoorden/ });
+    await user.click(proverbsChip);
+    expect(proverbsChip).toHaveAttribute('aria-pressed', 'false');
+
     // Open destructive reset dialog and confirm
     await user.click(screen.getByRole('button', { name: nl.settings.resetButton }));
     expect(screen.getByRole('dialog', { name: nl.settings.resetTitle })).toHaveAttribute('open');
+    expect(screen.getByText(nl.settings.resetConfirmText)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: nl.settings.resetConfirm }));
 
     expect(await screen.findByText(nl.settings.knownOf(0, 4))).toBeInTheDocument();
     expect(screen.getByText(nl.settings.favorites(0))).toBeInTheDocument();
     expect(screen.getByText(nl.settings.longestStreak(0))).toBeInTheDocument();
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(proverbsChip).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByText(nl.settings.resetSuccess)).toBeInTheDocument();
   });
 
@@ -276,7 +283,7 @@ describe('SettingsPage', () => {
       repository,
     });
 
-    expect(await screen.findByText(nl.errors.text)).toBeInTheDocument();
+    expect((await screen.findAllByText(nl.errors.text)).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole('heading', { level: 1, name: nl.settings.title })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: nl.auth.heading })).toBeInTheDocument();
     await expectNoAxeViolations(container);

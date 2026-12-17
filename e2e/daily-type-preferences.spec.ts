@@ -28,28 +28,17 @@ async function signInAccount(page: Page, email: string, password: string): Promi
   await expect(dialog).toBeHidden();
 }
 
-test.describe('R07 account-only daily expression type preferences', () => {
-  test('restricts daily types to signed-in accounts, filters Today & Daily History, leaves Browse unchanged, and restores on sign-in', async ({
+test.describe('R07 daily expression type preferences (local guest & account sync)', () => {
+  test('filters Today & Daily History locally for guests, leaves Browse unchanged, syncs to account, resets guest on sign-out, and restores on sign-in', async ({
     page,
   }) => {
     await page.goto('/instellingen');
 
-    // 1. Signed-out guest sees account-required notice (Option A) and no editable chips
+    // 1. Guest sees editable chips with all 3 pressed by default
     await expect(page.getByRole('heading', { name: 'Dagelijkse spreuken' })).toBeVisible();
-    await expect(
-      page.getByText(
-        'Log in met een account om te kiezen welke soorten spreuken je elke dag op Vandaag ziet.',
-      ),
-    ).toBeVisible();
-    await expect(page.getByRole('group', { name: 'Soorten voor dagelijkse spreuken' })).toHaveCount(
-      0,
-    );
-
-    // 2. Register account -> chips become editable with all 3 pressed
-    await registerAccount(page, ACCOUNT_EMAIL, ACCOUNT_PASSWORD);
-
     const group = page.getByRole('group', { name: 'Soorten voor dagelijkse spreuken' });
     await expect(group).toBeVisible();
+
     const proverbsChip = group.getByRole('button', { name: /^Spreekwoorden/ });
     const sayingsChip = group.getByRole('button', { name: /^Gezegden/ });
     const idiomsChip = group.getByRole('button', { name: /^Uitdrukkingen/ });
@@ -72,10 +61,7 @@ test.describe('R07 account-only daily expression type preferences', () => {
       page.getByText('Kies minstens één soort voor je dagelijkse spreuk.'),
     ).toBeVisible();
 
-    // Wait for debounced account sync to settle
-    await expect(page.getByText('Gesynchroniseerd met je account')).toBeVisible();
-
-    // 3. Navigate to Today (/) -> today's card and past days via DailyNavigator are all Gezegde
+    // 2. Navigate to Today (/) -> today's card and past days via DailyNavigator are all Gezegde
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Draai de kaart om' })).toBeVisible();
     await expect(page.getByText('Gezegde', { exact: true }).first()).toBeVisible();
@@ -86,19 +72,47 @@ test.describe('R07 account-only daily expression type preferences', () => {
       await expect(page.getByText('Gezegde', { exact: true }).first()).toBeVisible();
     }
 
-    // 4. Browse (/alle) still shows all phrase types by default
+    // 3. Browse (/alle) still shows all phrase types by default
     await page.goto('/alle');
     await expect(page.getByText('Spreekwoord', { exact: true }).first()).toBeVisible();
 
-    // 5. Sign out -> account-only notice returns; sign back in -> Gezegden-only preference restores
+    // 4. Register account -> guest preference uploads to account; reload preserves it
     await page.goto('/instellingen');
-    await page.getByRole('button', { name: 'Uitloggen' }).click();
-    await expect(
-      page.getByText(
-        'Log in met een account om te kiezen welke soorten spreuken je elke dag op Vandaag ziet.',
-      ),
-    ).toBeVisible();
+    await registerAccount(page, ACCOUNT_EMAIL, ACCOUNT_PASSWORD);
+    await expect(page.getByText('Gesynchroniseerd met je account')).toBeVisible();
 
+    await page.reload();
+    const reloadedGroup = page.getByRole('group', { name: 'Soorten voor dagelijkse spreuken' });
+    await expect(reloadedGroup.getByRole('button', { name: /^Spreekwoorden/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await expect(reloadedGroup.getByRole('button', { name: /^Gezegden/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(reloadedGroup.getByRole('button', { name: /^Uitdrukkingen/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+
+    // 5. Sign out -> guest defaults reset to all 3 types pressed
+    await page.getByRole('button', { name: 'Uitloggen' }).click();
+    const guestGroup = page.getByRole('group', { name: 'Soorten voor dagelijkse spreuken' });
+    await expect(guestGroup.getByRole('button', { name: /^Spreekwoorden/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(guestGroup.getByRole('button', { name: /^Gezegden/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(guestGroup.getByRole('button', { name: /^Uitdrukkingen/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    // 6. Sign back in -> Gezegden-only preference restores from account
     await signInAccount(page, ACCOUNT_EMAIL, ACCOUNT_PASSWORD);
     await expect(page.getByText('Gesynchroniseerd met je account')).toBeVisible();
 
@@ -120,31 +134,34 @@ test.describe('R07 account-only daily expression type preferences', () => {
   test('Zero Axe WCAG violations on /instellingen and / in light and dark modes', async ({
     page,
   }) => {
+    await page.goto('/instellingen');
+    const initialGroup = page.getByRole('group', { name: 'Soorten voor dagelijkse spreuken' });
+    await initialGroup.getByRole('button', { name: /^Spreekwoorden/ }).click();
+    await initialGroup.getByRole('button', { name: /^Uitdrukkingen/ }).click();
+    await expect(initialGroup.getByRole('button', { name: /^Spreekwoorden/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await expect(initialGroup.getByRole('button', { name: /^Uitdrukkingen/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await page.goto('/instellingen');
 
-      // Signed-out scan (account-required notice)
-      const signedOutScan = await new AxeBuilder({ page }).analyze();
-      expect(
-        signedOutScan.violations,
-        `Signed-out settings violations (${colorScheme}): ${JSON.stringify(signedOutScan.violations)}`,
-      ).toEqual([]);
-
-      // Sign in and restrict types to scan active chips & min-1 warning
-      await registerAccount(page, `a11y-daily-${colorScheme}@voorbeeld.nl`, ACCOUNT_PASSWORD);
+      // Trigger the min-1 warning so both active chips and live status text are scanned
       const group = page.getByRole('group', { name: 'Soorten voor dagelijkse spreuken' });
-      await group.getByRole('button', { name: /^Spreekwoorden/ }).click();
-      await group.getByRole('button', { name: /^Uitdrukkingen/ }).click();
       await group.getByRole('button', { name: /^Gezegden/ }).click();
       await expect(
         page.getByText('Kies minstens één soort voor je dagelijkse spreuk.'),
       ).toBeVisible();
 
-      const signedInSettingsScan = await new AxeBuilder({ page }).analyze();
+      const settingsScan = await new AxeBuilder({ page }).analyze();
       expect(
-        signedInSettingsScan.violations,
-        `Signed-in settings violations (${colorScheme}): ${JSON.stringify(signedInSettingsScan.violations)}`,
+        settingsScan.violations,
+        `Settings violations (${colorScheme}): ${JSON.stringify(settingsScan.violations)}`,
       ).toEqual([]);
 
       await page.goto('/');
@@ -154,11 +171,6 @@ test.describe('R07 account-only daily expression type preferences', () => {
         todayScan.violations,
         `Filtered Today violations (${colorScheme}): ${JSON.stringify(todayScan.violations)}`,
       ).toEqual([]);
-
-      // Sign out before next color scheme iteration
-      await page.goto('/instellingen');
-      await page.getByRole('button', { name: 'Uitloggen' }).click();
-      await expect(page.getByRole('button', { name: 'Inloggen' })).toBeVisible();
     }
   });
 });

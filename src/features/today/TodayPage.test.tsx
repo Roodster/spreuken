@@ -353,20 +353,48 @@ describe('TodayPage', () => {
     unmount();
   });
 
-  it('always uses all 3 expression types on Today for signed-out guests', async () => {
+  it('filters Today and Daily History by dailyTypes for guests and safely re-pins without breaking streak', async () => {
+    const user = userEvent.setup();
     const list = makePhrases(9);
     const todayDate = new Date(2026, 11, 13, 10, 0, 0);
-    const expectedAllPoolToday = getDailyPhrase(list, '2026-12-13');
-    const guestWithSubset = setDailyTypes(createEmptyProgress(), ['saying']);
+    const todayKey = '2026-12-13';
+    const proverb = list.find((p) => p.type === 'proverb');
+    expect(proverb).toBeDefined();
 
-    renderWithProviders(<TodayPage phrasesList={list} />, {
+    let guestProgress = createEmptyProgress();
+    guestProgress = completeDaily(guestProgress, todayKey);
+    guestProgress = pinDaily(guestProgress, { dateKey: todayKey, phraseId: proverb?.id ?? '' });
+    guestProgress = setDailyTypes(guestProgress, ['idiom'], '2026-12-13T09:00:00.000Z');
+
+    const idiomsOnly = list.filter((p) => p.type === 'idiom');
+    const expectedTodayIdiom = getDailyPhrase(idiomsOnly, todayKey);
+    const expectedYesterdayIdiom = getDailyPhrase(idiomsOnly, '2026-12-12');
+
+    const { repository, unmount } = renderWithProviders(<TodayPage phrasesList={list} />, {
       initialDate: todayDate,
-      initialProgress: guestWithSubset,
+      initialProgress: guestProgress,
       authService: new InMemoryAuthService(),
     });
 
     await screen.findByRole('button', { name: nl.card.flipLabel });
-    expect(screen.getAllByText(expectedAllPoolToday?.text ?? '').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(expectedTodayIdiom?.text ?? '').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(nl.streak.days(1)).length).toBeGreaterThanOrEqual(1);
+
+    await user.click(screen.getByRole('button', { name: nl.today.previousDay }));
+    expect(screen.getAllByText(expectedYesterdayIdiom?.text ?? '').length).toBeGreaterThanOrEqual(
+      1,
+    );
+
+    unmount();
+
+    await waitFor(async () => {
+      const saved = await repository.load();
+      expect(saved.daily).toEqual({
+        dateKey: todayKey,
+        phraseId: expectedTodayIdiom?.id,
+      });
+      expect(saved.streak.current).toBe(1);
+    });
   });
 
   it('shows EmptyState when the phrase list is empty', async () => {

@@ -4,7 +4,6 @@ import { Surface } from '@/components/ui/Surface';
 import { ToggleChip } from '@/components/ui/ToggleChip';
 import { PHRASE_TYPES, type Phrase, type PhraseType } from '@/domain/phrase';
 import { filterPhrasesByTypes } from '@/domain/progress';
-import { useAuth } from '@/features/auth/useAuth';
 import { useProgress } from '@/features/progress/useProgress';
 import { nl } from '@/i18n/nl';
 
@@ -20,36 +19,18 @@ function countPhrasesByType(phrases: readonly Phrase[]): Readonly<Record<PhraseT
   return counts;
 }
 
-export function DailyTypesSection({ phrasesList }: DailyTypesSectionProps): ReactElement | null {
-  const { state: authState } = useAuth();
+export function DailyTypesSection({ phrasesList }: DailyTypesSectionProps): ReactElement {
   const { state, setDailyTypes } = useProgress();
   const [showMinOneWarning, setShowMinOneWarning] = useState(false);
-
-  if (authState.status === 'disabled') {
-    return null;
-  }
 
   const countsByType = countPhrasesByType(phrasesList);
 
   const renderBody = (): ReactElement => {
-    if (authState.status === 'loading') {
-      return (
-        <div className="flex flex-col gap-2" aria-busy="true">
-          <Skeleton className="h-5 w-56" />
-          <Skeleton className="h-11 w-full" />
-        </div>
-      );
-    }
-
-    if (authState.status === 'signed-out') {
-      return <p className="t-ui text-text-muted">{nl.settings.dailyTypesAccountRequired}</p>;
-    }
-
     if (state.status === 'loading') {
       return (
         <div className="flex flex-col gap-2" aria-busy="true">
-          <Skeleton className="h-5 w-56" />
           <Skeleton className="h-11 w-full" />
+          <Skeleton className="h-4 w-56" />
         </div>
       );
     }
@@ -77,8 +58,6 @@ export function DailyTypesSection({ phrasesList }: DailyTypesSectionProps): Reac
 
     return (
       <>
-        <p className="t-ui text-text-muted">{nl.settings.dailyTypesDescription}</p>
-
         <div role="group" aria-label={nl.settings.dailyTypesGroup} className="flex flex-wrap gap-2">
           {PHRASE_TYPES.map((type) => (
             <ToggleChip
@@ -108,6 +87,7 @@ export function DailyTypesSection({ phrasesList }: DailyTypesSectionProps): Reac
   return (
     <Surface variant="elevated" className="rounded-card flex flex-col gap-4 p-6">
       <h2 className="t-heading text-text">{nl.settings.dailyTypesHeading}</h2>
+      <p className="t-ui text-text-muted">{nl.settings.dailyTypesDescription}</p>
       {renderBody()}
     </Surface>
   );

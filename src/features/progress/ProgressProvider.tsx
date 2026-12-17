@@ -115,12 +115,9 @@ export function ProgressProvider({
 
   const setDailyTypes = useCallback(
     (types: readonly PhraseType[]): void => {
-      if (authState.status !== 'signed-in') {
-        return;
-      }
       dispatchAndPersist({ type: 'setDailyTypes', types, updatedAt: nowIso() });
     },
-    [authState.status, dispatchAndPersist, nowIso],
+    [dispatchAndPersist, nowIso],
   );
 
   const pinDaily = useCallback(

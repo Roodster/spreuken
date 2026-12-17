@@ -114,8 +114,6 @@ export const nl = {
     title: 'Instellingen',
     dailyTypesHeading: 'Dagelijkse spreuken',
     dailyTypesDescription: 'Kies welke soorten je elke dag op Vandaag wilt zien.',
-    dailyTypesAccountRequired:
-      'Log in met een account om te kiezen welke soorten spreuken je elke dag op Vandaag ziet.',
     dailyTypesGroup: 'Soorten voor dagelijkse spreuken',
     dailyTypesChipLabel: (label: string, count: number): string => `${label} (${String(count)})`,
     dailyTypesCount: (active: number, total: number): string =>
@@ -134,7 +132,7 @@ export const nl = {
     resetButton: 'Voortgang wissen',
     resetTitle: 'Voortgang wissen?',
     resetConfirmText:
-      'Al je gekende spreuken, favorieten en je reeks worden verwijderd. Je thema blijft behouden.',
+      'Al je gekende spreuken, favorieten en je reeks worden verwijderd. Je weergave en gekozen soorten blijven behouden.',
     resetConfirmTextSynced:
       'Al je gekende spreuken, favorieten en je reeks worden verwijderd uit je account. Je weergave en gekozen soorten blijven behouden.',
     resetConfirm: 'Ja, wis voortgang',
