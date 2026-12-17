@@ -73,24 +73,92 @@ describe('selectPracticePhrases', () => {
     expect(run1).toEqual(run2);
     expect(run1).not.toEqual(runOther);
   });
+
+  it('filters strictly by regions when restricted and includes all when omitted, empty, or full', () => {
+    const phrases = makePhrases(12, (index) => ({
+      region: index % 2 === 0 ? 'nl' : 'be',
+    }));
+
+    expect(
+      selectPracticePhrases(phrases, {
+        types: ['proverb', 'saying', 'idiom'],
+        count: 'all',
+        seed: 'reg-seed',
+      }),
+    ).toHaveLength(12);
+    expect(
+      selectPracticePhrases(phrases, {
+        types: ['proverb', 'saying', 'idiom'],
+        regions: [],
+        count: 'all',
+        seed: 'reg-seed',
+      }),
+    ).toHaveLength(12);
+    expect(
+      selectPracticePhrases(phrases, {
+        types: ['proverb', 'saying', 'idiom'],
+        regions: ['nl', 'be'],
+        count: 'all',
+        seed: 'reg-seed',
+      }),
+    ).toHaveLength(12);
+
+    const beOnly = selectPracticePhrases(phrases, {
+      types: ['proverb', 'saying', 'idiom'],
+      regions: ['be'],
+      count: 'all',
+      seed: 'reg-seed',
+    });
+    expect(beOnly).toHaveLength(6);
+    expect(beOnly.every((p) => p.region === 'be')).toBe(true);
+
+    const nlOnly = selectPracticePhrases(phrases, {
+      types: ['proverb', 'saying', 'idiom'],
+      regions: ['nl'],
+      count: 'all',
+      seed: 'reg-seed',
+    });
+    expect(nlOnly).toHaveLength(6);
+    expect(nlOnly.every((p) => p.region === 'nl')).toBe(true);
+  });
 });
 
 describe('parsePracticeSettings', () => {
-  it('parses valid numeric and "all" query strings and deduplicates types', () => {
+  it('parses valid numeric and "all" query strings, deduplicates types, and supports optional regions', () => {
     const numeric = parsePracticeSettings(
       new URLSearchParams('types=proverb,idiom,proverb&count=10&seed=abc123'),
     );
     const all = parsePracticeSettings(new URLSearchParams('types=saying&count=all&seed=xyz'));
+    const beOnly = parsePracticeSettings(
+      new URLSearchParams('types=saying&regions=be&count=5&seed=r1'),
+    );
+    const bothRegions = parsePracticeSettings(
+      new URLSearchParams('types=proverb&regions=be,nl,be&count=10&seed=r2'),
+    );
 
     expect(numeric).toEqual({
       types: ['proverb', 'idiom'],
+      regions: [],
       count: 10,
       seed: 'abc123',
     });
     expect(all).toEqual({
       types: ['saying'],
+      regions: [],
       count: 'all',
       seed: 'xyz',
+    });
+    expect(beOnly).toEqual({
+      types: ['saying'],
+      regions: ['be'],
+      count: 5,
+      seed: 'r1',
+    });
+    expect(bothRegions).toEqual({
+      types: ['proverb'],
+      regions: ['nl', 'be'],
+      count: 10,
+      seed: 'r2',
     });
   });
 
@@ -103,5 +171,8 @@ describe('parsePracticeSettings', () => {
     expect(parsePracticeSettings(new URLSearchParams('types=proverb,&count=5&seed=s'))).toBeNull();
     expect(parsePracticeSettings(new URLSearchParams('types=proverb&count=7&seed=s'))).toBeNull();
     expect(parsePracticeSettings(new URLSearchParams('types=proverb&count=5.5&seed=s'))).toBeNull();
+    expect(
+      parsePracticeSettings(new URLSearchParams('types=proverb&regions=fr&count=5&seed=s')),
+    ).toBeNull();
   });
 });

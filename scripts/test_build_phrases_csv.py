@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import csv
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from build_phrases_csv import (
+    REGION_BE,
+    REGION_NL,
     TYPE_IDIOM,
     TYPE_PROVERB,
     TYPE_SAYING,
@@ -15,6 +20,7 @@ from build_phrases_csv import (
     classify_expression_type,
     ensure_terminal_period,
     normalize_key,
+    normalize_region,
     write_master_csv,
 )
 
@@ -117,7 +123,50 @@ class BuildPhrasesCsvTests(unittest.TestCase):
                 parsed = list(csv.DictReader(handle))
             self.assertEqual(len(parsed), 6)
             self.assertEqual(parsed[0]["status"], "approved")
+            self.assertEqual(parsed[0]["region"], REGION_NL)
             self.assertEqual(parsed[-1]["status"], "rejected")
+
+    def test_region_resolution_supports_columns_filename_inference_and_existing_preservation(self) -> None:
+        self.assertEqual(normalize_region("Vlaams"), REGION_BE)
+        self.assertEqual(normalize_region("België"), REGION_BE)
+        self.assertEqual(normalize_region("Nederlands"), REGION_NL)
+        self.assertIsNone(normalize_region("Frans"))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            vlaams_csv = tmp_path / "vlaamse_uitdrukkingen.csv"
+            explicit_csv = tmp_path / "gemengd.csv"
+
+            vlaams_csv.write_text(
+                "phrase,type,meaning,example\n"
+                '"Goesting is koop.",spreekwoord,"Wie ergens zin in heeft, betaalt ervoor.","Goesting is koop zei ze."\n',
+                encoding="utf-8",
+            )
+            explicit_csv.write_text(
+                "phrase,type,herkomst,meaning,example\n"
+                '"Op een boogscheut.",gezegde,Vlaams,"Heel dichtbij.","Het station ligt op een boogscheut."\n'
+                '"Oost west, thuis best.",spreekwoord,Nederlands,"Thuis is het fijnst.","Na vakantie zeg ik oost west, thuis best."\n',
+                encoding="utf-8",
+            )
+
+            existing = [
+                {
+                    "id": "buiten-categorie",
+                    "text": "Buiten categorie.",
+                    "type": "saying",
+                    "region": "be",
+                    "meaning": "Van uitzonderlijke kwaliteit.",
+                    "example": "Haar spel was werkelijk buiten categorie.",
+                }
+            ]
+
+            report = build_unified_rows([vlaams_csv, explicit_csv], existing)
+            by_phrase = {row.phrase: row for row in report.rows}
+
+            self.assertEqual(by_phrase["Goesting is koop."].region, REGION_BE)
+            self.assertEqual(by_phrase["Op een boogscheut."].region, REGION_BE)
+            self.assertEqual(by_phrase["Oost west, thuis best."].region, REGION_NL)
+            self.assertEqual(by_phrase["Buiten categorie."].region, REGION_BE)
 
 
 if __name__ == "__main__":

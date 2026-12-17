@@ -84,7 +84,15 @@ export function TodayPage({ phrasesList = bundledPhrases }: TodayPageProps): Rea
   const pinnedKeyRef = useRef<string | null>(null);
   const pinned = state.status === 'ready' ? state.progress.daily : null;
   const dailyTypes = state.status === 'ready' ? state.progress.settings.dailyTypes : PHRASE_TYPES;
-  const phrase = resolvePhraseForDate(phrasesList, viewedDateKey, todayKey, pinned, dailyTypes);
+  const dailyRegions = state.status === 'ready' ? state.progress.settings.dailyRegions : [];
+  const phrase = resolvePhraseForDate(
+    phrasesList,
+    viewedDateKey,
+    todayKey,
+    pinned,
+    dailyTypes,
+    dailyRegions,
+  );
 
   useEffect(() => {
     if (state.status !== 'ready' || !isToday || !phrase) {

@@ -261,4 +261,76 @@ describe('rowsToPhrases', () => {
       corruptExisting.errors.some((e) => e.message.includes('Duplicate normalized phrase text')),
     ).toBe(true);
   });
+
+  it('maps Dutch/Belgian/English region aliases, preserves existing region when omitted, defaults new rows to nl, and reports invalid regions', () => {
+    const existing = [
+      makePhrase({
+        id: 'goesting-is-koop',
+        text: 'Goesting is koop.',
+        type: 'proverb',
+        region: 'be',
+      }),
+    ];
+
+    const rows: CsvRow[] = [
+      {
+        phrase: 'Goesting is koop.',
+        type: 'proverb',
+        meaning: 'Als je iets echt graag wilt, betaal je er graag voor.',
+        example: 'Die fiets was duur, maar goesting is koop.',
+        status: 'approved',
+      },
+      {
+        phrase: 'Op een boogscheut.',
+        type: 'gezegde',
+        region: 'Vlaams',
+        meaning: 'Heel dichtbij, op zeer korte afstand.',
+        example: 'Het station ligt op een boogscheut van ons huis.',
+        status: 'approved',
+      },
+      {
+        phrase: 'Buiten categorie.',
+        type: 'gezegde',
+        region: 'België',
+        meaning: 'Van uitzonderlijke kwaliteit en niveau.',
+        example: 'Haar optreden gisteravond was werkelijk buiten categorie.',
+        status: 'approved',
+      },
+      {
+        phrase: 'De kat uit de boom kijken.',
+        type: 'uitdrukking',
+        region: 'Nederlands',
+        meaning: 'Eerst rustig afwachten hoe iets zich ontwikkelt.',
+        example: 'Op zijn nieuwe werk keek hij eerst de kat uit de boom.',
+        status: 'approved',
+      },
+      {
+        phrase: 'Nieuwe spreuk zonder regio.',
+        type: 'spreekwoord',
+        meaning: 'Standaard krijgt een nieuwe rij de regio nl.',
+        example: 'Zonder regio-kolom wordt de regio standaard nl.',
+        status: 'approved',
+      },
+      {
+        phrase: 'Ongeldige regio spreuk.',
+        type: 'spreekwoord',
+        region: 'Frans',
+        meaning: 'Deze rij heeft een onbekende herkomst.',
+        example: 'Deze rij moet worden overgeslagen met een foutmelding.',
+        status: 'approved',
+      },
+    ];
+
+    const result = rowsToPhrases(rows, existing);
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0]?.rowNumber).toBe(7);
+    expect(result.errors[0]?.message).toContain('Invalid region');
+
+    const byId = new Map(result.phrases.map((p) => [p.id, p]));
+    expect(byId.get('goesting-is-koop')?.region).toBe('be');
+    expect(byId.get('op-een-boogscheut')?.region).toBe('be');
+    expect(byId.get('buiten-categorie')?.region).toBe('be');
+    expect(byId.get('de-kat-uit-de-boom-kijken')?.region).toBe('nl');
+    expect(byId.get('nieuwe-spreuk-zonder-regio')?.region).toBe('nl');
+  });
 });

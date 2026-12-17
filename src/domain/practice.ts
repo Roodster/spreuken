@@ -1,4 +1,11 @@
-import { PHRASE_TYPES, type Phrase, type PhraseType } from './phrase';
+import {
+  PHRASE_REGIONS,
+  PHRASE_TYPES,
+  type Phrase,
+  type PhraseRegion,
+  type PhraseType,
+} from './phrase';
+import { filterPhrasesByRegions, normalizePhraseRegions } from './progress';
 import { createRng, hashStringToSeed, shuffle } from './random';
 
 export const PRACTICE_COUNT_OPTIONS = [5, 10, 20, 'all'] as const;
@@ -6,15 +13,21 @@ export type PracticeCount = (typeof PRACTICE_COUNT_OPTIONS)[number];
 
 export interface PracticeSettings {
   readonly types: readonly PhraseType[];
+  readonly regions?: readonly PhraseRegion[];
   readonly count: PracticeCount;
   readonly seed: string;
 }
 
 const VALID_PHRASE_TYPES: ReadonlySet<string> = new Set(PHRASE_TYPES);
+const VALID_PHRASE_REGIONS: ReadonlySet<string> = new Set(PHRASE_REGIONS);
 const INTEGER_PATTERN = /^\d+$/;
 
 function isPhraseType(value: string): value is PhraseType {
   return VALID_PHRASE_TYPES.has(value);
+}
+
+function isPhraseRegion(value: string): value is PhraseRegion {
+  return VALID_PHRASE_REGIONS.has(value);
 }
 
 function parsePracticeCount(raw: string): PracticeCount | null {
@@ -34,6 +47,24 @@ function parsePracticeCount(raw: string): PracticeCount | null {
   return null;
 }
 
+function parseRegionsParam(searchParams: URLSearchParams): readonly PhraseRegion[] | null {
+  const rawRegions = searchParams.get('regions')?.trim();
+  if (!rawRegions) {
+    return [];
+  }
+
+  const parsedRegions: PhraseRegion[] = [];
+  for (const part of rawRegions.split(',')) {
+    const trimmed = part.trim();
+    if (!isPhraseRegion(trimmed)) {
+      return null;
+    }
+    parsedRegions.push(trimmed);
+  }
+
+  return normalizePhraseRegions(parsedRegions);
+}
+
 /**
  * Selects a reproducible, shuffled list of phrases matching the practice settings.
  */
@@ -45,8 +76,9 @@ export function selectPracticePhrases(
     return [];
   }
 
+  const regionPool = filterPhrasesByRegions(phrases, settings.regions ?? []);
   const allowedTypes = new Set<PhraseType>(settings.types);
-  const matching = phrases.filter((phrase) => allowedTypes.has(phrase.type));
+  const matching = regionPool.filter((phrase) => allowedTypes.has(phrase.type));
   const shuffled = shuffle(matching, createRng(hashStringToSeed(settings.seed)));
 
   if (settings.count === 'all') {
@@ -70,7 +102,8 @@ export function parsePracticeSettings(searchParams: URLSearchParams): PracticeSe
   }
 
   const count = parsePracticeCount(rawCount);
-  if (count === null) {
+  const regions = parseRegionsParam(searchParams);
+  if (count === null || regions === null) {
     return null;
   }
 
@@ -94,6 +127,7 @@ export function parsePracticeSettings(searchParams: URLSearchParams): PracticeSe
 
   return {
     types: parsedTypes,
+    regions,
     count,
     seed: rawSeed,
   };

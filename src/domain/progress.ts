@@ -1,4 +1,10 @@
-import { PHRASE_TYPES, type Phrase, type PhraseType } from './phrase';
+import {
+  PHRASE_REGIONS,
+  PHRASE_TYPES,
+  type Phrase,
+  type PhraseRegion,
+  type PhraseType,
+} from './phrase';
 import type { PracticeCount } from './practice';
 import { applyDailyCompletion, type Streak } from './streak';
 
@@ -8,11 +14,13 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 
 export const DEFAULT_PRACTICE_COUNT: PracticeCount = 10;
 export const ALL_PHRASE_TYPES: readonly PhraseType[] = PHRASE_TYPES;
+export const ALL_PHRASE_REGIONS: readonly PhraseRegion[] = PHRASE_REGIONS;
 
 export interface ProgressSettings {
   readonly theme: ThemePreference;
   readonly practiceCount: PracticeCount;
   readonly dailyTypes: readonly PhraseType[];
+  readonly dailyRegions: readonly PhraseRegion[];
 }
 
 export interface DailyPin {
@@ -65,6 +73,7 @@ export function createEmptyProgress(): Progress {
       theme: 'system',
       practiceCount: DEFAULT_PRACTICE_COUNT,
       dailyTypes: [...ALL_PHRASE_TYPES],
+      dailyRegions: [],
     },
     known: [],
     favorites: [],
@@ -80,6 +89,39 @@ export function createEmptyProgress(): Progress {
  */
 export function normalizePhraseTypes(types: readonly PhraseType[]): readonly PhraseType[] {
   return PHRASE_TYPES.filter((type) => types.includes(type));
+}
+
+/**
+ * Deduplicates and canonically orders phrase regions according to `PHRASE_REGIONS`.
+ */
+export function normalizePhraseRegions(regions: readonly PhraseRegion[]): readonly PhraseRegion[] {
+  return PHRASE_REGIONS.filter((region) => regions.includes(region));
+}
+
+/**
+ * Returns true when `regions` represents all available regions (either empty or every region).
+ */
+export function isAllRegions(regions: readonly PhraseRegion[]): boolean {
+  if (regions.length === 0) {
+    return true;
+  }
+  return normalizePhraseRegions(regions).length === PHRASE_REGIONS.length;
+}
+
+/**
+ * Filters `phrases` to entries whose region is in `regions`.
+ * Returns the original `phrases` reference unchanged when `isAllRegions(regions)` is true.
+ */
+export function filterPhrasesByRegions(
+  phrases: readonly Phrase[],
+  regions: readonly PhraseRegion[],
+): readonly Phrase[] {
+  if (isAllRegions(regions)) {
+    return phrases;
+  }
+
+  const normalized = normalizePhraseRegions(regions);
+  return phrases.filter((phrase) => normalized.includes(phrase.region));
 }
 
 /**
@@ -222,6 +264,35 @@ export function setDailyTypes(
 }
 
 /**
+ * Updates the user's daily expression region filter.
+ * Empty input (`[]`) is valid and means all regions are active.
+ * Returns the same reference when the canonical region selection is unchanged.
+ */
+export function setDailyRegions(
+  progress: Progress,
+  regions: readonly PhraseRegion[],
+  updatedAt?: string,
+): Progress {
+  const normalized = normalizePhraseRegions(regions);
+  const current = progress.settings.dailyRegions;
+  if (
+    normalized.length === current.length &&
+    normalized.every((region, idx) => region === current[idx])
+  ) {
+    return progress;
+  }
+
+  return {
+    ...progress,
+    settings: {
+      ...progress.settings,
+      dailyRegions: normalized,
+    },
+    ...(updatedAt !== undefined ? { updatedAt } : {}),
+  };
+}
+
+/**
  * Returns a copy of `progress` with its `updatedAt` ISO-8601 timestamp updated.
  */
 export function touchUpdatedAt(progress: Progress, updatedAt: string): Progress {
@@ -240,6 +311,7 @@ export function resetLearningProgress(progress: Progress, updatedAt?: string): P
     settings: {
       ...progress.settings,
       dailyTypes: [...progress.settings.dailyTypes],
+      dailyRegions: [...progress.settings.dailyRegions],
     },
     updatedAt: updatedAt ?? progress.updatedAt,
   };

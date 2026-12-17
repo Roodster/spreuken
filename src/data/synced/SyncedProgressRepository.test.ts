@@ -121,6 +121,7 @@ describe('SyncedProgressRepository', () => {
       theme: 'dark',
       practiceCount: 10,
       dailyTypes: ['proverb', 'saying', 'idiom'],
+      dailyRegions: [],
     });
     expect(remoteRepo.getSnapshot('uid-3')).toEqual(result.progress);
     expect(getUserMirror('uid-3').getSnapshot()).toEqual(result.progress);

@@ -8,6 +8,7 @@ const SAMPLE_SHORT: Phrase = {
   id: 'al-doende-leert-men',
   text: 'Al doende leert men',
   type: 'proverb',
+  region: 'nl',
   meaning: 'Je leert een vaardigheid het best door het gewoon te doen en fouten te maken.',
   example: 'Ik had nog nooit een muur gestuukt, maar al doende leert men.',
 };
@@ -16,6 +17,7 @@ const SAMPLE_MEDIUM: Phrase = {
   id: 'de-kat-uit-de-boom-kijken',
   text: 'De kat uit de boom kijken',
   type: 'idiom',
+  region: 'nl',
   meaning:
     'Eerst afwachten hoe een situatie zich ontwikkelt voordat je zelf een standpunt inneemt.',
   example: 'Op zijn nieuwe school keek hij eerst de kat uit de boom.',
@@ -25,6 +27,7 @@ const SAMPLE_LONG: Phrase = {
   id: 'beter-ten-halve-gekeerd-dan-ten-hele-gedwaald',
   text: 'Beter ten halve gekeerd dan ten hele gedwaald op een onbekende weg',
   type: 'saying',
+  region: 'be',
   meaning:
     'Het is verstandiger om halverwege van koers te veranderen dan een verkeerde weg helemaal af te maken.',
   example: 'Ik heb mijn studiekeuze herzien: beter ten halve gekeerd dan ten hele gedwaald.',

@@ -171,4 +171,68 @@ describe('BrowsePage and PhraseDetailPage', () => {
     ).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
+
+  it('filters by Nederlands/Vlaams region chips, renders RegionBadge, and carries ?regions= into detail navigation', async () => {
+    const user = userEvent.setup();
+    const mixed = [
+      makePhrase({
+        id: 'nl-a',
+        text: 'Aap uit de mouw',
+        type: 'idiom',
+        region: 'nl',
+      }),
+      makePhrase({
+        id: 'be-a',
+        text: 'Buiten categorie',
+        type: 'saying',
+        region: 'be',
+      }),
+      makePhrase({
+        id: 'be-b',
+        text: 'Goesting is koop',
+        type: 'proverb',
+        region: 'be',
+      }),
+    ];
+
+    const { container } = renderWithProviders(null, {
+      initialEntries: ['/alle'],
+      routes: [
+        { path: '/alle', element: <BrowsePage phrasesList={mixed} /> },
+        { path: '/alle/:id', element: <PhraseDetailPage phrasesList={mixed} /> },
+      ],
+    });
+
+    expect(await screen.findByText(nl.browse.results(3))).toBeInTheDocument();
+    const nlChip = screen.getByRole('button', { name: nl.phraseRegion.nl.label });
+    const beChip = screen.getByRole('button', { name: nl.phraseRegion.be.label });
+    expect(nlChip).toHaveAttribute('aria-pressed', 'false');
+    expect(beChip).toHaveAttribute('aria-pressed', 'false');
+    await expectNoAxeViolations(container);
+
+    // Filter to Vlaams only
+    await user.click(beChip);
+    expect(beChip).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(nl.browse.results(2))).toBeInTheDocument();
+    expect(screen.queryByText('Aap uit de mouw')).not.toBeInTheDocument();
+
+    // Open first Flemish phrase -> next button stays within ?regions=be, back restores filtered list
+    await user.click(screen.getByRole('link', { name: /Buiten categorie/i }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Buiten categorie' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: nl.browse.previous })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: nl.browse.next }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Goesting is koop' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: nl.browse.next })).toBeDisabled();
+
+    await user.click(screen.getByRole('link', { name: nl.browse.back }));
+    expect(await screen.findByText(nl.browse.results(2))).toBeInTheDocument();
+
+    // Deselect Vlaams -> all phrases return
+    await user.click(screen.getByRole('button', { name: nl.phraseRegion.be.label }));
+    expect(screen.getByText(nl.browse.results(3))).toBeInTheDocument();
+  });
 });

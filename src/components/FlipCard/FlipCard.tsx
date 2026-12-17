@@ -77,10 +77,13 @@ export function FlipCard({
         className="flip-shadow-layer rounded-card"
       />
 
-      <div
-        data-flipped={flipped ? 'true' : 'false'}
-        className={clsx('flip-body relative', aspectClass)}
-      >
+      <div data-flipped={flipped ? 'true' : 'false'} className="flip-body relative">
+        {/* Aspect-ratio sizer in the shared grid cell so WebKit grows the card when content is tall */}
+        <div
+          aria-hidden="true"
+          className={clsx('pointer-events-none invisible col-start-1 row-start-1', aspectClass)}
+        />
+
         <div
           inert={flipped}
           aria-hidden={flipped || undefined}

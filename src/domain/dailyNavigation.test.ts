@@ -154,5 +154,59 @@ describe('dailyNavigation domain logic', () => {
       const proverbsOnly = phrases.filter((p) => p.type === 'proverb');
       expect(resolvePhraseForDate(proverbsOnly, TODAY, TODAY, null, ['idiom'])).toBeNull();
     });
+
+    it('filters by dailyRegions (empty or both = all) and intersects with dailyTypes', () => {
+      const nlPhrases = makePhrases(6, () => ({ region: 'nl' }));
+      const bePhrases = makePhrases(3, (i) => ({
+        region: 'be',
+        type: i === 0 ? 'proverb' : 'saying',
+      }));
+      const combined = [...nlPhrases, ...bePhrases];
+      const fullToday = getDailyPhrase(combined, TODAY);
+
+      expect(
+        resolvePhraseForDate(combined, TODAY, TODAY, null, ['proverb', 'saying', 'idiom'], [])?.id,
+      ).toBe(fullToday?.id);
+      expect(
+        resolvePhraseForDate(
+          combined,
+          TODAY,
+          TODAY,
+          null,
+          ['proverb', 'saying', 'idiom'],
+          ['nl', 'be'],
+        )?.id,
+      ).toBe(fullToday?.id);
+
+      // Pin with nl region is ignored when dailyRegions is ['be']
+      const nlPin = { dateKey: TODAY, phraseId: nlPhrases[0]?.id ?? '' };
+      const resolvedTodayBe = resolvePhraseForDate(
+        combined,
+        TODAY,
+        TODAY,
+        nlPin,
+        ['proverb', 'saying', 'idiom'],
+        ['be'],
+      );
+      expect(resolvedTodayBe?.region).toBe('be');
+
+      const resolvedPastBe = resolvePhraseForDate(
+        combined,
+        '2026-12-10',
+        TODAY,
+        null,
+        ['proverb', 'saying', 'idiom'],
+        ['be'],
+      );
+      expect(resolvedPastBe?.region).toBe('be');
+
+      // Intersection of dailyTypes and dailyRegions
+      const beProverb = resolvePhraseForDate(combined, TODAY, TODAY, null, ['proverb'], ['be']);
+      expect(beProverb?.region).toBe('be');
+      expect(beProverb?.type).toBe('proverb');
+
+      // Empty intersection returns null
+      expect(resolvePhraseForDate(combined, TODAY, TODAY, null, ['idiom'], ['be'])).toBeNull();
+    });
   });
 });

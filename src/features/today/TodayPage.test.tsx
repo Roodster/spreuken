@@ -4,7 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { InMemoryAuthService } from '@/data/memory/InMemoryAuthService';
 import { InMemoryRemoteProgressRepository } from '@/data/memory/InMemoryRemoteProgressRepository';
 import { getDailyPhrase } from '@/domain/dailyPick';
-import { completeDaily, createEmptyProgress, pinDaily, setDailyTypes } from '@/domain/progress';
+import {
+  completeDaily,
+  createEmptyProgress,
+  pinDaily,
+  setDailyRegions,
+  setDailyTypes,
+} from '@/domain/progress';
 import { nl } from '@/i18n/nl';
 import { expectNoAxeViolations } from '@/test/a11y';
 import { makePhrases } from '@/test/factories';
@@ -395,6 +401,67 @@ describe('TodayPage', () => {
       });
       expect(saved.streak.current).toBe(1);
     });
+  });
+
+  it('filters Today and Daily History by dailyRegions for guests and re-pins cleanly when switching regions without breaking streak', async () => {
+    const user = userEvent.setup();
+    const nlPhrases = makePhrases(6, () => ({ region: 'nl' }));
+    const bePhrases = makePhrases(4, () => ({ region: 'be' }));
+    const combined = [...nlPhrases, ...bePhrases];
+    const todayDate = new Date(2026, 11, 13, 10, 0, 0);
+    const todayKey = '2026-12-13';
+
+    let guestProgress = createEmptyProgress();
+    guestProgress = completeDaily(guestProgress, todayKey);
+    guestProgress = pinDaily(guestProgress, {
+      dateKey: todayKey,
+      phraseId: nlPhrases[0]?.id ?? '',
+    });
+    guestProgress = setDailyRegions(guestProgress, ['be'], '2026-12-13T09:00:00.000Z');
+
+    const expectedTodayBe = getDailyPhrase(bePhrases, todayKey);
+    const expectedYesterdayBe = getDailyPhrase(bePhrases, '2026-12-12');
+
+    const { repository, unmount } = renderWithProviders(<TodayPage phrasesList={combined} />, {
+      initialDate: todayDate,
+      initialProgress: guestProgress,
+    });
+
+    await screen.findByRole('button', { name: nl.card.flipLabel });
+    expect(screen.getAllByText(expectedTodayBe?.text ?? '').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(nl.phraseRegion.be.label).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(nl.streak.days(1)).length).toBeGreaterThanOrEqual(1);
+
+    await user.click(screen.getByRole('button', { name: nl.today.previousDay }));
+    expect(screen.getAllByText(expectedYesterdayBe?.text ?? '').length).toBeGreaterThanOrEqual(1);
+
+    unmount();
+
+    await waitFor(async () => {
+      const saved = await repository.load();
+      expect(saved.daily).toEqual({
+        dateKey: todayKey,
+        phraseId: expectedTodayBe?.id,
+      });
+      expect(saved.streak.current).toBe(1);
+    });
+  });
+
+  it('draws from the full combined pool when dailyRegions is empty', async () => {
+    const combined = [
+      ...makePhrases(4, () => ({ region: 'nl' })),
+      ...makePhrases(4, () => ({ region: 'be' })),
+    ];
+    const todayDate = new Date(2026, 11, 13, 10, 0, 0);
+    const expectedToday = getDailyPhrase(combined, '2026-12-13');
+
+    renderWithProviders(<TodayPage phrasesList={combined} />, {
+      initialDate: todayDate,
+      initialProgress: createEmptyProgress(),
+    });
+
+    await screen.findByRole('button', { name: nl.card.flipLabel });
+    expect(screen.getAllByText(expectedToday?.text ?? '').length).toBeGreaterThanOrEqual(1);
   });
 
   it('shows EmptyState when the phrase list is empty', async () => {

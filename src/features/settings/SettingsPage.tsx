@@ -10,7 +10,7 @@ import { StatusMessage } from '@/components/ui/StatusMessage';
 import { Surface } from '@/components/ui/Surface';
 import { phrases as bundledPhrases } from '@/content/loadPhrases';
 import type { Phrase } from '@/domain/phrase';
-import { countKnown, type ThemePreference } from '@/domain/progress';
+import { countKnown, filterPhrasesByRegions, type ThemePreference } from '@/domain/progress';
 import { AccountSection } from '@/features/auth/AccountSection';
 import { useAuth } from '@/features/auth/useAuth';
 import { useProgress } from '@/features/progress/useProgress';
@@ -18,6 +18,7 @@ import { useTheme } from '@/features/theme/useTheme';
 import { useToast } from '@/features/toast/useToast';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { nl } from '@/i18n/nl';
+import { DailyRegionsSection } from './DailyRegionsSection';
 import { DailyTypesSection } from './DailyTypesSection';
 
 const THEME_OPTIONS = [
@@ -63,6 +64,10 @@ export function SettingsPage({ phrasesList = bundledPhrases }: SettingsPageProps
   };
 
   const total = phrasesList.length;
+  const regionFilteredPhrases =
+    state.status === 'ready'
+      ? filterPhrasesByRegions(phrasesList, state.progress.settings.dailyRegions)
+      : phrasesList;
   const knownCount = state.status === 'ready' ? countKnown(state.progress, phrasesList) : 0;
   const favoriteCount = state.status === 'ready' ? state.progress.favorites.length : 0;
   const longestStreak = state.status === 'ready' ? state.progress.streak.longest : 0;
@@ -84,7 +89,9 @@ export function SettingsPage({ phrasesList = bundledPhrases }: SettingsPageProps
         />
       </Surface>
 
-      <DailyTypesSection phrasesList={phrasesList} />
+      <DailyRegionsSection phrasesList={phrasesList} />
+
+      <DailyTypesSection phrasesList={regionFilteredPhrases} />
 
       <Surface variant="elevated" className="rounded-card flex flex-col gap-4 p-6">
         <h2 className="t-heading text-text">{nl.settings.progressHeading}</h2>

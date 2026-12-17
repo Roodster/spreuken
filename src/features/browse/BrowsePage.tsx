@@ -3,12 +3,19 @@ import { Check, Heart } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { RegionBadge } from '@/components/ui/RegionBadge';
 import { TextField } from '@/components/ui/TextField';
 import { ToggleChip } from '@/components/ui/ToggleChip';
 import { TypeBadge } from '@/components/ui/TypeBadge';
 import { VisuallyHidden } from '@/components/ui/VisuallyHidden';
 import { phrases as bundledPhrases } from '@/content/loadPhrases';
-import { PHRASE_TYPES, type Phrase, type PhraseType } from '@/domain/phrase';
+import {
+  PHRASE_REGIONS,
+  PHRASE_TYPES,
+  type Phrase,
+  type PhraseRegion,
+  type PhraseType,
+} from '@/domain/phrase';
 import { useProgress } from '@/features/progress/useProgress';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { nl } from '@/i18n/nl';
@@ -101,6 +108,20 @@ export function BrowsePage({ phrasesList = bundledPhrases }: BrowsePageProps): R
     );
   };
 
+  const toggleRegion = (region: PhraseRegion): void => {
+    cancelPendingSearchSync();
+    setSearchParams(
+      (prev) => {
+        const current = parseBrowseFilters(prev);
+        const nextRegions = current.regions.includes(region)
+          ? current.regions.filter((r) => r !== region)
+          : [...current.regions, region];
+        return buildBrowseSearchParams({ ...current, query: queryInput, regions: nextRegions });
+      },
+      { replace: true },
+    );
+  };
+
   const toggleFavorites = (): void => {
     cancelPendingSearchSync();
     setSearchParams(
@@ -146,32 +167,51 @@ export function BrowsePage({ phrasesList = bundledPhrases }: BrowsePageProps): R
           }}
         />
 
-        <div role="group" aria-label={nl.browse.filterGroup} className="flex flex-wrap gap-2">
-          {PHRASE_TYPES.map((type) => (
+        <div className="flex flex-wrap items-center gap-2">
+          <div role="group" aria-label={nl.browse.filterGroup} className="flex flex-wrap gap-2">
+            {PHRASE_TYPES.map((type) => (
+              <ToggleChip
+                key={type}
+                pressed={filters.types.includes(type)}
+                onPressedChange={() => toggleType(type)}
+                className="shrink-0"
+              >
+                {nl.phraseType[type].plural}
+              </ToggleChip>
+            ))}
             <ToggleChip
-              key={type}
-              pressed={filters.types.includes(type)}
-              onPressedChange={() => toggleType(type)}
+              pressed={filters.favoritesOnly}
+              onPressedChange={toggleFavorites}
               className="shrink-0"
             >
-              {nl.phraseType[type].plural}
+              <span className="inline-flex items-center gap-1.5">
+                <Heart
+                  size={15}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                  className={filters.favoritesOnly ? 'fill-warm text-warm' : undefined}
+                />
+                <span>{nl.browse.favoritesOnly}</span>
+              </span>
             </ToggleChip>
-          ))}
-          <ToggleChip
-            pressed={filters.favoritesOnly}
-            onPressedChange={toggleFavorites}
-            className="shrink-0"
+          </div>
+
+          <div
+            role="group"
+            aria-label={nl.browse.regionFilterGroup}
+            className="flex flex-wrap gap-2"
           >
-            <span className="inline-flex items-center gap-1.5">
-              <Heart
-                size={15}
-                strokeWidth={1.75}
-                aria-hidden="true"
-                className={filters.favoritesOnly ? 'fill-warm text-warm' : undefined}
-              />
-              <span>{nl.browse.favoritesOnly}</span>
-            </span>
-          </ToggleChip>
+            {PHRASE_REGIONS.map((region) => (
+              <ToggleChip
+                key={region}
+                pressed={filters.regions.includes(region)}
+                onPressedChange={() => toggleRegion(region)}
+                className="shrink-0"
+              >
+                {nl.phraseRegion[region].label}
+              </ToggleChip>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -199,8 +239,9 @@ export function BrowsePage({ phrasesList = bundledPhrases }: BrowsePageProps): R
                 >
                   <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                     <span className="t-reading text-text">{phrase.text}</span>
-                    <div className="shrink-0">
+                    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                       <TypeBadge type={phrase.type} />
+                      <RegionBadge region={phrase.region} />
                     </div>
                   </div>
 

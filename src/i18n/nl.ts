@@ -13,6 +13,10 @@ export const nl = {
     saying: { singular: 'Gezegde', plural: 'Gezegden' },
     idiom: { singular: 'Uitdrukking', plural: 'Uitdrukkingen' },
   },
+  phraseRegion: {
+    nl: { label: 'Nederlands' },
+    be: { label: 'Vlaams' },
+  },
   card: {
     flipLabel: 'Draai de kaart om',
     hintTouch: 'Tik om de betekenis te onthullen',
@@ -64,6 +68,7 @@ export const nl = {
     searchPlaceholder: 'Zoeken…',
     clearSearch: 'Zoekopdracht wissen',
     filterGroup: 'Filter op soort',
+    regionFilterGroup: 'Filter op herkomst',
     favoritesOnly: 'Favorieten',
     results: (n: number): string =>
       n === 0 ? 'Geen resultaten' : n === 1 ? '1 resultaat' : `${String(n)} resultaten`,
@@ -80,6 +85,9 @@ export const nl = {
   practice: {
     title: 'Oefenen',
     intro: 'Kies wat je wilt oefenen.',
+    regionLegend: 'Herkomst',
+    regionChipLabel: (label: string, count: number): string => `${label} (${String(count)})`,
+    regionAllHint: 'Niets geselecteerd: Nederlandse en Vlaamse spreuken doen allebei mee.',
     typeLegend: 'Soort',
     countLegend: 'Aantal',
     countAll: 'Alle',
@@ -112,6 +120,15 @@ export const nl = {
   },
   settings: {
     title: 'Instellingen',
+    dailyRegionsHeading: 'Nederlands & Vlaams',
+    dailyRegionsDescription:
+      'Kies welke herkomst je elke dag op Vandaag wilt zien. Laat beide uit om alles te ontvangen.',
+    dailyRegionsGroup: 'Herkomst voor dagelijkse spreuken',
+    dailyRegionsChipLabel: (label: string, count: number): string => `${label} (${String(count)})`,
+    dailyRegionsSummaryAll: (total: number): string =>
+      `Alle herkomsten actief (Nederlands & Vlaams): ${String(total)} spreuken.`,
+    dailyRegionsSummarySelected: (label: string, active: number, total: number): string =>
+      `Alleen ${label}: ${String(active)} van de ${String(total)} spreuken.`,
     dailyTypesHeading: 'Dagelijkse spreuken',
     dailyTypesDescription: 'Kies welke soorten je elke dag op Vandaag wilt zien.',
     dailyTypesGroup: 'Soorten voor dagelijkse spreuken',
@@ -132,14 +149,14 @@ export const nl = {
     resetButton: 'Voortgang wissen',
     resetTitle: 'Voortgang wissen?',
     resetConfirmText:
-      'Al je gekende spreuken, favorieten en je reeks worden verwijderd. Je weergave en gekozen soorten blijven behouden.',
+      'Al je gekende spreuken, favorieten en je reeks worden verwijderd. Je weergave en gekozen voorkeuren blijven behouden.',
     resetConfirmTextSynced:
-      'Al je gekende spreuken, favorieten en je reeks worden verwijderd uit je account. Je weergave en gekozen soorten blijven behouden.',
+      'Al je gekende spreuken, favorieten en je reeks worden verwijderd uit je account. Je weergave en gekozen voorkeuren blijven behouden.',
     resetConfirm: 'Ja, wis voortgang',
     resetSuccess: 'Je voortgang is gewist.',
     aboutHeading: 'Over Spreuken',
     aboutText:
-      'Spreuken helpt je Nederlandse spreekwoorden, gezegden en uitdrukkingen te leren, elke dag een beetje.',
+      'Spreuken helpt je Nederlandse en Vlaamse spreekwoorden, gezegden en uitdrukkingen te leren, elke dag een beetje.',
     version: (v: string): string => `Versie ${v}`,
   },
   errors: {

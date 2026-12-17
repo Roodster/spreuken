@@ -27,6 +27,7 @@ describe('search domain utilities', () => {
         id: 'cafe',
         text: 'Café-praat aan de toog',
         type: 'saying',
+        region: 'be',
         meaning: 'Geïmproviseerde opmerkingen zonder bewijs.',
       }),
     ];
@@ -67,6 +68,26 @@ describe('search domain utilities', () => {
       });
 
       expect(result).toEqual([]);
+    });
+
+    it('filters by regions when a subset is given and includes all when omitted, empty, or full', () => {
+      expect(
+        filterPhrases(phrases, { query: '', types: [], regions: [] }).map((p) => p.id),
+      ).toEqual(['alpha', 'cafe', 'zeta']);
+      expect(
+        filterPhrases(phrases, { query: '', types: [], regions: ['nl', 'be'] }).map((p) => p.id),
+      ).toEqual(['alpha', 'cafe', 'zeta']);
+      expect(
+        filterPhrases(phrases, { query: '', types: [], regions: ['be'] }).map((p) => p.id),
+      ).toEqual(['cafe']);
+      expect(
+        filterPhrases(phrases, { query: '', types: [], regions: ['nl'] }).map((p) => p.id),
+      ).toEqual(['alpha', 'zeta']);
+      expect(
+        filterPhrases(phrases, { query: 'zonder', types: ['saying'], regions: ['be'] }).map(
+          (p) => p.id,
+        ),
+      ).toEqual(['cafe']);
     });
   });
 });

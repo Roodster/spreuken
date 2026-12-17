@@ -20,12 +20,29 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Mapping, Sequence
 
-CSV_FIELDNAMES: tuple[str, ...] = ("id", "phrase", "type", "meaning", "example", "status")
+CSV_FIELDNAMES: tuple[str, ...] = ("id", "phrase", "type", "region", "meaning", "example", "status")
 TERMINAL_PUNCTUATION: tuple[str, ...] = (".", "?", "!", "…")
 
 TYPE_PROVERB = "spreekwoord"
 TYPE_SAYING = "gezegde"
 TYPE_IDIOM = "uitdrukking"
+
+REGION_NL = "nl"
+REGION_BE = "be"
+
+REGION_ALIASES: Mapping[str, str] = {
+    "nl": REGION_NL,
+    "nederland": REGION_NL,
+    "nederlands": REGION_NL,
+    "dutch": REGION_NL,
+    "be": REGION_BE,
+    "belgie": REGION_BE,
+    "belgië": REGION_BE,
+    "belgisch": REGION_BE,
+    "vlaams": REGION_BE,
+    "vlaanderen": REGION_BE,
+    "flemish": REGION_BE,
+}
 
 EN_TO_NL_TYPE: Mapping[str, str] = {
     "proverb": TYPE_PROVERB,
@@ -360,6 +377,7 @@ class RawEntry:
     meaning: str
     example: str
     explicit_type: str | None
+    explicit_region: str | None = None
     note: str = ""
 
 
@@ -368,6 +386,7 @@ class UnifiedRow:
     id: str
     phrase: str
     type: str
+    region: str
     meaning: str
     example: str
     status: str
@@ -474,9 +493,26 @@ def _pick_first_present(row: Mapping[str, str | None], candidates: Sequence[str]
     return ""
 
 
+def normalize_region(raw_region: str) -> str | None:
+    """Normalize a raw region alias to 'nl' or 'be', or return None if unrecognized."""
+    cleaned = clean_whitespace(raw_region).lower()
+    if not cleaned:
+        return None
+    return REGION_ALIASES.get(cleaned)
+
+
+def infer_region_from_filename(filename: str) -> str | None:
+    """Infer 'be' when a source CSV filename indicates Flemish/Belgian phrases."""
+    lower = filename.lower()
+    if "vlaam" in lower or "belg" in lower:
+        return REGION_BE
+    return None
+
+
 def read_source_csv(path: Path) -> list[RawEntry]:
     """Read a heterogeneous Dutch phrase CSV into normalized RawEntry objects."""
     entries: list[RawEntry] = []
+    inferred_region = infer_region_from_filename(path.name)
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         headers = {h.strip() for h in (reader.fieldnames or []) if h}
@@ -503,6 +539,11 @@ def read_source_csv(path: Path) -> list[RawEntry]:
             raw_type = _pick_first_present(raw_row, ("type", "soort")).lower()
             explicit_type = EN_TO_NL_TYPE.get(raw_type) if raw_type else default_type
 
+            raw_region = _pick_first_present(
+                raw_row, ("region", "regio", "herkomst", "Region", "Regio", "Herkomst")
+            )
+            explicit_region = normalize_region(raw_region) if raw_region else inferred_region
+
             if not phrase and not meaning and not example:
                 continue
 
@@ -514,6 +555,7 @@ def read_source_csv(path: Path) -> list[RawEntry]:
                     meaning=meaning,
                     example=example,
                     explicit_type=explicit_type,
+                    explicit_region=explicit_region,
                     note=note,
                 )
             )
@@ -575,6 +617,8 @@ def build_unified_rows(
                 preserved_existing_count += 1
                 row_id = str(existing["id"])
                 row_type = EN_TO_NL_TYPE[str(existing["type"]).lower()]
+                existing_region = normalize_region(str(existing.get("region", "")))
+                row_region = entry.explicit_region or existing_region or REGION_NL
             else:
                 row_id = ""
                 row_type = (
@@ -582,6 +626,7 @@ def build_unified_rows(
                     if entry.explicit_type is not None
                     else classify_expression_type(formatted_phrase)
                 )
+                row_region = entry.explicit_region or REGION_NL
 
             status = (
                 "rejected"
@@ -594,6 +639,7 @@ def build_unified_rows(
                     id=row_id,
                     phrase=formatted_phrase,
                     type=row_type,
+                    region=row_region,
                     meaning=entry.meaning,
                     example=entry.example,
                     status=status,
@@ -607,11 +653,13 @@ def build_unified_rows(
             continue
         seen_keys.add(key)
         preserved_existing_count += 1
+        existing_region = normalize_region(str(existing.get("region", ""))) or REGION_NL
         rows.append(
             UnifiedRow(
                 id=str(existing["id"]),
                 phrase=ensure_terminal_period(str(existing["text"])),
                 type=EN_TO_NL_TYPE[str(existing["type"]).lower()],
+                region=existing_region,
                 meaning=clean_whitespace(str(existing["meaning"])),
                 example=clean_whitespace(str(existing["example"])),
                 status="approved",
@@ -658,6 +706,7 @@ def write_master_csv(output_path: Path, rows: Sequence[UnifiedRow]) -> None:
                     "id": row.id,
                     "phrase": row.phrase,
                     "type": row.type,
+                    "region": row.region,
                     "meaning": row.meaning,
                     "example": row.example,
                     "status": row.status,

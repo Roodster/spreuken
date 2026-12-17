@@ -7,6 +7,7 @@ import { Divider } from '@/components/ui/Divider';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { IconButton } from '@/components/ui/IconButton';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import { RegionBadge } from '@/components/ui/RegionBadge';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatusMessage } from '@/components/ui/StatusMessage';
@@ -109,6 +110,8 @@ export function ComponentsSection(): ReactElement {
           <TypeBadge type="proverb" />
           <TypeBadge type="saying" />
           <TypeBadge type="idiom" />
+          <RegionBadge region="nl" />
+          <RegionBadge region="be" />
           <StreakBadge days={7} />
           <BrandMark size="sm" />
           <BrandMark size="md" />

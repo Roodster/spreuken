@@ -1,10 +1,11 @@
 import { z } from 'zod';
 import { isValidDateKey } from '@/domain/date';
-import { PHRASE_TYPES } from '@/domain/phrase';
+import { PHRASE_REGIONS, PHRASE_TYPES } from '@/domain/phrase';
 import {
   ALL_PHRASE_TYPES,
   DEFAULT_PRACTICE_COUNT,
   createEmptyProgress,
+  normalizePhraseRegions,
   normalizePhraseTypes,
   type Progress,
 } from '@/domain/progress';
@@ -24,6 +25,11 @@ const dailyTypesSchema = z
   .max(PHRASE_TYPES.length)
   .transform((types) => normalizePhraseTypes(types))
   .default([...ALL_PHRASE_TYPES]);
+const dailyRegionsSchema = z
+  .array(z.enum(PHRASE_REGIONS))
+  .max(PHRASE_REGIONS.length)
+  .transform((regions) => normalizePhraseRegions(regions))
+  .default([]);
 const updatedAtSchema = z.iso.datetime().nullable().default(null);
 
 const streakSchema = z
@@ -53,11 +59,13 @@ const settingsSchema = z
     theme: themeSchema.default('system'),
     practiceCount: practiceCountSchema,
     dailyTypes: dailyTypesSchema,
+    dailyRegions: dailyRegionsSchema,
   })
   .default({
     theme: 'system',
     practiceCount: DEFAULT_PRACTICE_COUNT,
     dailyTypes: [...ALL_PHRASE_TYPES],
+    dailyRegions: [],
   });
 
 const sharedProgressFields = {
@@ -110,6 +118,7 @@ export function parseProgress(raw: unknown): ParsedProgress {
         theme: data.settings.theme,
         practiceCount: data.settings.practiceCount,
         dailyTypes: data.settings.dailyTypes,
+        dailyRegions: data.settings.dailyRegions,
       },
       known,
       favorites,

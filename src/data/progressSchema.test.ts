@@ -25,6 +25,7 @@ describe('parseProgress', () => {
       theme: 'dark',
       practiceCount: 20,
       dailyTypes: [...ALL_PHRASE_TYPES],
+      dailyRegions: [],
     });
     expect(partial.progress.daily).toEqual({ dateKey: '2026-06-10', phraseId: 'alpha' });
     expect(partial.progress.updatedAt).toBe('2026-06-15T10:30:00.000Z');
@@ -45,7 +46,12 @@ describe('parseProgress', () => {
     expect(parsed.wasValid).toBe(true);
     expect(parsed.progress).toEqual({
       schemaVersion: 2,
-      settings: { theme: 'light', practiceCount: 10, dailyTypes: [...ALL_PHRASE_TYPES] },
+      settings: {
+        theme: 'light',
+        practiceCount: 10,
+        dailyTypes: [...ALL_PHRASE_TYPES],
+        dailyRegions: [],
+      },
       known: ['a-phrase', 'b-phrase'],
       favorites: ['a-phrase'],
       seen: { 'a-phrase': '2026-06-12', 'b-phrase': '2026-06-13' },
@@ -92,6 +98,29 @@ describe('parseProgress', () => {
     expect(single.progress.settings.dailyTypes).toEqual(['saying']);
   });
 
+  it('validates and canonically normalises valid dailyRegions arrays and defaults missing to []', () => {
+    const empty = parseProgress({
+      schemaVersion: 2,
+      settings: { theme: 'system', practiceCount: 10, dailyRegions: [] },
+    });
+    expect(empty.wasValid).toBe(true);
+    expect(empty.progress.settings.dailyRegions).toEqual([]);
+
+    const single = parseProgress({
+      schemaVersion: 2,
+      settings: { theme: 'system', practiceCount: 10, dailyRegions: ['be'] },
+    });
+    expect(single.wasValid).toBe(true);
+    expect(single.progress.settings.dailyRegions).toEqual(['be']);
+
+    const bothReversed = parseProgress({
+      schemaVersion: 2,
+      settings: { theme: 'system', practiceCount: 10, dailyRegions: ['be', 'nl'] },
+    });
+    expect(bothReversed.wasValid).toBe(true);
+    expect(bothReversed.progress.settings.dailyRegions).toEqual(['nl', 'be']);
+  });
+
   it('rejects corrupt inputs, invalid versions/ids/dates/practiceCount/dailyTypes/updatedAt, and size limit violations', () => {
     const cases: unknown[] = [
       null,
@@ -103,6 +132,8 @@ describe('parseProgress', () => {
       { settings: { theme: 'dark', practiceCount: '10' } },
       { settings: { theme: 'dark', practiceCount: 10, dailyTypes: [] } },
       { settings: { theme: 'dark', practiceCount: 10, dailyTypes: ['quote'] } },
+      { settings: { theme: 'dark', practiceCount: 10, dailyRegions: ['fr'] } },
+      { settings: { theme: 'dark', practiceCount: 10, dailyRegions: ['nl', 'be', 'nl'] } },
       {
         settings: {
           theme: 'dark',

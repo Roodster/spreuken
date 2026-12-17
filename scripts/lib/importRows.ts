@@ -1,5 +1,5 @@
 import { phraseSchema, phrasesFileSchema } from '../../src/content/phraseSchema';
-import type { Phrase, PhraseType } from '../../src/domain/phrase';
+import type { Phrase, PhraseRegion, PhraseType } from '../../src/domain/phrase';
 import { normalizeForSearch } from '../../src/domain/search';
 import { MAX_SLUG_LENGTH, slugify } from '../../src/domain/slug';
 
@@ -7,6 +7,7 @@ export interface CsvRow {
   readonly id?: string;
   readonly phrase?: string;
   readonly type?: string;
+  readonly region?: string;
   readonly meaning?: string;
   readonly example?: string;
   readonly status?: string;
@@ -48,6 +49,44 @@ const TYPE_ALIASES: Readonly<Record<string, PhraseType>> = {
   idiom: 'idiom',
   uitdrukking: 'idiom',
 };
+
+const REGION_ALIASES: Readonly<Record<string, PhraseRegion>> = {
+  nl: 'nl',
+  nederland: 'nl',
+  nederlands: 'nl',
+  dutch: 'nl',
+  be: 'be',
+  belgie: 'be',
+  belgië: 'be',
+  belgisch: 'be',
+  vlaams: 'be',
+  vlaanderen: 'be',
+  flemish: 'be',
+};
+
+type RegionResolution =
+  | { readonly ok: true; readonly region: PhraseRegion }
+  | { readonly ok: false; readonly error: string };
+
+function resolveRowRegion(
+  rawRegionInput: string | undefined,
+  existingPhrase: Phrase | undefined,
+): RegionResolution {
+  const rawRegion = (rawRegionInput ?? '').trim().toLowerCase();
+  if (rawRegion.length === 0) {
+    return { ok: true, region: existingPhrase?.region ?? 'nl' };
+  }
+
+  const mapped = REGION_ALIASES[rawRegion];
+  if (!mapped) {
+    return {
+      ok: false,
+      error: `Invalid region "${rawRegionInput ?? ''}" (expected nl/nederlands/dutch or be/vlaams/belgisch/flemish)`,
+    };
+  }
+
+  return { ok: true, region: mapped };
+}
 
 function compareById(a: Phrase, b: Phrase): number {
   return a.id < b.id ? -1 : 1;
@@ -137,10 +176,18 @@ function processRow(row: CsvRow, rowNumber: number, state: ImportState): void {
     return;
   }
 
+  const existingPhrase = state.byId.get(id);
+  const regionResolution = resolveRowRegion(row.region, existingPhrase);
+  if (!regionResolution.ok) {
+    state.errors.push({ rowNumber, message: regionResolution.error });
+    return;
+  }
+
   const validated = phraseSchema.safeParse({
     id,
     text,
     type: mappedType,
+    region: regionResolution.region,
     meaning: (row.meaning ?? '').trim(),
     example: (row.example ?? '').trim(),
   });

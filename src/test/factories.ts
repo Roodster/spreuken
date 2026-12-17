@@ -14,6 +14,7 @@ export function makePhrase(overrides: Partial<Phrase> = {}): Phrase {
     id: `test-spreuk-${String(index)}`,
     text: `Test spreuk nummer ${String(index)}`,
     type,
+    region: 'nl',
     meaning: `Betekenis van test spreuk nummer ${String(index)}.`,
     example: `Dit is een voorbeeldzin voor test spreuk nummer ${String(index)}.`,
     ...overrides,

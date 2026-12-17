@@ -1,6 +1,7 @@
 import { PHRASE_TYPES } from './phrase';
 import {
   DEFAULT_PRACTICE_COUNT,
+  isAllRegions,
   type DailyPin,
   type Progress,
   type ProgressSettings,
@@ -78,10 +79,18 @@ function mergeSettings(local: Progress, remote: Progress): ProgressSettings {
     const localTime = Date.parse(local.updatedAt);
     const remoteTime = Date.parse(remote.updatedAt);
     if (!Number.isNaN(localTime) && !Number.isNaN(remoteTime) && localTime > remoteTime) {
-      return { ...local.settings, dailyTypes: [...local.settings.dailyTypes] };
+      return {
+        ...local.settings,
+        dailyTypes: [...local.settings.dailyTypes],
+        dailyRegions: [...local.settings.dailyRegions],
+      };
     }
   }
-  return { ...remote.settings, dailyTypes: [...remote.settings.dailyTypes] };
+  return {
+    ...remote.settings,
+    dailyTypes: [...remote.settings.dailyTypes],
+    dailyRegions: [...remote.settings.dailyRegions],
+  };
 }
 
 /**
@@ -106,7 +115,8 @@ export function hasCustomSettings(progress: Progress): boolean {
   return (
     progress.settings.theme !== 'system' ||
     progress.settings.practiceCount !== DEFAULT_PRACTICE_COUNT ||
-    progress.settings.dailyTypes.length < PHRASE_TYPES.length
+    progress.settings.dailyTypes.length < PHRASE_TYPES.length ||
+    !isAllRegions(progress.settings.dailyRegions)
   );
 }
 

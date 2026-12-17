@@ -1,6 +1,6 @@
 # Spreuken
 
-Mobile-first, installable web app (PWA) for learning Dutch proverbs (_spreekwoorden_), sayings (_gezegden_), and idioms (_uitdrukkingen_).
+Mobile-first, installable web app (PWA) for learning Dutch (_Nederlands_, `nl`) and Flemish (_Vlaams_, `be`) proverbs (_spreekwoorden_), sayings (_gezegden_), and idioms (_uitdrukkingen_).
 
 ## Prerequisites
 
@@ -26,29 +26,29 @@ Optionally copy `.env.example` to `.env.local` if you want to override environme
 
 ## Scripts
 
-| Script                   | Description                                                              |
-| ------------------------ | ------------------------------------------------------------------------ |
-| `pnpm dev`               | Start the Vite development server                                        |
-| `pnpm build`             | Typecheck with `tsc -b` and build the production bundle                  |
-| `pnpm build:e2e`         | Typecheck and build the production bundle in `e2e` mode (`.env.e2e`)     |
-| `pnpm preview`           | Preview the built production bundle locally                              |
-| `pnpm typecheck`         | Run strict TypeScript project-reference typechecking (`tsc -b`)          |
-| `pnpm lint`              | Run ESLint across the repository                                         |
-| `pnpm lint:fix`          | Run ESLint and auto-fix issues where possible                            |
-| `pnpm format`            | Format all supported files with Prettier                                 |
-| `pnpm format:check`      | Verify formatting with Prettier without writing changes                  |
-| `pnpm test`              | Run unit and component tests once with Vitest                            |
-| `pnpm test:watch`        | Run Vitest in interactive watch mode                                     |
-| `pnpm test:coverage`     | Run Vitest with V8 code coverage reporting                               |
-| `pnpm e2e`               | Run Playwright end-to-end tests against the production build             |
-| `pnpm validate:content`  | Validate `src/content/phrases.json` and print a content summary          |
-| `pnpm validate:firebase` | Validate `.env.local` Firebase Spark config (values masked)              |
-| `pnpm content:build-csv` | Unify `data/*.csv` into a single master `content/phrases.csv` (Python 3) |
-| `pnpm content:import`    | Merge approved rows from a CSV file into `src/content/phrases.json`      |
-| `pnpm content:sync`      | Rebuild `content/phrases.csv`, import into `phrases.json`, and validate  |
-| `pnpm content:today`     | Print today's daily phrase and the schedule for the next 7 days          |
-| `pnpm check`             | Run `typecheck`, `lint`, `format:check`, `test`, and `validate:content`  |
-| `pnpm prepare`           | Install Husky Git hooks (runs automatically on `pnpm install`)           |
+| Script                   | Description                                                                               |
+| ------------------------ | ----------------------------------------------------------------------------------------- |
+| `pnpm dev`               | Start the Vite development server                                                         |
+| `pnpm build`             | Typecheck with `tsc -b` and build the production bundle                                   |
+| `pnpm build:e2e`         | Typecheck and build the production bundle in `e2e` mode (`.env.e2e`)                      |
+| `pnpm preview`           | Preview the built production bundle locally                                               |
+| `pnpm typecheck`         | Run strict TypeScript project-reference typechecking (`tsc -b`)                           |
+| `pnpm lint`              | Run ESLint across the repository                                                          |
+| `pnpm lint:fix`          | Run ESLint and auto-fix issues where possible                                             |
+| `pnpm format`            | Format all supported files with Prettier                                                  |
+| `pnpm format:check`      | Verify formatting with Prettier without writing changes                                   |
+| `pnpm test`              | Run unit and component tests once with Vitest                                             |
+| `pnpm test:watch`        | Run Vitest in interactive watch mode                                                      |
+| `pnpm test:coverage`     | Run Vitest with V8 code coverage reporting                                                |
+| `pnpm e2e`               | Run Playwright end-to-end tests against the production build                              |
+| `pnpm validate:content`  | Validate `src/content/phrases.json` and print a content summary                           |
+| `pnpm validate:firebase` | Validate `.env.local` Firebase Spark config (values masked)                               |
+| `pnpm content:build-csv` | Unify `data/*.csv` into a single master `content/phrases.csv` (Python 3)                  |
+| `pnpm content:import`    | Merge approved rows (with optional `region`: `nl` / `be`) into `src/content/phrases.json` |
+| `pnpm content:sync`      | Rebuild `content/phrases.csv`, import into `phrases.json`, and validate                   |
+| `pnpm content:today`     | Print today's daily phrase and the schedule for the next 7 days                           |
+| `pnpm check`             | Run `typecheck`, `lint`, `format:check`, `test`, and `validate:content`                   |
+| `pnpm prepare`           | Install Husky Git hooks (runs automatically on `pnpm install`)                            |
 
 ## Project structure
 

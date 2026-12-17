@@ -6,13 +6,17 @@ import {
   completeDaily,
   countKnown,
   createEmptyProgress,
+  filterPhrasesByRegions,
   filterPhrasesByTypes,
+  isAllRegions,
   isFavorite,
   isKnown,
+  normalizePhraseRegions,
   normalizePhraseTypes,
   pinDaily,
   recordSeen,
   resetLearningProgress,
+  setDailyRegions,
   setDailyTypes,
   setKnown,
   setPracticeCount,
@@ -29,6 +33,7 @@ describe('progress domain transitions', () => {
         theme: 'system',
         practiceCount: DEFAULT_PRACTICE_COUNT,
         dailyTypes: [...ALL_PHRASE_TYPES],
+        dailyRegions: [],
       },
       known: [],
       favorites: [],
@@ -163,11 +168,46 @@ describe('progress domain transitions', () => {
     ]);
   });
 
-  it('resets learning progress while preserving theme, practiceCount, and dailyTypes', () => {
+  it('normalises, filters, and updates dailyRegions allowing empty (= all regions)', () => {
+    expect(normalizePhraseRegions(['be', 'nl', 'be'])).toEqual(['nl', 'be']);
+    expect(isAllRegions([])).toBe(true);
+    expect(isAllRegions(['nl', 'be'])).toBe(true);
+    expect(isAllRegions(['be', 'nl'])).toBe(true);
+    expect(isAllRegions(['nl'])).toBe(false);
+    expect(isAllRegions(['be'])).toBe(false);
+
+    const p0 = createEmptyProgress();
+    expect(setDailyRegions(p0, [])).toBe(p0);
+
+    const p1 = setDailyRegions(p0, ['be'], '2026-06-15T10:00:00.000Z');
+    expect(p1.settings.dailyRegions).toEqual(['be']);
+    expect(p1.updatedAt).toBe('2026-06-15T10:00:00.000Z');
+    expect(setDailyRegions(p1, ['be'])).toBe(p1);
+
+    const p2 = setDailyRegions(p1, ['be', 'nl']);
+    expect(p2.settings.dailyRegions).toEqual(['nl', 'be']);
+    expect(setDailyRegions(p2, ['nl', 'be'])).toBe(p2);
+
+    const p3 = setDailyRegions(p2, [], '2026-06-15T11:00:00.000Z');
+    expect(p3.settings.dailyRegions).toEqual([]);
+    expect(p3.updatedAt).toBe('2026-06-15T11:00:00.000Z');
+
+    const phrases = [
+      makePhrase({ id: 'nl-1', region: 'nl' }),
+      makePhrase({ id: 'be-1', region: 'be' }),
+    ];
+    expect(filterPhrasesByRegions(phrases, [])).toBe(phrases);
+    expect(filterPhrasesByRegions(phrases, ['nl', 'be'])).toBe(phrases);
+    expect(filterPhrasesByRegions(phrases, ['nl']).map((p) => p.id)).toEqual(['nl-1']);
+    expect(filterPhrasesByRegions(phrases, ['be']).map((p) => p.id)).toEqual(['be-1']);
+  });
+
+  it('resets learning progress while preserving theme, practiceCount, dailyTypes, and dailyRegions', () => {
     let progress = createEmptyProgress();
     progress = setTheme(progress, 'dark');
     progress = setPracticeCount(progress, 20, '2026-06-14T10:00:00.000Z');
     progress = setDailyTypes(progress, ['saying', 'idiom']);
+    progress = setDailyRegions(progress, ['be']);
     progress = setKnown(progress, 'alpha', true);
     progress = toggleFavorite(progress, 'beta');
     progress = recordSeen(progress, 'alpha', '2026-06-14');
@@ -177,7 +217,12 @@ describe('progress domain transitions', () => {
     const reset = resetLearningProgress(progress, '2026-06-15T09:00:00.000Z');
     expect(reset).toEqual({
       schemaVersion: 2,
-      settings: { theme: 'dark', practiceCount: 20, dailyTypes: ['saying', 'idiom'] },
+      settings: {
+        theme: 'dark',
+        practiceCount: 20,
+        dailyTypes: ['saying', 'idiom'],
+        dailyRegions: ['be'],
+      },
       known: [],
       favorites: [],
       seen: {},
@@ -192,6 +237,7 @@ describe('progress domain transitions', () => {
       theme: 'dark',
       practiceCount: 20,
       dailyTypes: ['saying', 'idiom'],
+      dailyRegions: ['be'],
     });
   });
 });

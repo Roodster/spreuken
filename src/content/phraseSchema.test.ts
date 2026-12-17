@@ -66,10 +66,20 @@ describe('phrasesFileSchema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('rejects invalid type, meaning bounds, and example bounds', () => {
+  it('rejects invalid type, missing/invalid region, meaning bounds, and example bounds', () => {
     const badType = phrasesFileSchema.safeParse({
       schemaVersion: 1,
       phrases: [{ ...makePhrase(), type: 'quote' }],
+    });
+    const badRegion = phrasesFileSchema.safeParse({
+      schemaVersion: 1,
+      phrases: [{ ...makePhrase(), region: 'fr' }],
+    });
+    const { region: _omitted, ...withoutRegion } = makePhrase();
+    void _omitted;
+    const missingRegion = phrasesFileSchema.safeParse({
+      schemaVersion: 1,
+      phrases: [withoutRegion],
     });
     const shortMeaning = phrasesFileSchema.safeParse({
       schemaVersion: 1,
@@ -89,6 +99,8 @@ describe('phrasesFileSchema', () => {
     });
 
     expect(badType.success).toBe(false);
+    expect(badRegion.success).toBe(false);
+    expect(missingRegion.success).toBe(false);
     expect(shortMeaning.success).toBe(false);
     expect(longMeaning.success).toBe(false);
     expect(shortExample.success).toBe(false);

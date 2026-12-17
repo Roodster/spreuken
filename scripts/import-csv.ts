@@ -13,6 +13,7 @@ const csvRowsSchema = z.array(
     id: z.string().optional(),
     phrase: z.string().optional(),
     type: z.string().optional(),
+    region: z.string().optional(),
     meaning: z.string().optional(),
     example: z.string().optional(),
     status: z.string().optional(),

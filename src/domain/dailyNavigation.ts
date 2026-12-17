@@ -1,7 +1,7 @@
 import { getDailyPhrase } from './dailyPick';
 import { diffCalendarDays, isValidDateKey, nextDateKey, previousDateKey } from './date';
-import { PHRASE_TYPES, type Phrase, type PhraseType } from './phrase';
-import { filterPhrasesByTypes, type DailyPin } from './progress';
+import { PHRASE_TYPES, type Phrase, type PhraseRegion, type PhraseType } from './phrase';
+import { filterPhrasesByRegions, filterPhrasesByTypes, type DailyPin } from './progress';
 
 export type NavigationDirection = 'prev' | 'next';
 export type RelativeDayKind = 'today' | 'yesterday' | 'past';
@@ -80,9 +80,9 @@ export function describeRelativeDay(
 }
 
 /**
- * Resolves the phrase for `viewedDateKey` within the active `dailyTypes` pool:
+ * Resolves the phrase for `viewedDateKey` within the active `dailyRegions` + `dailyTypes` pool:
  * uses `pinned` strictly when viewing `todayKey`, `pinned` matches `todayKey`, and the pinned
- * phrase belongs to `dailyTypes`; otherwise resolves deterministically via `getDailyPhrase`.
+ * phrase belongs to the active pool; otherwise resolves deterministically via `getDailyPhrase`.
  */
 export function resolvePhraseForDate(
   phrases: readonly Phrase[],
@@ -90,8 +90,10 @@ export function resolvePhraseForDate(
   todayKey: string,
   pinned: DailyPin | null,
   dailyTypes: readonly PhraseType[] = PHRASE_TYPES,
+  dailyRegions: readonly PhraseRegion[] = [],
 ): Phrase | null {
-  const activePool = filterPhrasesByTypes(phrases, dailyTypes);
+  const regionPool = filterPhrasesByRegions(phrases, dailyRegions);
+  const activePool = filterPhrasesByTypes(regionPool, dailyTypes);
   if (activePool.length === 0) {
     return null;
   }

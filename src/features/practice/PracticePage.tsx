@@ -3,9 +3,17 @@ import { useNavigate } from 'react-router';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { ToggleChip } from '@/components/ui/ToggleChip';
 import { phrases as bundledPhrases } from '@/content/loadPhrases';
-import { PHRASE_TYPES, type Phrase, type PhraseType } from '@/domain/phrase';
+import {
+  PHRASE_REGIONS,
+  PHRASE_TYPES,
+  type Phrase,
+  type PhraseRegion,
+  type PhraseType,
+} from '@/domain/phrase';
 import type { PracticeCount } from '@/domain/practice';
+import { filterPhrasesByRegions, isAllRegions, normalizePhraseRegions } from '@/domain/progress';
 import { useProgress } from '@/features/progress/useProgress';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { nl } from '@/i18n/nl';
@@ -45,6 +53,7 @@ export function PracticePage({ phrasesList = bundledPhrases }: PracticePageProps
   const helperId = useId();
   const { state: progressState, setPracticeCount } = useProgress();
 
+  const [selectedRegions, setSelectedRegions] = useState<readonly PhraseRegion[]>([]);
   const [selectedTypes, setSelectedTypes] = useState<readonly PhraseType[]>(() => [
     ...PHRASE_TYPES,
   ]);
@@ -60,18 +69,37 @@ export function PracticePage({ phrasesList = bundledPhrases }: PracticePageProps
     setPracticeCount(toPracticeCount(next));
   };
 
-  const countsByType = useMemo(() => {
-    const counts: Record<PhraseType, number> = { proverb: 0, saying: 0, idiom: 0 };
+  const countsByRegion = useMemo(() => {
+    const counts: Record<PhraseRegion, number> = { nl: 0, be: 0 };
     for (const phrase of phrasesList) {
-      counts[phrase.type] += 1;
+      counts[phrase.region] += 1;
     }
     return counts;
   }, [phrasesList]);
+
+  const regionPool = useMemo(
+    () => filterPhrasesByRegions(phrasesList, selectedRegions),
+    [phrasesList, selectedRegions],
+  );
+
+  const countsByType = useMemo(() => {
+    const counts: Record<PhraseType, number> = { proverb: 0, saying: 0, idiom: 0 };
+    for (const phrase of regionPool) {
+      counts[phrase.type] += 1;
+    }
+    return counts;
+  }, [regionPool]);
 
   const poolSize = useMemo(
     () => selectedTypes.reduce((sum, type) => sum + countsByType[type], 0),
     [selectedTypes, countsByType],
   );
+
+  const toggleRegion = (region: PhraseRegion): void => {
+    setSelectedRegions((prev) =>
+      prev.includes(region) ? prev.filter((r) => r !== region) : [...prev, region],
+    );
+  };
 
   const toggleType = (type: PhraseType): void => {
     setSelectedTypes((prev) =>
@@ -100,6 +128,9 @@ export function PracticePage({ phrasesList = bundledPhrases }: PracticePageProps
       count: countOption,
       seed: createPracticeSeed(),
     });
+    if (!isAllRegions(selectedRegions)) {
+      params.set('regions', normalizePhraseRegions(selectedRegions).join(','));
+    }
     void navigate(`/oefenen/sessie?${params.toString()}`);
   };
 
@@ -110,6 +141,25 @@ export function PracticePage({ phrasesList = bundledPhrases }: PracticePageProps
         title={nl.practice.title}
         subtitle={nl.practice.intro}
       />
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="t-eyebrow mb-2">{nl.practice.regionLegend}</legend>
+        <div role="group" aria-label={nl.practice.regionLegend} className="flex flex-wrap gap-2">
+          {PHRASE_REGIONS.map((region) => (
+            <ToggleChip
+              key={region}
+              pressed={selectedRegions.includes(region)}
+              onPressedChange={() => toggleRegion(region)}
+              className="shrink-0"
+            >
+              {nl.practice.regionChipLabel(nl.phraseRegion[region].label, countsByRegion[region])}
+            </ToggleChip>
+          ))}
+        </div>
+        {isAllRegions(selectedRegions) ? (
+          <p className="t-ui-sm text-text-muted">{nl.practice.regionAllHint}</p>
+        ) : null}
+      </fieldset>
 
       <fieldset className="flex flex-col gap-3">
         <legend className="t-eyebrow mb-2">{nl.practice.typeLegend}</legend>

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PHRASE_TYPES, type Phrase } from '../domain/phrase';
+import { PHRASE_REGIONS, PHRASE_TYPES, type Phrase } from '../domain/phrase';
 import { normalizeForSearch } from '../domain/search';
 import { MAX_SLUG_LENGTH, PHRASE_ID_PATTERN } from '../domain/slug';
 
@@ -21,6 +21,7 @@ export const phraseSchema = z.object({
     .min(MIN_TEXT_LENGTH, `text must be at least ${String(MIN_TEXT_LENGTH)} characters`)
     .max(MAX_TEXT_LENGTH, `text must be at most ${String(MAX_TEXT_LENGTH)} characters`),
   type: z.enum(PHRASE_TYPES),
+  region: z.enum(PHRASE_REGIONS),
   meaning: z
     .string()
     .trim()

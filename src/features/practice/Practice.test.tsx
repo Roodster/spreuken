@@ -166,4 +166,46 @@ describe('Practice setup, session, and summary', () => {
     expect(screen.getByRole('checkbox', { name: /Gezegden/i })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: /Uitdrukkingen/i })).toBeChecked();
   });
+
+  it('filters Practice availability counts and session cards independently by Nederlands/Vlaams chips', async () => {
+    const user = userEvent.setup();
+    const mixed = [
+      ...makePhrases(3, () => ({ region: 'nl' })),
+      ...makePhrases(3, () => ({ region: 'be' })),
+    ];
+
+    const { container } = renderWithProviders(null, {
+      initialEntries: ['/oefenen'],
+      routes: [
+        { path: '/oefenen', element: <PracticePage phrasesList={mixed} /> },
+        { path: '/oefenen/sessie', element: <PracticeSessionPage phrasesList={mixed} /> },
+      ],
+    });
+
+    const nlChip = await screen.findByRole('button', { name: /Nederlands \(3\)/i });
+    const beChip = screen.getByRole('button', { name: /Vlaams \(3\)/i });
+    expect(nlChip).toHaveAttribute('aria-pressed', 'false');
+    expect(beChip).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText(nl.practice.regionAllHint)).toBeInTheDocument();
+    expect(screen.getByText(nl.practice.summaryAll(6))).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    // Select Vlaams -> pool shrinks to 3 and hint hides
+    await user.click(beChip);
+    expect(beChip).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByText(nl.practice.regionAllHint)).not.toBeInTheDocument();
+    expect(screen.getByText(nl.practice.summaryAll(3))).toBeInTheDocument();
+
+    // Deselect Vlaams -> returns to full 6
+    await user.click(beChip);
+    expect(beChip).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText(nl.practice.summaryAll(6))).toBeInTheDocument();
+
+    // Re-select Vlaams and start session -> session draws only Flemish cards (3 cards total)
+    await user.click(beChip);
+    await user.click(screen.getByRole('button', { name: nl.practice.start }));
+    expect(await screen.findByText(nl.practice.progress(1, 3))).toBeInTheDocument();
+    expect(screen.getAllByText(nl.phraseRegion.be.label).length).toBeGreaterThanOrEqual(1);
+    await expectNoAxeViolations(container);
+  });
 });

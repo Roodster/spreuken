@@ -21,6 +21,12 @@ service cloud.firestore {
         && types.hasOnly(['proverb', 'saying', 'idiom']);
     }
 
+    function isValidDailyRegions(regions) {
+      return regions is list
+        && regions.size() <= 2
+        && regions.hasOnly(['nl', 'be']);
+    }
+
     function isValidProgressDocument(data) {
       return data.keys().hasOnly([
           'schemaVersion',
@@ -34,10 +40,11 @@ service cloud.firestore {
         ])
         && data.schemaVersion == 2
         && data.settings is map
-        && data.settings.keys().hasOnly(['theme', 'practiceCount', 'dailyTypes'])
+        && data.settings.keys().hasOnly(['theme', 'practiceCount', 'dailyTypes', 'dailyRegions'])
         && isValidTheme(data.settings.theme)
         && isValidPracticeCount(data.settings.practiceCount)
         && isValidDailyTypes(data.settings.dailyTypes)
+        && isValidDailyRegions(data.settings.dailyRegions)
         && data.known is list && data.known.size() <= 5000
         && data.favorites is list && data.favorites.size() <= 5000
         && data.seen is map && data.seen.size() <= 5000

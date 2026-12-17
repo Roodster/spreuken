@@ -9,7 +9,7 @@ import {
 } from 'react';
 import type { ProgressRepository, SyncStatus } from '@/data/ports';
 import type { SyncedProgressRepository } from '@/data/synced/SyncedProgressRepository';
-import type { PhraseType } from '@/domain/phrase';
+import type { PhraseRegion, PhraseType } from '@/domain/phrase';
 import type { PracticeCount } from '@/domain/practice';
 import type { DailyPin, ThemePreference } from '@/domain/progress';
 import { useAuth } from '@/features/auth/useAuth';
@@ -120,6 +120,13 @@ export function ProgressProvider({
     [dispatchAndPersist, nowIso],
   );
 
+  const setDailyRegions = useCallback(
+    (regions: readonly PhraseRegion[]): void => {
+      dispatchAndPersist({ type: 'setDailyRegions', regions, updatedAt: nowIso() });
+    },
+    [dispatchAndPersist, nowIso],
+  );
+
   const pinDaily = useCallback(
     (pin: DailyPin): void => {
       dispatchAndPersist({ type: 'pinDaily', pin, updatedAt: nowIso() });
@@ -147,6 +154,7 @@ export function ProgressProvider({
         setTheme,
         setPracticeCount,
         setDailyTypes,
+        setDailyRegions,
         pinDaily,
         resetProgress,
       }}

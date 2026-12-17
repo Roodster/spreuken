@@ -1,4 +1,5 @@
-import type { Phrase, PhraseType } from './phrase';
+import type { Phrase, PhraseRegion, PhraseType } from './phrase';
+import { isAllRegions } from './progress';
 
 const COMBINING_MARKS_PATTERN = /[\u0300-\u036f]/g;
 const WHITESPACE_PATTERN = /\s+/g;
@@ -6,6 +7,7 @@ const WHITESPACE_PATTERN = /\s+/g;
 export interface PhraseFilter {
   readonly query: string;
   readonly types: readonly PhraseType[];
+  readonly regions?: readonly PhraseRegion[];
 }
 
 /**
@@ -21,13 +23,15 @@ export function normalizeForSearch(value: string): string {
 }
 
 /**
- * Filters phrases by query tokens (matching text + meaning) and optional type list,
- * returning matches sorted by normalized text using Dutch collation.
+ * Filters phrases by query tokens (matching text + meaning), optional type list, and optional
+ * region list, returning matches sorted by normalized text using Dutch collation.
  */
 export function filterPhrases(phrases: readonly Phrase[], filter: PhraseFilter): Phrase[] {
   const normalizedQuery = normalizeForSearch(filter.query);
   const tokens = normalizedQuery.length > 0 ? normalizedQuery.split(' ') : [];
   const allowedTypes = filter.types.length > 0 ? new Set<PhraseType>(filter.types) : null;
+  const allowedRegions =
+    filter.regions && !isAllRegions(filter.regions) ? new Set<PhraseRegion>(filter.regions) : null;
 
   const matched = phrases
     .map((phrase) => ({
@@ -36,6 +40,9 @@ export function filterPhrases(phrases: readonly Phrase[], filter: PhraseFilter):
       normalizedMeaning: normalizeForSearch(phrase.meaning),
     }))
     .filter(({ phrase, normalizedText, normalizedMeaning }) => {
+      if (allowedRegions && !allowedRegions.has(phrase.region)) {
+        return false;
+      }
       if (allowedTypes && !allowedTypes.has(phrase.type)) {
         return false;
       }

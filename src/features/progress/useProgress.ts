@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { SyncStatus } from '@/data/ports';
-import type { PhraseType } from '@/domain/phrase';
+import type { PhraseRegion, PhraseType } from '@/domain/phrase';
 import type { PracticeCount } from '@/domain/practice';
 import { isFavorite, isKnown, type DailyPin, type ThemePreference } from '@/domain/progress';
 import type { ProgressState } from './progressReducer';
@@ -17,6 +17,7 @@ export interface ProgressContextValue {
   readonly setTheme: (theme: ThemePreference) => void;
   readonly setPracticeCount: (count: PracticeCount) => void;
   readonly setDailyTypes: (types: readonly PhraseType[]) => void;
+  readonly setDailyRegions: (regions: readonly PhraseRegion[]) => void;
   readonly pinDaily: (pin: DailyPin) => void;
   readonly resetProgress: () => void;
 }

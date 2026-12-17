@@ -2,7 +2,13 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { z } from 'zod';
 import { phrasesFileSchema } from '../src/content/phraseSchema';
-import { PHRASE_TYPES, type Phrase, type PhraseType } from '../src/domain/phrase';
+import {
+  PHRASE_REGIONS,
+  PHRASE_TYPES,
+  type Phrase,
+  type PhraseRegion,
+  type PhraseType,
+} from '../src/domain/phrase';
 
 const MIN_YEARLY_PHRASES = 365;
 const PHRASES_PATH = path.resolve(import.meta.dirname, '../src/content/phrases.json');
@@ -42,11 +48,13 @@ function printValidationErrors(raw: unknown, issues: readonly z.core.$ZodIssue[]
 
 function printSummary(phrases: readonly Phrase[]): void {
   const counts: Record<PhraseType, number> = { proverb: 0, saying: 0, idiom: 0 };
+  const regionCounts: Record<PhraseRegion, number> = { nl: 0, be: 0 };
   let shortest = phrases[0];
   let longest = phrases[0];
 
   for (const phrase of phrases) {
     counts[phrase.type] += 1;
+    regionCounts[phrase.region] += 1;
     if (shortest && phrase.text.length < shortest.text.length) {
       shortest = phrase;
     }
@@ -59,6 +67,9 @@ function printSummary(phrases: readonly Phrase[]): void {
   for (const type of PHRASE_TYPES) {
     console.log(`  - ${type}: ${String(counts[type])}`);
   }
+  for (const region of PHRASE_REGIONS) {
+    console.log(`  - region ${region}: ${String(regionCounts[region])}`);
+  }
   if (shortest && longest) {
     console.log(`  - shortest (${String(shortest.text.length)} chars): "${shortest.text}"`);
     console.log(`  - longest (${String(longest.text.length)} chars): "${longest.text}"`);
@@ -67,6 +78,13 @@ function printSummary(phrases: readonly Phrase[]): void {
     console.warn(
       `Warning: fewer than ${String(MIN_YEARLY_PHRASES)} phrases: the daily card will repeat within a year`,
     );
+  }
+  for (const region of PHRASE_REGIONS) {
+    if (regionCounts[region] < MIN_YEARLY_PHRASES) {
+      console.warn(
+        `Warning: region "${region}" has fewer than ${String(MIN_YEARLY_PHRASES)} phrases: daily cards filtered to this region will repeat within a year`,
+      );
+    }
   }
 }
 

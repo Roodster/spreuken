@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { clsx } from 'clsx';
 import { RotateCw } from 'lucide-react';
 import { Divider } from '@/components/ui/Divider';
+import { RegionBadge } from '@/components/ui/RegionBadge';
 import { TypeBadge } from '@/components/ui/TypeBadge';
 import type { Phrase } from '@/domain/phrase';
 import { usePointerKind } from '@/hooks/usePointerKind';
@@ -40,8 +41,9 @@ export function PhraseCard({
 
   const front = (
     <div className="rounded-card border-border bg-surface text-text flex h-full w-full flex-col justify-between border p-6 sm:p-8">
-      <div className="flex justify-start">
+      <div className="flex flex-wrap items-center gap-1.5">
         <TypeBadge type={phrase.type} />
+        <RegionBadge region={phrase.region} />
       </div>
 
       <div className="flex flex-1 items-center justify-center py-6 text-center">
@@ -62,7 +64,10 @@ export function PhraseCard({
   const back = (
     <div className="rounded-card border-border bg-card-back flex h-full w-full flex-col justify-between gap-5 border p-6 text-left sm:p-8">
       <div className="flex items-center justify-between gap-3">
-        <TypeBadge type={phrase.type} />
+        <div className="flex shrink-0 items-center gap-1.5">
+          <TypeBadge type={phrase.type} />
+          <RegionBadge region={phrase.region} />
+        </div>
         <p className="t-ui-sm text-card-back-muted truncate">{phrase.text}</p>
       </div>
 

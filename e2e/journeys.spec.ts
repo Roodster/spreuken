@@ -233,18 +233,18 @@ test.describe('R04 user journeys and accessibility', () => {
     }
   });
 
-  test('Axe WCAG scan passes on every route in light & dark mode with reduced motion', async ({
-    page,
-  }) => {
-    const routes = [
-      '/',
-      '/alle',
-      '/alle/de-kat-uit-de-boom-kijken',
-      '/oefenen',
-      '/instellingen',
-    ] as const;
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`Axe WCAG scan passes on every route in ${colorScheme} mode with reduced motion`, async ({
+      page,
+    }) => {
+      const routes = [
+        '/',
+        '/alle',
+        '/alle/de-kat-uit-de-boom-kijken',
+        '/oefenen',
+        '/instellingen',
+      ] as const;
 
-    for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
 
       for (const route of routes) {
@@ -259,6 +259,6 @@ test.describe('R04 user journeys and accessibility', () => {
           `Axe violations on ${route} (${colorScheme}): ${JSON.stringify(results.violations)}`,
         ).toEqual([]);
       }
-    }
-  });
+    });
+  }
 });

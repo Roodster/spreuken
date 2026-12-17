@@ -5,6 +5,7 @@ import {
   createEmptyProgress,
   pinDaily,
   recordSeen,
+  setDailyRegions,
   setDailyTypes,
   setKnown,
   setPracticeCount,
@@ -39,14 +40,19 @@ describe('progress emptiness helpers', () => {
     expect(isProgressEffectivelyEmpty(setKnown(empty, 'a', true))).toBe(false);
   });
 
-  it('detects custom theme, practiceCount, or dailyTypes settings', () => {
+  it('detects custom theme, practiceCount, dailyTypes, or dailyRegions settings', () => {
     const empty = createEmptyProgress();
     expect(hasCustomSettings(setTheme(empty, 'dark'))).toBe(true);
     expect(hasCustomSettings(setPracticeCount(empty, 5))).toBe(true);
     expect(hasCustomSettings(setDailyTypes(empty, ['proverb']))).toBe(true);
+    expect(hasCustomSettings(setDailyRegions(empty, []))).toBe(false);
+    expect(hasCustomSettings(setDailyRegions(empty, ['nl', 'be']))).toBe(false);
+    expect(hasCustomSettings(setDailyRegions(empty, ['nl']))).toBe(true);
+    expect(hasCustomSettings(setDailyRegions(empty, ['be']))).toBe(true);
     expect(isProgressEffectivelyEmpty(setTheme(empty, 'light'))).toBe(false);
     expect(isProgressEffectivelyEmpty(setPracticeCount(empty, 'all'))).toBe(false);
     expect(isProgressEffectivelyEmpty(setDailyTypes(empty, ['saying', 'idiom']))).toBe(false);
+    expect(isProgressEffectivelyEmpty(setDailyRegions(empty, ['be']))).toBe(false);
   });
 });
 
@@ -150,11 +156,17 @@ describe('mergeProgress', () => {
 
   it('picks settings from the later updatedAt timestamp and prefers remote on ties or missing timestamps', () => {
     const localNewer = touchUpdatedAt(
-      setDailyTypes(setPracticeCount(setTheme(createEmptyProgress(), 'dark'), 20), ['proverb']),
+      setDailyRegions(
+        setDailyTypes(setPracticeCount(setTheme(createEmptyProgress(), 'dark'), 20), ['proverb']),
+        ['be'],
+      ),
       '2026-06-15T11:00:00.000Z',
     );
     const remoteOlder = touchUpdatedAt(
-      setDailyTypes(setPracticeCount(setTheme(createEmptyProgress(), 'light'), 5), ['saying']),
+      setDailyRegions(
+        setDailyTypes(setPracticeCount(setTheme(createEmptyProgress(), 'light'), 5), ['saying']),
+        ['nl'],
+      ),
       '2026-06-15T09:00:00.000Z',
     );
 
@@ -162,22 +174,28 @@ describe('mergeProgress', () => {
       theme: 'dark',
       practiceCount: 20,
       dailyTypes: ['proverb'],
+      dailyRegions: ['be'],
     });
     expect(mergeProgress(remoteOlder, localNewer, MERGED_AT).settings).toEqual({
       theme: 'dark',
       practiceCount: 20,
       dailyTypes: ['proverb'],
+      dailyRegions: ['be'],
     });
 
     // Tie prefers remote
     const tiedRemote = touchUpdatedAt(
-      setDailyTypes(setPracticeCount(setTheme(createEmptyProgress(), 'light'), 5), ['idiom']),
+      setDailyRegions(
+        setDailyTypes(setPracticeCount(setTheme(createEmptyProgress(), 'light'), 5), ['idiom']),
+        ['nl'],
+      ),
       '2026-06-15T11:00:00.000Z',
     );
     expect(mergeProgress(localNewer, tiedRemote, MERGED_AT).settings).toEqual({
       theme: 'light',
       practiceCount: 5,
       dailyTypes: ['idiom'],
+      dailyRegions: ['nl'],
     });
 
     // Missing timestamps prefer remote
@@ -187,11 +205,13 @@ describe('mergeProgress', () => {
       theme: 'light',
       practiceCount: 10,
       dailyTypes: [...ALL_PHRASE_TYPES],
+      dailyRegions: [],
     });
     expect(mergeProgress(localNewer, remoteNoTs, MERGED_AT).settings).toEqual({
       theme: 'light',
       practiceCount: 10,
       dailyTypes: [...ALL_PHRASE_TYPES],
+      dailyRegions: [],
     });
   });
 

@@ -19,6 +19,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { phrases as bundledPhrases } from '@/content/loadPhrases';
 import type { Phrase } from '@/domain/phrase';
 import { parsePracticeSettings, selectPracticePhrases } from '@/domain/practice';
+import { isAllRegions, normalizePhraseRegions } from '@/domain/progress';
 import { createRng, hashStringToSeed, shuffle } from '@/domain/random';
 import { useProgress } from '@/features/progress/useProgress';
 import { useToast } from '@/features/toast/useToast';
@@ -161,6 +162,9 @@ export function PracticeSessionPage({
         count: String(settings.count),
         seed: createPracticeSeed(),
       });
+      if (settings.regions && !isAllRegions(settings.regions)) {
+        nextParams.set('regions', normalizePhraseRegions(settings.regions).join(','));
+      }
       void navigate(`/oefenen/sessie?${nextParams.toString()}`, {
         state: { retryIds: summary.missed.map((phrase) => phrase.id) },
       });

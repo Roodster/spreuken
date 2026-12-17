@@ -1,3 +1,4 @@
-id,phrase,type,meaning,example,status
-,"Oost west, thuis best",spreekwoord,"Het is nergens zo prettig als in je eigen huis.","Na een lange vakantie zeg ik altijd: oost west, thuis best.",approved
-,"De spijker op zijn kop slaan",uitdrukking,"Precies het juiste zeggen of de kern van het probleem raken.","Met die opmerking sloeg zij de spijker op zijn kop.",draft
+id,phrase,type,region,meaning,example,status
+,"Oost west, thuis best",spreekwoord,nl,"Het is nergens zo prettig als in je eigen huis.","Na een lange vakantie zeg ik altijd: oost west, thuis best.",approved
+,"De spijker op zijn kop slaan",uitdrukking,nl,"Precies het juiste zeggen of de kern van het probleem raken.","Met die opmerking sloeg zij de spijker op zijn kop.",draft
+,"Goesting is koop",spreekwoord,be,"Wanneer je ergens echt zin in hebt, ben je sneller bereid om er tijd, moeite of geld voor over te hebben.","Die handgemaakte fiets was niet goedkoop, maar goesting is koop.",approved

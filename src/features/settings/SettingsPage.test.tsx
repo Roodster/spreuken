@@ -9,6 +9,7 @@ import type { AuthUser } from '@/domain/auth';
 import {
   completeDaily,
   createEmptyProgress,
+  setDailyRegions,
   setDailyTypes,
   setKnown,
   setPracticeCount,
@@ -61,7 +62,10 @@ describe('SettingsPage', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     expect(window.localStorage.getItem('spreuken:theme')).toBe('dark');
 
-    // Restrict daily types before resetting progress
+    // Restrict daily regions and daily types before resetting progress
+    const beChip = screen.getByRole('button', { name: /^Vlaams/ });
+    await user.click(beChip);
+    expect(beChip).toHaveAttribute('aria-pressed', 'true');
     const proverbsChip = screen.getByRole('button', { name: /^Spreekwoorden/ });
     await user.click(proverbsChip);
     expect(proverbsChip).toHaveAttribute('aria-pressed', 'false');
@@ -76,6 +80,7 @@ describe('SettingsPage', () => {
     expect(screen.getByText(nl.settings.favorites(0))).toBeInTheDocument();
     expect(screen.getByText(nl.settings.longestStreak(0))).toBeInTheDocument();
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(beChip).toHaveAttribute('aria-pressed', 'true');
     expect(proverbsChip).toHaveAttribute('aria-pressed', 'false');
     expect(screen.getByText(nl.settings.resetSuccess)).toBeInTheDocument();
   });
@@ -211,6 +216,7 @@ describe('SettingsPage', () => {
     remoteDoc = setTheme(remoteDoc, 'dark');
     remoteDoc = setPracticeCount(remoteDoc, 20, '2026-06-15T09:00:00.000Z');
     remoteDoc = setDailyTypes(remoteDoc, ['saying', 'idiom'], '2026-06-15T09:05:00.000Z');
+    remoteDoc = setDailyRegions(remoteDoc, ['be'], '2026-06-15T09:06:00.000Z');
 
     const authService = new InMemoryAuthService({ initialUser });
     const remoteRepository = new InMemoryRemoteProgressRepository({ 'uid-sync-1': remoteDoc });
@@ -251,6 +257,7 @@ describe('SettingsPage', () => {
       theme: 'dark',
       practiceCount: 20,
       dailyTypes: ['saying', 'idiom'],
+      dailyRegions: ['be'],
     });
   });
 
