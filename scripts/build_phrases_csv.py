@@ -364,6 +364,11 @@ PLACEHOLDER_MEANING_PATTERN = re.compile(
     r"^\(?\s*betekenis\s+niet\s+beschikbaar",
     re.IGNORECASE,
 )
+VULGAR_NOTE_PATTERN = re.compile(r"\bvulgair\b", re.IGNORECASE)
+VULGAR_PHRASE_PATTERN = re.compile(
+    r"\b(?:schijt\w*|beschijt\w*|pissen|schijthuis)\b|schuiten\s+uit\s+hetzelfde\s+gat",
+    re.IGNORECASE,
+)
 WHITESPACE_PATTERN = re.compile(r"\s+")
 NON_ALNUM_PATTERN = re.compile(r"[^a-z0-9]+")
 WORD_TOKEN_PATTERN = re.compile(r"[a-zA-ZÀ-ÿ'’-]+")
@@ -477,10 +482,12 @@ def classify_expression_type(phrase: str) -> str:
     return TYPE_SAYING
 
 
-def _is_rejected_entry(phrase: str, meaning: str, example: str) -> bool:
+def _is_rejected_entry(phrase: str, meaning: str, example: str, note: str = "") -> bool:
     if not phrase or not meaning or not example:
         return True
     if PLACEHOLDER_MEANING_PATTERN.search(meaning):
+        return True
+    if VULGAR_NOTE_PATTERN.search(note) or VULGAR_PHRASE_PATTERN.search(phrase):
         return True
     return False
 
@@ -521,7 +528,7 @@ def read_source_csv(path: Path) -> list[RawEntry]:
             default_type: str | None = TYPE_PROVERB
         elif "Uitdrukking_of_Gezegde" in headers:
             default_type = None
-        elif "phrase" in headers:
+        elif "phrase" in headers or "tekst" in headers:
             default_type = None
         else:
             raise ValueError(
@@ -530,7 +537,7 @@ def read_source_csv(path: Path) -> list[RawEntry]:
 
         for row_number, raw_row in enumerate(reader, start=2):
             phrase = _pick_first_present(
-                raw_row, ("spreekwoord", "Uitdrukking_of_Gezegde", "phrase")
+                raw_row, ("spreekwoord", "Uitdrukking_of_Gezegde", "phrase", "tekst")
             )
             meaning = _pick_first_present(raw_row, ("betekenis", "Definitie", "meaning"))
             example = _pick_first_present(raw_row, ("voorbeeldzin", "Voorbeeldzin", "example"))
@@ -563,9 +570,14 @@ def read_source_csv(path: Path) -> list[RawEntry]:
 
 
 def _source_sort_key(path: Path) -> tuple[int, str]:
-    """Process spreekwoorden files before uitdrukkingen files so proverb typing wins duplicates."""
+    """Process Dutch spreekwoorden/uitdrukkingen files before Flemish files so existing typing/region wins duplicates."""
     name = path.name.lower()
-    priority = 0 if "spreekwoord" in name else 1
+    if "vlaam" in name or "belg" in name:
+        priority = 2
+    elif "spreekwoord" in name:
+        priority = 0
+    else:
+        priority = 1
     return (priority, name)
 
 
@@ -618,7 +630,7 @@ def build_unified_rows(
                 row_id = str(existing["id"])
                 row_type = EN_TO_NL_TYPE[str(existing["type"]).lower()]
                 existing_region = normalize_region(str(existing.get("region", "")))
-                row_region = entry.explicit_region or existing_region or REGION_NL
+                row_region = existing_region or entry.explicit_region or REGION_NL
             else:
                 row_id = ""
                 row_type = (
@@ -630,7 +642,7 @@ def build_unified_rows(
 
             status = (
                 "rejected"
-                if _is_rejected_entry(formatted_phrase, entry.meaning, entry.example)
+                if _is_rejected_entry(formatted_phrase, entry.meaning, entry.example, entry.note)
                 else "approved"
             )
 

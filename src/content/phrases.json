@@ -50,6 +50,14 @@
       "example": "In die drukke bakkerij worden op zaterdagochtend aan de lopende band verse broden gebakken."
     },
     {
+      "id": "aan-de-veren-kent-men-de-vogel",
+      "text": "Aan de veren kent men de vogel.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Leden van dezelfde familie haal je er zo uit.",
+      "example": "Je ziet meteen dat hij haar broer is: aan de veren kent men de vogel."
+    },
+    {
       "id": "aan-de-weg-timmeren",
       "text": "Aan de weg timmeren.",
       "type": "idiom",
@@ -72,6 +80,14 @@
       "region": "nl",
       "meaning": "In een religieuze groep, vereniging, etc.: je kunt leden uit een gemeenschap winnen, maar hen moet wel geleerd worden zich aan te passen.",
       "example": "De nieuwe leden kennen onze gewoontes nog niet; aan een balk die uit het bos gehaald wordt, moet veel gehakt worden voor hij in het huis past."
+    },
+    {
+      "id": "aan-een-been-knagen",
+      "text": "Aan een been knagen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Weinig eten; langdurig vergeefs met iets bezig zijn.",
+      "example": "Al weken knaagt hij aan dat been zonder resultaat."
     },
     {
       "id": "aan-een-boom-zo-vol-geladen-mist-men-een-twee-pruimpjes-niet",
@@ -298,6 +314,14 @@
       "example": "Het wordt nu pas echt koud: als de dagen gaan lengen, gaat de vorst strengen."
     },
     {
+      "id": "als-de-ene-blinde-de-andere-leidt-vallen-ze-beiden-in-een-kuil",
+      "text": "Als de ene blinde de andere leidt, vallen ze beiden in een kuil.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Men moet weten wie men in vertrouwen kan nemen.",
+      "example": "Vraag geen raad aan iemand die er zelf niets van weet: als de ene blinde de andere leidt, vallen ze beiden in een kuil."
+    },
+    {
       "id": "als-de-ene-hand-de-andere-wast-worden-ze-beide-schoon",
       "text": "Als de ene hand de andere wast, worden ze beide schoon.",
       "type": "proverb",
@@ -418,6 +442,14 @@
       "example": "Hij wist niet wat hij moest doen en draaide maar wat rond als een drol in een pispot."
     },
     {
+      "id": "als-een-hond-in-een-kegelspel-zijn",
+      "text": "Als een hond in een kegelspel zijn.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Niet welkom zijn.",
+      "example": "Op dat feestje voelde ik me als een hond in een kegelspel."
+    },
+    {
       "id": "als-een-kat-in-een-vreemd-pakhuis",
       "text": "Als een kat in een vreemd pakhuis.",
       "type": "saying",
@@ -488,6 +520,14 @@
       "region": "nl",
       "meaning": "Pas als er al een ernstig ongeluk gebeurd is, neemt men voorzorgsmaatregelen.",
       "example": "Pas na het ongeluk kwam er een verkeerslicht: als het kalf verdronken is, dempt men de put."
+    },
+    {
+      "id": "als-het-koren-minder-wordt-wordt-het-varken-vetter",
+      "text": "Als het koren minder wordt, wordt het varken vetter.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "De een profiteert van het nadeel van de ander.",
+      "example": "Bij de crisis verdienden sommigen er flink aan: als het koren minder wordt, wordt het varken vetter."
     },
     {
       "id": "als-het-melk-regent-staan-mijn-schotels-omgekeerd",
@@ -626,12 +666,28 @@
       "example": "Tijdens elke vergadering slaat hij weer op hetzelfde aambeeld over de hoge reiskosten."
     },
     {
+      "id": "andere-katten-te-geselen-hebben",
+      "text": "Andere katten te geselen hebben.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Andere prioriteiten hebben.",
+      "example": "Ik heb andere katten te geselen dan jouw ruzie."
+    },
+    {
       "id": "anderhalve-man-en-een-paardenkop",
       "text": "Anderhalve man en een paardenkop.",
       "type": "saying",
       "region": "nl",
       "meaning": "Weinig aanwezigen.",
       "example": "Door het slechte weer kwam er slechts anderhalve man en een paardenkop op het dorpsfeest af."
+    },
+    {
+      "id": "angst-doet-een-oude-vrouw-draven",
+      "text": "Angst doet een oude vrouw draven.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Als je in nood bent, wordt het onmogelijke mogelijk.",
+      "example": "Ze rende de trap op: angst doet een oude vrouw draven."
     },
     {
       "id": "angst-is-een-slechte-raadgever",
@@ -882,6 +938,14 @@
       "example": "Ze wil verhuizen naar de buurgemeente, maar bij de buren is het gras altijd groener."
     },
     {
+      "id": "bij-de-duivel-te-biecht-gaan",
+      "text": "Bij de duivel te biecht gaan.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "De vijand geheimen toevertrouwen.",
+      "example": "Je vertelt dat aan je concurrent? Dat is bij de duivel te biecht gaan."
+    },
+    {
       "id": "bij-de-pakken-neerzitten",
       "text": "Bij de pakken neerzitten.",
       "type": "idiom",
@@ -904,6 +968,14 @@
       "region": "nl",
       "meaning": "Achteraf ontdekt men wat men aan iemand heeft.",
       "example": "Pas bij de afrekening bleek hoe betrouwbaar ze waren: bij het scheiden van de markt leert men de kooplui kennen."
+    },
+    {
+      "id": "bij-iemand-in-het-krijt-staan",
+      "text": "Bij iemand in het krijt staan.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Iemand geld schuldig zijn.",
+      "example": "Ik sta nog bij mijn broer in het krijt voor die auto."
     },
     {
       "id": "binnen-de-perken-blijven",
@@ -944,6 +1016,14 @@
       "region": "nl",
       "meaning": "Doen alsof men veel sterker staat dan in werkelijkheid het geval is.",
       "example": "Hij dreigde meteen op te stappen als hij geen opslag kreeg, maar dat was pure blufpoker."
+    },
+    {
+      "id": "bol-het-af",
+      "text": "Bol het af.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Ga weg.",
+      "example": "Bol het af, ik wil even alleen zijn!"
     },
     {
       "id": "boontje-komt-om-zijn-loontje",
@@ -1002,12 +1082,60 @@
       "example": "Na een spoedoperatie verklaarden de artsen dat het slachtoffer buiten levensgevaar is."
     },
     {
+      "id": "daar-hangt-de-po-uit",
+      "text": "Daar hangt de po uit.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "De omgekeerde wereld (in plaats van de bierpul hangt de po uit).",
+      "example": "Op dat café hangt de po uit: de klanten bedienen de baas."
+    },
+    {
+      "id": "daar-hangt-de-schaar-uit",
+      "text": "Daar hangt de schaar uit.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Dat is een bedrieger.",
+      "example": "Let op bij die verkoper: daar hangt de schaar uit."
+    },
+    {
+      "id": "daar-hangt-het-mes-uit",
+      "text": "Daar hangt het mes uit.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Een uitdaging.",
+      "example": "De twee rivalen stonden oog in oog: daar hangt het mes uit."
+    },
+    {
       "id": "daar-heb-ik-geen-hoge-pet-van-op",
       "text": "Daar heb ik geen hoge pet van op.",
       "type": "saying",
       "region": "nl",
       "meaning": "Ik geloof niet dat hij/zij tot veel in staat is/zijn.",
       "example": "Na zijn eerdere mislukkingen heb ik geen hoge pet meer van hem op."
+    },
+    {
+      "id": "daar-heeft-men-latten-op-het-dak",
+      "text": "Daar heeft men latten op het dak.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Daar wordt afgeluisterd.",
+      "example": "Praat zachtjes, want in dat huis hebben ze latten op het dak."
+    },
+    {
+      "id": "daar-is-een-hoek-af",
+      "text": "Daar is een hoek af.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Iets is niet helemaal in orde; iemand is een beetje getikt.",
+      "example": "Hij denkt dat hij de president is: daar is een hoek af."
+    },
+    {
+      "id": "daar-komen-vodden-van",
+      "text": "Daar komen vodden van.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Dat zal ruzie of problemen veroorzaken.",
+      "example": "Als je dat zegt in de vergadering, daar komen vodden van."
     },
     {
       "id": "daar-komt-de-dominee-voorbij",
@@ -1040,6 +1168,30 @@
       "region": "nl",
       "meaning": "Een goede prestatie, die moeilijk is na te doen.",
       "example": "Ze heeft al haar tentamens in één keer gehaald; daar kun je nog een puntje aan zuigen!"
+    },
+    {
+      "id": "daar-loopt-de-zeug-met-de-tap-weg",
+      "text": "Daar loopt de zeug met de tap weg.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Daar heerst wanbeleid.",
+      "example": "Bij die vereniging loopt de zeug met de tap weg."
+    },
+    {
+      "id": "daar-staan-klompen",
+      "text": "Daar staan klompen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Tevergeefs wachten.",
+      "example": "Ik wacht al een uur op een antwoord, maar daar staan klompen."
+    },
+    {
+      "id": "daar-zijn-de-daken-met-vlaaien-bedekt",
+      "text": "Daar zijn de daken met vlaaien bedekt.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Overvloed, luilekkerland.",
+      "example": "Op het bruiloftsbuffet was er van alles te veel: daar zijn de daken met vlaaien bedekt."
     },
     {
       "id": "dat-gaat-je-niet-in-de-kouwe-kleren-zitten",
@@ -1178,6 +1330,14 @@
       "example": "Je berekening klopt als een zwerende vinger."
     },
     {
+      "id": "dat-kost-stukken-van-mensen",
+      "text": "Dat kost stukken van mensen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Dat kost heel veel geld.",
+      "example": "Die verbouwing kost stukken van mensen."
+    },
+    {
       "id": "dat-kun-je-op-je-buik-schrijven-naar-fluiten",
       "text": "Dat kun je op je buik schrijven / naar fluiten.",
       "type": "idiom",
@@ -1240,6 +1400,14 @@
       "region": "nl",
       "meaning": "Ik maak me er niet druk om; het kan mij niet schelen.",
       "example": "Of ze nu boos zijn of niet, dat zal mijn klomp niet roesten."
+    },
+    {
+      "id": "dat-zet-geen-aarde-aan-de-dijk",
+      "text": "Dat zet geen aarde aan de dijk.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Dat helpt niet.",
+      "example": "Nog een kwartier extra werken zet geen aarde aan de dijk."
     },
     {
       "id": "de-aanhouder-wint",
@@ -1386,6 +1554,14 @@
       "example": "Voor zo'n luxe vakantie zul je flink de beurs moeten trekken."
     },
     {
+      "id": "de-bezem-uitsteken",
+      "text": "De bezem uitsteken.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "De baas is niet thuis, en daarom doen en laten wat je wilt.",
+      "example": "Zodra de directeur op reis was, staken ze de bezem uit."
+    },
+    {
       "id": "de-bietebrug-opgaan",
       "text": "De bietebrug opgaan.",
       "type": "idiom",
@@ -1408,6 +1584,14 @@
       "region": "nl",
       "meaning": "Er op uit trekken om iets te verkopen of te promoten.",
       "example": "Met ons nieuwe product moeten we nu actief de boer op om klanten te werven."
+    },
+    {
+      "id": "de-bok-slepen",
+      "text": "De bok slepen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Vergeefse moeite doen.",
+      "example": "Al maanden sleept hij de bok met dat project."
     },
     {
       "id": "de-bokken-van-de-schapen-scheiden",
@@ -1562,12 +1746,36 @@
       "example": "Zodra we aan het project begonnen, leek de duivel de kaars vast te houden; alles ging mis."
     },
     {
+      "id": "de-duivel-op-het-kussen-binden",
+      "text": "De duivel op het kussen binden.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Alles is mogelijk.",
+      "example": "Met genoeg geld kun je de duivel op het kussen binden."
+    },
+    {
       "id": "de-duivel-schijt-altijd-op-de-grootste-hoop",
       "text": "De duivel schijt altijd op de grootste hoop.",
       "type": "proverb",
       "region": "nl",
       "meaning": "Wie al veel heeft, krijgt er meestal nog meer bij.",
       "example": "De rijkste oom erfde ook nog het huis: de duivel schijt altijd op de grootste hoop."
+    },
+    {
+      "id": "de-een-rokkent-wat-de-ander-spint",
+      "text": "De een rokkent wat de ander spint.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Roddel napraten.",
+      "example": "Het nieuws ging door het dorp: de een rokkent wat de ander spint."
+    },
+    {
+      "id": "de-een-scheert-schapen-de-ander-varkens",
+      "text": "De een scheert schapen, de ander varkens.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Voor hetzelfde werk wordt niet iedereen gelijk betaald.",
+      "example": "Ze doen hetzelfde werk maar verdienen niet evenveel: de een scheert schapen, de ander varkens."
     },
     {
       "id": "de-een-zijn-dood-is-een-ander-zijn-brood",
@@ -1618,6 +1826,14 @@
       "example": "Na vijftien jaar trouwe dienst heeft onze oude wasmachine gisteren eindelijk de geest gegeven."
     },
     {
+      "id": "de-gek-scheren-met-iets",
+      "text": "De gek scheren met iets.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "De spot drijven met iemand.",
+      "example": "Ze schoren de gek met de nieuwe stagiair."
+    },
+    {
       "id": "de-gelegenheid-maakt-de-dief",
       "text": "De gelegenheid maakt de dief.",
       "type": "saying",
@@ -1632,6 +1848,22 @@
       "region": "nl",
       "meaning": "Regelmatig doorzetten geeft het beste resultaat.",
       "example": "Elke dag een uurtje studeren loont: de gestadige jager wint."
+    },
+    {
+      "id": "de-grote-vissen-eten-de-kleine",
+      "text": "De grote vissen eten de kleine.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "De machtige mensen zijn baas over het gewone volk.",
+      "example": "De multinationals slikken de bakker op: de grote vissen eten de kleine."
+    },
+    {
+      "id": "de-haan-en-de-vos-hebben-elkaar-te-gast",
+      "text": "De haan en de vos hebben elkaar te gast.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Dat zijn twee bedriegers onder elkaar.",
+      "example": "Die twee handelaars vertrouwen elkaar voor geen meter: de haan en de vos hebben elkaar te gast."
     },
     {
       "id": "de-haas-uithangen-het-hazenpad-kiezen",
@@ -1658,12 +1890,36 @@
       "example": "Omdat we sparen voor een nieuwe auto, houden we dit jaar de hand op de knip."
     },
     {
+      "id": "de-haring-braden-om-de-kuit",
+      "text": "De haring braden om de kuit.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Iets opofferen voor slechts een kleinigheid.",
+      "example": "Hij gaf zijn hele weekend op voor een klein centje: de haring braden om de kuit."
+    },
+    {
+      "id": "de-haring-hangt-aan-zijn-eigen-kieuwen",
+      "text": "De haring hangt aan zijn eigen kieuwen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "De gevolgen van iets dragen.",
+      "example": "Hij moet nu zelf voor de schade opdraaien: de haring hangt aan zijn eigen kieuwen."
+    },
+    {
       "id": "de-hebreeers-bouwden-het-maar-de-egyptenaren-hebben-het",
       "text": "De Hebreeërs bouwden het, maar de Egyptenaren hebben het …",
       "type": "proverb",
       "region": "nl",
       "meaning": "Het vuile werk door anderen laten opknappen en het resultaat zelf pakken.",
       "example": "Wij hebben alles voorbereid en de afdeling erboven strijkt de eer op: de Hebreeërs bouwden het, maar de Egyptenaren hebben het gehad."
+    },
+    {
+      "id": "de-hen-aftasten",
+      "text": "De hen aftasten.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Zich onnodig druk maken.",
+      "example": "Stop met de hen aftasten: het komt wel goed."
     },
     {
       "id": "de-hete-aardappel-doorschuiven",
@@ -1680,6 +1936,14 @@
       "region": "nl",
       "meaning": "Er is niets meer te eten.",
       "example": "Omdat de trein vertraging had, kwam ik laat thuis en vond ik de hond in de pot."
+    },
+    {
+      "id": "de-hoop-is-een-potje-met-siroop",
+      "text": "De hoop is een potje met siroop.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Een bron van troost en verkwikking.",
+      "example": "Blijf hopen: de hoop is een potje met siroop."
     },
     {
       "id": "de-kaars-uit-de-schaamte-uit",
@@ -1890,6 +2154,14 @@
       "example": "Bij deze moeizame staking gaat het erom wie uiteindelijk de langste adem heeft."
     },
     {
+      "id": "de-liefde-is-aan-de-zijde-waar-de-geldbuidel-hangt",
+      "text": "De liefde is aan de zijde waar de geldbuidel hangt.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Liefde wordt beïnvloed door geld.",
+      "example": "Plots had ze veel bewonderaars: de liefde is aan de zijde waar de geldbuidel hangt."
+    },
+    {
       "id": "de-liefde-van-de-man-gaat-door-de-maag",
       "text": "De liefde van de man gaat door de maag.",
       "type": "proverb",
@@ -1906,12 +2178,44 @@
       "example": "Hij vertelde slechts een deel van het verhaal: de man wel, maar het paard niet."
     },
     {
+      "id": "de-mantel-naar-de-wind-hangen",
+      "text": "De mantel naar de wind hangen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Van mening veranderen wanneer het je goed uitkomt.",
+      "example": "Hij hangt zijn mantel naar de wind en steunt altijd de winnaar."
+    },
+    {
+      "id": "de-middel-maete-is-alsan-de-beste",
+      "text": "De middel maete is alsan de beste.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Matigheid is altijd het best.",
+      "example": "Drink met mate: de middel maete is alsan de beste."
+    },
+    {
       "id": "de-ochtendstond-of-morgenstond-heeft-goud-in-de-mond",
       "text": "De ochtendstond (of: morgenstond) heeft goud in de mond.",
       "type": "proverb",
       "region": "nl",
       "meaning": "Door vroeg te beginnen kan men meer werk verrichten.",
       "example": "Ik sta om zes uur op om te studeren: de ochtendstond heeft goud in de mond."
+    },
+    {
+      "id": "de-omgekeerde-wereld",
+      "text": "De omgekeerde wereld.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Niets is zoals het moet zijn.",
+      "example": "De kinderen bepalen wat we eten: het is de omgekeerde wereld."
+    },
+    {
+      "id": "de-ooievaar-nakijken",
+      "text": "De ooievaar nakijken.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Je tijd verdoen.",
+      "example": "Hij zat de hele dag de ooievaar na te kijken."
     },
     {
       "id": "de-paarden-die-de-haver-verdienen-krijgen-ze-niet",
@@ -2002,6 +2306,14 @@
       "example": "Met die voorspelling over de huizenmarkt sloeg de econoom de plank volledig mis."
     },
     {
+      "id": "de-pluimen-in-de-wind-waaien",
+      "text": "De pluimen in de wind waaien.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Werken zonder erbij na te denken.",
+      "example": "Zonder plan begonnen ze gewoon de pluimen in de wind te waaien."
+    },
+    {
       "id": "de-pot-op-kunnen",
       "text": "De pot op kunnen.",
       "type": "saying",
@@ -2042,6 +2354,22 @@
       "example": "Het verslag is bijna klaar; we moeten alleen nog even de puntjes op de i zetten."
     },
     {
+      "id": "de-reis-is-nog-niet-ten-eind-wanneer-men-kerk-en-toren-herkent",
+      "text": "De reis is nog niet ten eind wanneer men kerk en toren herkent.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Men heeft zijn doel pas bereikt als alles is gedaan.",
+      "example": "Juich nog niet: de reis is nog niet ten eind wanneer men kerk en toren herkent."
+    },
+    {
+      "id": "de-rook-kan-het-ijzer-niet-deren",
+      "text": "De rook kan het ijzer niet deren.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Zinloze ondernemingen moet men niet uitvoeren.",
+      "example": "Stop met die nutteloze actie: de rook kan het ijzer niet deren."
+    },
+    {
       "id": "de-rotte-appels-uit-de-mand-halen",
       "text": "De rotte appels uit de mand halen.",
       "type": "idiom",
@@ -2058,12 +2386,36 @@
       "example": "De straf viel mee: de soep wordt nooit zo heet gegeten als zij wordt opgediend."
     },
     {
+      "id": "de-spindels-allen-in-de-as",
+      "text": "De spindels allen in de as.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Alles is verloren.",
+      "example": "Na het faillissement lagen de spindels allen in de as."
+    },
+    {
       "id": "de-sterke-arm-der-wet",
       "text": "De sterke arm der wet.",
       "type": "saying",
       "region": "nl",
       "meaning": "De politie.",
       "example": "Toen het feest uit de hand dreigde te lopen, moest de sterke arm der wet ingrijpen."
+    },
+    {
+      "id": "de-stoutste-wizzels-zuypen-de-beste-eyers-uyt",
+      "text": "De stoutste wizzels zuypen de beste eyers uyt.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "De brutaalsten profiteren het meest.",
+      "example": "Wie durft vraagt, en krijgt: de stoutste wezels zuigen de beste eieren uit."
+    },
+    {
+      "id": "de-teerling-is-geworpen",
+      "text": "De teerling is geworpen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Er is een beslissing gevallen.",
+      "example": "Ik heb mijn ontslag ingediend: de teerling is geworpen."
     },
     {
       "id": "de-tijd-gaat-snel-gebruik-haar-wel",
@@ -2138,6 +2490,22 @@
       "example": "In plaats van het probleem echt op te lossen, koos hij voor de weg van de minste weerstand."
     },
     {
+      "id": "de-welde-is-eene-kwaede-beeste",
+      "text": "De welde is eene kwaede beeste.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Weelde en overvloed brengen kwaad.",
+      "example": "Sinds hij rijk is, is hij verwend: de welde is eene kwaede beeste."
+    },
+    {
+      "id": "de-wereld-op-zijn-duim-laten-draaien",
+      "text": "De wereld op zijn duim laten draaien.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Almachtig heersen.",
+      "example": "Hij denkt dat hij de wereld op zijn duim kan laten draaien."
+    },
+    {
       "id": "de-willekens-groeien-in-de-bossen",
       "text": "De willekens groeien in de bossen.",
       "type": "proverb",
@@ -2152,6 +2520,14 @@
       "region": "nl",
       "meaning": "Flink op zijn kop krijgen; zware kritiek krijgen.",
       "example": "Tijdens de persconferentie kreeg de directeur de wind van voren van de aanwezige journalisten."
+    },
+    {
+      "id": "den-bakker-is-den-besten-dokteur",
+      "text": "Den bakker is den besten dokteur.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Goed en voedzaam eten is goed voor de gezondheid.",
+      "example": "Haar oma bakte elke dag brood: den bakker is den besten dokteur."
     },
     {
       "id": "denken-moet-je-aan-een-paard-overlaten-dat-heeft-een-groter-hoofd",
@@ -2290,12 +2666,36 @@
       "example": "Hij kroop door het oog van de naald en ontsnapte aan het faillissement."
     },
     {
+      "id": "door-het-oog-van-de-schaar-trekken",
+      "text": "Door het oog van de schaar trekken.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Afgezet worden, niet eerlijk behandeld worden.",
+      "example": "Bij die garage ben ik door het oog van de schaar getrokken: de rekening was dubbel zo hoog."
+    },
+    {
+      "id": "dubbel-en-dik-verdiend",
+      "text": "Dubbel en dik verdiend.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Meer dan verdiend.",
+      "example": "Na zo'n jaar werken is die vakantie dubbel en dik verdiend."
+    },
+    {
       "id": "dweilen-met-de-kraan-open",
       "text": "Dweilen met de kraan open.",
       "type": "saying",
       "region": "nl",
       "meaning": "Een probleem proberen op te lossen terwijl de oorzaak blijft bestaan.",
       "example": "Zonder het dak te repareren is het binnen dweilen met de kraan open."
+    },
+    {
+      "id": "een-aal-bij-de-staart-hebben",
+      "text": "Een aal bij de staart hebben.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Iets is gedoemd om te mislukken.",
+      "example": "Dat plan is een aal bij de staart: het glipt je steeds uit de handen."
     },
     {
       "id": "een-aangebrande-familie",
@@ -2586,6 +2986,14 @@
       "example": "Tijdens de discussie wilde hij ook nog even een duit in het zakje doen."
     },
     {
+      "id": "een-ei-in-het-nest-laten",
+      "text": "Een ei in het nest laten.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Iets opzij houden voor later.",
+      "example": "Hij spaarde elke maand wat en liet zo een ei in het nest."
+    },
+    {
       "id": "een-engeltje-op-je-schouder-hebben",
       "text": "Een engeltje op je schouder hebben.",
       "type": "idiom",
@@ -2778,6 +3186,14 @@
       "example": "Hij zat financieel klem en nam wanhopige beslissingen: een kat in het nauw maakt rare sprongen."
     },
     {
+      "id": "een-kemel-schieten",
+      "text": "Een kemel schieten.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Een domme fout maken.",
+      "example": "Met die mail schoot hij een kemel."
+    },
+    {
       "id": "een-kind-kan-de-was-doen",
       "text": "Een kind kan de was doen.",
       "type": "idiom",
@@ -2826,12 +3242,28 @@
       "example": "Hij maakt altijd grappen over anderen, maar vandaag kreeg hij een koekje van eigen deeg."
     },
     {
+      "id": "een-krop-in-de-keel-hebben",
+      "text": "Een krop in de keel hebben.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Sterk emotioneel zijn.",
+      "example": "Bij haar afscheidstoespraak had iedereen een krop in de keel."
+    },
+    {
       "id": "een-kruimeltje-is-ook-brood",
       "text": "Een kruimeltje is ook brood.",
       "type": "proverb",
       "region": "nl",
       "meaning": "Ook iets kleins is waardevol; wees tevreden met wat je hebt.",
       "example": "Het is maar een klein bedrag, maar een kruimeltje is ook brood."
+    },
+    {
+      "id": "een-leeg-bord-kan-nog-zo-mooi-zijn",
+      "text": "Een leeg bord kan nog zo mooi zijn.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "De lichamelijke behoeften gaan voor de zintuiglijke.",
+      "example": "Mooie woorden vullen de maag niet: een leeg bord kan nog zo mooi zijn."
     },
     {
       "id": "een-loden-pijp-hebben",
@@ -2920,6 +3352,14 @@
       "region": "nl",
       "meaning": "Ergens op letten of toezicht op houden.",
       "example": "Kun jij even een oogje in het zeil houden terwijl ik snel een boodschap doe?"
+    },
+    {
+      "id": "een-oorblazer",
+      "text": "Een oorblazer.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Een kwaadspreker.",
+      "example": "Die oorblazer zaaide weer onenigheid in het team."
     },
     {
       "id": "een-open-boek-zijn",
@@ -3202,6 +3642,14 @@
       "example": "Hij is nu eenmaal direct: elk vogeltje zingt zoals het gebekt is."
     },
     {
+      "id": "elkaar-bij-de-neus-nemen",
+      "text": "Elkaar bij de neus nemen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Elkaar foppen, bedriegen.",
+      "example": "De twee zakenpartners namen elkaar jarenlang bij de neus."
+    },
+    {
       "id": "elkaar-de-bal-toespelen",
       "text": "Elkaar de bal toespelen.",
       "type": "idiom",
@@ -3386,6 +3834,14 @@
       "example": "Er zal altijd wel iemand klagen: er is nog nooit een kok gevonden die koken kan voor alle monden."
     },
     {
+      "id": "er-moet-een-asse-zijn-als-t-wiel-wil-draaien",
+      "text": "Er moet een asse zijn als 't wiel wil draaien.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Er moet een actieve animator zijn in een beweging of club, anders valt alle werking stil.",
+      "example": "Zonder voorzitter ligt onze club stil: er moet een asse zijn als 't wiel wil draaien."
+    },
+    {
       "id": "er-schuilt-een-addertje-onder-het-gras",
       "text": "Er schuilt een addertje onder het gras.",
       "type": "saying",
@@ -3568,6 +4024,22 @@
       "region": "nl",
       "meaning": "Snel boos worden.",
       "example": "Je moet vandaag een beetje voorzichtig zijn met grapjes, want hij is nogal gauw aangebrand."
+    },
+    {
+      "id": "ge-moet-altijd-de-lepel-bij-de-steert-houden",
+      "text": "Ge moet altijd de lepel bij de steert houden.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Blijf bij de handel die u een goede broodwinning verschaft; kijk niet uit naar iets nieuws dat onzeker is.",
+      "example": "Verander niet van beroep: ge moet altijd de lepel bij de steert houden."
+    },
+    {
+      "id": "ge-moogt-nooit-al-uw-eiers-in-dezelfde-pander-leggen",
+      "text": "Ge moogt nooit al uw eiers in dezelfde pander leggen.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Nooit wedden op één paard alleen; je geld in verscheidene ondernemingen beleggen.",
+      "example": "Verdeel je spaargeld, want ge moogt nooit al uw eiers in dezelfde pander leggen."
     },
     {
       "id": "geduld-is-een-schone-zaak",
@@ -3770,6 +4242,14 @@
       "example": "Als hij bonus krijgt, moeten wij die ook krijgen: gelijke monniken, gelijke kappen."
     },
     {
+      "id": "gesjareld-zijn",
+      "text": "Gesjareld zijn.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Bedrogen of beetgenomen zijn.",
+      "example": "Ik ben gesjareld: de tweedehandsauto blijkt een wrak."
+    },
+    {
       "id": "gesneden-koek-zijn-voor-iemand",
       "text": "Gesneden koek zijn voor iemand.",
       "type": "saying",
@@ -3784,6 +4264,14 @@
       "region": "nl",
       "meaning": "Als het gezellig is, is het niet erg als het wat later wordt.",
       "example": "Het is al twee uur, maar blijf nog even: gezelligheid kent geen tijd."
+    },
+    {
+      "id": "god-een-vlassen-baard-aanbinden",
+      "text": "God een vlassen baard aanbinden.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Een schijnheilige bedrieger zijn.",
+      "example": "Hij bidt luid in de kerk en bedriegt thuis: hij bindt God een vlassen baard aan."
     },
     {
       "id": "goed-begonnen-is-half-gewonnen",
@@ -3922,6 +4410,14 @@
       "example": "Door alles wat ze meemaakte werd ze zo sterk: hard ijzer wordt in heet vuur gesmeed."
     },
     {
+      "id": "hebben-is-hebben-en-krygen-is-de-kunste",
+      "text": "Hebben is hebben en krygen is de kunste.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Iets bezitten is anders dan het te verwerven; krijgen is de echte kunst.",
+      "example": "Hebben is hebben en krijgen is de kunst, zei oma over het zeldzame boek."
+    },
+    {
       "id": "heel-wat-op-zijn-kerfstok-hebben",
       "text": "Heel wat op zijn kerfstok hebben.",
       "type": "idiom",
@@ -3984,6 +4480,14 @@
       "region": "nl",
       "meaning": "De belangrijkste persoon in het gezelschap.",
       "example": "Als onze topscorer geblesseerd raakt, missen we het beste paard van stal."
+    },
+    {
+      "id": "het-bijltje-zoeken",
+      "text": "Het bijltje zoeken.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Een uitvlucht zoeken voor iets.",
+      "example": "Hij zocht het bijltje om zijn fout uit te leggen."
     },
     {
       "id": "het-blad-is-gekeerd",
@@ -4194,6 +4698,14 @@
       "example": "Ze koos voor het hoge salaris boven haar passie: 'het is kruis of munt', zei de non en ze trouwde de bankier."
     },
     {
+      "id": "het-is-maar-hoe-de-kaarten-vallen",
+      "text": "Het is maar hoe de kaarten vallen.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Het lot beslist.",
+      "example": "Of we die opdracht krijgen? Het is maar hoe de kaarten vallen."
+    },
+    {
       "id": "het-is-met-hem-gedaan",
       "text": "Het is met hem gedaan.",
       "type": "saying",
@@ -4314,12 +4826,28 @@
       "example": "Ze verloor haar baan, maar het leven is net een krentenbol, met af en toe een hard stukje."
     },
     {
+      "id": "het-maakt-hem-niet-uit-wiens-huis-brandt-zolang-hij-zich-maar-warmen-kan",
+      "text": "Het maakt hem niet uit wiens huis brandt, zolang hij zich maar warmen kan.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Elk voordeel is meegenomen, zelfs ten koste van een ander.",
+      "example": "Hij profiteert van de ellende van anderen: het maakt hem niet uit wiens huis brandt, zolang hij zich maar warmen kan."
+    },
+    {
       "id": "het-niet-breed-hebben",
       "text": "Het niet breed hebben.",
       "type": "proverb",
       "region": "nl",
       "meaning": "Weinig geld hebben.",
       "example": "Wij hebben het niet breed, dus we gaan dit jaar niet op vakantie."
+    },
+    {
+      "id": "het-niet-onder-de-markt-hebben",
+      "text": "Het niet onder de markt hebben.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Het moeilijk hebben.",
+      "example": "Sinds zijn ontslag heeft hij het niet onder de markt."
     },
     {
       "id": "het-oog-van-de-meester-maakt-het-paard-vet",
@@ -4418,6 +4946,22 @@
       "example": "Midden in de winter in de gracht springen? Het scheelt hem zeker in de bovenkamer!"
     },
     {
+      "id": "het-varken-is-door-de-buik-gestoken",
+      "text": "Het varken is door de buik gestoken.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Alles is afgesproken werk.",
+      "example": "De verkiezing was al beslist: het varken is door de buik gestoken."
+    },
+    {
+      "id": "het-vel-van-de-beer-niet-verkopen-voor-hij-geschoten-is",
+      "text": "Het vel van de beer niet verkopen voor hij geschoten is.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Niet te vroeg juichen.",
+      "example": "Hij boekte de feestzaal al, maar het vel van de beer verkoop je niet voor hij geschoten is."
+    },
+    {
       "id": "het-vet-is-van-de-ketel",
       "text": "Het vet is van de ketel.",
       "type": "saying",
@@ -4474,6 +5018,38 @@
       "example": "Sinds hij de loterij won, kijkt hij op iedereen neer: het zijn sterke benen die de weelde kunnen dragen."
     },
     {
+      "id": "hij-die-zijn-pap-gemorst-heeft-kan-niet-alles-weer-oprapen",
+      "text": "Hij die zijn pap gemorst heeft, kan niet alles weer oprapen.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Soms kan iets niet helemaal opgelost worden, of is het er te laat voor.",
+      "example": "De schade is gedaan: wie zijn pap gemorst heeft, kan niet alles weer oprapen."
+    },
+    {
+      "id": "hij-draagt-de-dag-met-manden-uit",
+      "text": "Hij draagt de dag met manden uit.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Hij verspilt zijn tijd.",
+      "example": "Hij draagt de dag met manden uit in plaats van te studeren."
+    },
+    {
+      "id": "hij-draagt-zijn-last",
+      "text": "Hij draagt zijn last.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Iedereen draagt dingen uit het verleden mee.",
+      "example": "Iedereen draagt zijn last: ook hij heeft een verleden."
+    },
+    {
+      "id": "hij-hangt-de-cappe-op-den-tuyn",
+      "text": "Hij hangt de cappe op den tuyn.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Een nieuwe start maken, ook al is de toekomst onzeker.",
+      "example": "Hij hing de kap aan de haag en begon als zelfstandige."
+    },
+    {
       "id": "hij-heeft-de-klok-wel-horen-luiden-maar-weet-niet-waar-de-klepel-hangt",
       "text": "Hij heeft de klok wel horen luiden, maar weet niet waar de klepel hangt.",
       "type": "proverb",
@@ -4522,6 +5098,38 @@
       "example": "Na dat schandaal is de machtige bestuurder hard van zijn paard gevallen."
     },
     {
+      "id": "hij-kan-door-een-eiken-plank-zien-als-er-een-gat-in-zit",
+      "text": "Hij kan door een eiken plank zien als er een gat in zit.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Hij lijkt alleen maar een wonderdokter, maar is er geen.",
+      "example": "Die zogezegde expert kan door een eiken plank zien als er een gat in zit."
+    },
+    {
+      "id": "hij-kust-het-rinksken-van-de-deure",
+      "text": "Hij kust het rinksken van de deure.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Hij heeft overdreven veel eerbied of respect voor iets.",
+      "example": "Hij kust het rinksken van de deure van elke kleine baas."
+    },
+    {
+      "id": "hij-laat-er-zijn-licht-op-schijnen",
+      "text": "Hij laat er zijn licht op schijnen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Hij maakt iets begrijpelijk.",
+      "example": "De leraar liet zijn licht op de moeilijke formule schijnen."
+    },
+    {
+      "id": "hij-loopt-alsof-hij-het-vuur-in-zijn-achterste-heeft",
+      "text": "Hij loopt alsof hij het vuur in zijn achterste heeft.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Hij is in paniek of loopt heel snel weg.",
+      "example": "Toen de bel ging liep hij weg alsof hij het vuur in zijn achterste had."
+    },
+    {
       "id": "hij-oordeelt-als-een-blinde-over-kleuren",
       "text": "Hij oordeelt als een blinde over kleuren.",
       "type": "saying",
@@ -4546,12 +5154,36 @@
       "example": "Nu hij een gunst nodig heeft, speelt hij opeens aap wat heb je mooie jongen."
     },
     {
+      "id": "hij-vangt-de-vissen-met-zijn-handen",
+      "text": "Hij vangt de vissen met zijn handen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Hij is gewiekst.",
+      "example": "Hij vangt de vissen met zijn handen: hem houd je niet voor de gek."
+    },
+    {
+      "id": "hij-verschiet-zijn-pijlen",
+      "text": "Hij verschiet zijn pijlen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Hij handelt te snel, roekeloos.",
+      "example": "Hij verschoot zijn pijlen al in de eerste vergadering."
+    },
+    {
       "id": "hij-weet-er-geen-bal-van",
       "text": "Hij weet er geen bal van.",
       "type": "saying",
       "region": "nl",
       "meaning": "Hij weet er niets van.",
       "example": "Vraag hem maar niet om hulp bij je belastingaangifte, want hij weet er geen bal van."
+    },
+    {
+      "id": "hij-ziet-de-beren-dansen",
+      "text": "Hij ziet de beren dansen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Hij heeft erge honger.",
+      "example": "Na vijf uur wandelen zag ik de beren dansen."
     },
     {
       "id": "hij-zoekt-zijn-paard-en-hij-zit-er-op",
@@ -4858,6 +5490,14 @@
       "example": "Ik zal morgen bij de koffie eens voorzichtig bij hem polsen of hij interesse heeft in die functie."
     },
     {
+      "id": "iemand-stokken-in-de-wielen-steken",
+      "text": "Iemand stokken in de wielen steken.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Tegenwerken.",
+      "example": "De buren staken ons met hun klachten stokken in de wielen."
+    },
+    {
       "id": "iemand-te-paard-helpen",
       "text": "Iemand te paard helpen.",
       "type": "idiom",
@@ -4874,6 +5514,14 @@
       "example": "In besloten kring hebben we onze geliefde grootvader gisteren ter aarde besteld."
     },
     {
+      "id": "iemand-van-haar-noch-pluim-kennen",
+      "text": "Iemand van haar noch pluim kennen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Een volstrekte vreemde zijn voor iemand.",
+      "example": "Ik ken die man van haar noch pluim."
+    },
+    {
       "id": "iemand-van-twaalf-ambachten-en-dertien-ongelukken-zijn",
       "text": "Iemand van twaalf ambachten en dertien ongelukken zijn.",
       "type": "idiom",
@@ -4888,6 +5536,14 @@
       "region": "nl",
       "meaning": "Iemand foppen of voorliegen.",
       "example": "Je houdt me zeker voor de gek als je zegt dat je de loterij hebt gewonnen?"
+    },
+    {
+      "id": "iemand-voor-de-zot-houden",
+      "text": "Iemand voor de zot houden.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Iemand misleiden.",
+      "example": "Denk je dat je mij zo voor de zot kunt houden?"
     },
     {
       "id": "iemand-zand-in-de-ogen-strooien",
@@ -5186,6 +5842,14 @@
       "example": "Wat je ook voorstelt, hij is altijd in de contramine."
     },
     {
+      "id": "in-de-ene-hand-het-vuur-en-in-de-andere-het-water-houden",
+      "text": "In de ene hand het vuur en in de andere het water houden.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Onoprecht zijn.",
+      "example": "Hij zegt iedereen wat die wil horen: in de ene hand het vuur en in de andere het water."
+    },
+    {
       "id": "in-de-fuik-zwemmen",
       "text": "In de fuik zwemmen.",
       "type": "idiom",
@@ -5306,12 +5970,28 @@
       "example": "Bij kaarslicht zie je de rimpels niet: in het donker zijn alle katten grijs."
     },
     {
+      "id": "in-het-harnas-steken",
+      "text": "In het harnas steken.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Woedend zijn.",
+      "example": "Toen ze het nieuws hoorde, stak ze meteen in het harnas."
+    },
+    {
       "id": "in-het-land-der-blinden-is-eenoog-koning",
       "text": "In het land der blinden is eenoog koning.",
       "type": "proverb",
       "region": "nl",
       "meaning": "Iemand die weinig kan, wordt toch als deskundig beschouwd, als de overigen nog minder kunnen.",
       "example": "Naast mijn collega's die nog nooit met Excel hebben gewerkt, lijk ik een expert: in het land der blinden is eenoog koning."
+    },
+    {
+      "id": "in-het-sukkelstraatje-zitten",
+      "text": "In het sukkelstraatje zitten.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "In de problemen zitten.",
+      "example": "Na zijn ontslag zit hij in het sukkelstraatje."
     },
     {
       "id": "in-het-veen-kijkt-men-niet-op-een-turfje",
@@ -5322,12 +6002,28 @@
       "example": "Bij zo'n grote boer maakt een emmer appels niet uit: in het veen kijkt men niet op een turfje."
     },
     {
+      "id": "in-hetzelfde-bedje-ziek-zijn",
+      "text": "In hetzelfde bedje ziek zijn.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Dezelfde fouten of gebreken hebben.",
+      "example": "Jullie hebben allebei geen geduld: in hetzelfde bedje ziek."
+    },
+    {
       "id": "in-hetzelfde-schuitje-dezelfde-boot-zitten",
       "text": "In hetzelfde schuitje / dezelfde boot zitten.",
       "type": "idiom",
       "region": "nl",
       "meaning": "In dezelfde moeilijke situatie verkeren.",
       "example": "We moeten allebei nog hard studeren voor het examen, dus we zitten in dezelfde boot."
+    },
+    {
+      "id": "in-je-baard-lachen",
+      "text": "In je baard lachen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Stiekem lachen.",
+      "example": "Hij lachte in zijn baard toen zijn collega struikelde."
     },
     {
       "id": "in-koelen-bloede",
@@ -5344,6 +6040,14 @@
       "region": "nl",
       "meaning": "In het voorjaar komen veel vogelsoorten tot eierleggen; in het voorjaar schieten de meeste mensen in actie.",
       "example": "In het voorjaar beginnen alle projecten opeens: in mei leggen alle vogeltjes een ei."
+    },
+    {
+      "id": "in-nauwe-schoentjes-zitten",
+      "text": "In nauwe schoentjes zitten.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "In een moeilijke of benarde situatie verkeren.",
+      "example": "Met de huur én een kapotte auto zit ze in nauwe schoentjes."
     },
     {
       "id": "in-nood-leert-men-zijn-vrienden-kennen",
@@ -5408,6 +6112,14 @@
       "region": "nl",
       "meaning": "Je maakt geen ruzie met mensen waar je afhankelijk van bent.",
       "example": "Je moet je baas niet zo afkraken: je bijt niet in de hand die je voedt."
+    },
+    {
+      "id": "je-bobijntje-is-af",
+      "text": "Je bobijntje is af.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Je kansen zijn voorbij.",
+      "example": "Als je nu nog niet reageert, is je bobijntje af."
     },
     {
       "id": "je-hebt-sier-luxepaarden-en-werkpaarden",
@@ -5722,6 +6434,14 @@
       "example": "Zoek een hobby, want ledigheid is des duivels oorkussen."
     },
     {
+      "id": "leenen-is-assan-schoe-of-schande",
+      "text": "Leenen is assan schoe of schande.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Lenen leidt altijd tot schade of schande.",
+      "example": "Leen liever geen geld: leenen is assan schoe of schande."
+    },
+    {
       "id": "lees-voor-kip-konijn",
       "text": "Lees voor kip konijn.",
       "type": "saying",
@@ -5736,6 +6456,14 @@
       "region": "nl",
       "meaning": "Oppervlakkige genoegens geven ook maar een betrekkelijke voldoening.",
       "example": "Het ijsje was zo op: lekker is maar één vinger lang."
+    },
+    {
+      "id": "liegen-dat-je-zwart-ziet",
+      "text": "Liegen dat je zwart ziet.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Heel erg liegen.",
+      "example": "Hij loog dat hij zwart zag over zijn ervaring."
     },
     {
       "id": "liever-brood-in-de-zak-dan-een-pluim-op-de-hoed",
@@ -5826,6 +6554,14 @@
       "example": "Wacht nog even met het vieren van je promotie tot het contract getekend is; verkoop de huid niet voordat de beer geschoten is."
     },
     {
+      "id": "men-moet-de-schapen-scheren-naargelang-ze-wol-hebben",
+      "text": "Men moet de schapen scheren naargelang ze wol hebben.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Men moet niet tegen elke prijs voordeel nastreven.",
+      "example": "Vraag niet meer dan ze kunnen betalen: men moet de schapen scheren naargelang ze wol hebben."
+    },
+    {
       "id": "men-moet-geen-slapende-honden-wakker-maken",
       "text": "Men moet geen slapende honden wakker maken.",
       "type": "proverb",
@@ -5850,6 +6586,14 @@
       "example": "De rente is nu laag, dus koop nu: men moet het ijzer smeden als het heet is."
     },
     {
+      "id": "men-moet-leven-en-laeten-leven",
+      "text": "Men moet leven en laeten leven.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Gun anderen hun eigen manier van leven.",
+      "example": "Ze doen het anders dan wij, maar men moet leven en laten leven."
+    },
+    {
       "id": "men-moet-zijn-hoed-niet-afnemen-voor-men-gegroet-wordt",
       "text": "Men moet zijn hoed niet afnemen, voor men gegroet wordt.",
       "type": "proverb",
@@ -5864,6 +6608,14 @@
       "region": "nl",
       "meaning": "Een vriendelijk woord heeft meer effect dan een lange, boze tirade.",
       "example": "Vraag het gewoon aardig: men vangt meer vliegen met een lepel honing dan met een vat azijn."
+    },
+    {
+      "id": "men-zegt-t-maekt-zomtyds-goed-te-visschen-in-troubel-water",
+      "text": "Men zegt: 't maekt zomtyds goed te visschen in troubel water.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Soms kun je onrust of verwarring uitbuiten voor eigen voordeel.",
+      "example": "Tijdens de chaos profiteerde hij: soms is het goed vissen in troebel water."
     },
     {
       "id": "menen-ligt-dicht-bij-kortrijk-maar-verre-van-waregem",
@@ -6042,12 +6794,28 @@
       "example": "We helpen elkaar om de beurt met klussen, helemaal met gesloten beurzen."
     },
     {
+      "id": "met-hem-kan-men-geen-spies-draaien",
+      "text": "Met hem kan men geen spies draaien.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Met hem is niets aan te vangen.",
+      "example": "Met die man kun je geen spies draaien: hij is altijd dwars."
+    },
+    {
       "id": "met-het-blote-oog",
       "text": "Met het blote oog.",
       "type": "saying",
       "region": "nl",
       "meaning": "Zonder hulpmiddelen zoals een verrekijker of microscoop.",
       "example": "Bij helder weer kun je die planeet zelfs met het blote oog zien."
+    },
+    {
+      "id": "met-het-hoofd-tegen-de-muur-lopen",
+      "text": "Met het hoofd tegen de muur lopen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Het onmogelijke proberen.",
+      "example": "Hem overtuigen is met het hoofd tegen de muur lopen."
     },
     {
       "id": "met-huid-en-haar",
@@ -6082,6 +6850,14 @@
       "example": "Zeg nu eens eerlijk wat er aan de hand is en speel niet langer met mijn voeten."
     },
     {
+      "id": "met-je-gat-in-de-boter-gevallen-zijn",
+      "text": "Met je gat in de boter gevallen zijn.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Veel geluk hebben.",
+      "example": "Met die baan ben je met je gat in de boter gevallen."
+    },
+    {
       "id": "met-onwillige-honden-is-het-kwaad-hazen-vangen",
       "text": "Met onwillige honden is het kwaad hazen vangen.",
       "type": "proverb",
@@ -6104,6 +6880,14 @@
       "region": "be",
       "meaning": "Sterk overdrijven of opscheppen met straffe verhalen.",
       "example": "Neem zijn vissersverhalen maar met een korrel zout, want hij schiet graag met spek."
+    },
+    {
+      "id": "met-twee-monden-spreken",
+      "text": "Met twee monden spreken.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Onbetrouwbaar zijn.",
+      "example": "De politicus sprak met twee monden en niemand vertrouwde hem."
     },
     {
       "id": "met-zijn-neus-in-de-boter-vallen",
@@ -6170,12 +6954,28 @@
       "example": "Het is nu zwaar, maar na regen komt zonneschijn."
     },
     {
+      "id": "naar-het-hennenei-grijpen-en-het-ganzenei-laten-lopen",
+      "text": "Naar het hennenei grijpen en het ganzenei laten lopen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Een slechte, domme keuze maken.",
+      "example": "Hij nam de kleine bonus en liet de promotie lopen: naar het hennenei grijpen en het ganzenei laten lopen."
+    },
+    {
       "id": "naar-iemands-pijpen-dansen",
       "text": "Naar iemands pijpen dansen.",
       "type": "proverb",
       "region": "nl",
       "meaning": "Doen wat iemand anders voorschrijft.",
       "example": "Ik laat me niet langer door mijn baas commanderen: ik dans niet langer naar zijn pijpen."
+    },
+    {
+      "id": "niemand-zoekt-de-ander-in-de-oven-als-hij-er-zelf-niet-geweest-is",
+      "text": "Niemand zoekt de ander in de oven als hij er zelf niet geweest is.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Alleen wie zelf slecht denkt, zoekt iets slechts bij anderen.",
+      "example": "Zij verdacht hem van bedrog: niemand zoekt de ander in de oven als hij er zelf niet geweest is."
     },
     {
       "id": "niet-geschoten-is-altijd-mis",
@@ -6200,6 +7000,14 @@
       "region": "nl",
       "meaning": "Een beslissing heel zorgvuldig en goed voorbereid nemen.",
       "example": "Bij de aankoop van een huis moet je niet over één nacht ijs gaan."
+    },
+    {
+      "id": "niet-van-het-ene-brood-tot-het-andere-weten-te-geraken",
+      "text": "Niet van het ene brood tot het andere weten te geraken.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Te weinig geld hebben.",
+      "example": "Met zijn schulden kan hij niet van het ene brood tot het andere geraken."
     },
     {
       "id": "nieuwe-bezems-vegen-schoon",
@@ -6288,6 +7096,14 @@
       "region": "nl",
       "meaning": "Iets wat weinig mensen kennen, wordt ten onrechte weinig gewaardeerd.",
       "example": "Veel mensen hebben vooroordelen over die wijk: onbekend maakt onbemind."
+    },
+    {
+      "id": "onder-de-bezem-getrouwd-zijn",
+      "text": "Onder de bezem getrouwd zijn.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Zonder kerkelijke inzegening samenleven.",
+      "example": "Zijn grootouders waren onder de bezem getrouwd, wat in die tijd een schande was."
     },
     {
       "id": "onder-de-hamer-komen",
@@ -6426,6 +7242,14 @@
       "example": "Nu de boodschappen zo duur zijn geworden, moeten we wat meer op de kleintjes letten."
     },
     {
+      "id": "op-de-schandpaal-spelen",
+      "text": "Op de schandpaal spelen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Onnodig de aandacht trekken.",
+      "example": "Met dat opzichtige gedrag speel je op de schandpaal."
+    },
+    {
       "id": "op-die-fiets",
       "text": "Op díe fiets.",
       "type": "saying",
@@ -6496,6 +7320,14 @@
       "region": "nl",
       "meaning": "Een verkeerde inschatting maken.",
       "example": "Door al zijn geld in die verouderde technologie te steken, heeft hij op het verkeerde paard gewed."
+    },
+    {
+      "id": "op-hete-kolen-zitten",
+      "text": "Op hete kolen zitten.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Niet kunnen wachten tot iets gebeurt.",
+      "example": "Ik zit op hete kolen tot ik de uitslag weet."
     },
     {
       "id": "op-heterdaad-betrapt-worden",
@@ -6714,6 +7546,14 @@
       "example": "Zet je paard in het midden, want paard aan de rand is schakers schand."
     },
     {
+      "id": "paardekeutels-zijn-geen-vijgen",
+      "text": "Paardekeutels zijn geen vijgen.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Men mag zich niets laten wijsmaken.",
+      "example": "Laat je niet misleiden: paardenkeutels zijn geen vijgen."
+    },
+    {
       "id": "papier-is-geduldig",
       "text": "Papier is geduldig.",
       "type": "saying",
@@ -6744,6 +7584,14 @@
       "region": "nl",
       "meaning": "Goede raad geven aan mensen die daar evenwel niets van horen willen.",
       "example": "Hem uitleggen hoe hij zorgvuldig moet werken is parels voor de zwijnen gooien."
+    },
+    {
+      "id": "pas-op-dat-daar-geen-zwarte-hond-tussen-komt",
+      "text": "Pas op dat daar geen zwarte hond tussen komt.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Het zou wel eens mis kunnen gaan.",
+      "example": "Laat de afspraak niet te lang aanslepen, pas op dat daar geen zwarte hond tussen komt."
     },
     {
       "id": "pas-op-de-plaats-maken",
@@ -6832,6 +7680,14 @@
       "region": "nl",
       "meaning": "Met veel overtuigingskracht en welsprekendheid praten.",
       "example": "Je kunt praten als Brugman, maar ik blijf bij mijn besluit."
+    },
+    {
+      "id": "rap-met-den-hoed-maar-traag-in-de-beurze",
+      "text": "Rap met den hoed maar traag in de beurze.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Zeer beleefd, maar als het op betalen aankomt traag.",
+      "example": "Hij groette iedereen, maar bij de rekening: rap met den hoed, traag in de beurze."
     },
     {
       "id": "rats-kuch-en-bonen",
@@ -6938,6 +7794,14 @@
       "example": "Laat de oven aan de bakker over: schoenmaker, blijf bij je leest."
     },
     {
+      "id": "schoon-van-ver-maar-ver-van-schoon",
+      "text": "Schoon van ver maar ver van schoon.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Iemand lijkt van een afstandje knap, maar van dichtbij een stuk minder aantrekkelijk.",
+      "example": "Van op de foto leek ze prachtig: schoon van ver maar ver van schoon."
+    },
+    {
       "id": "spelen-om-des-keizers-baard",
       "text": "Spelen om des keizers baard.",
       "type": "idiom",
@@ -6994,6 +7858,14 @@
       "example": "Of de fout bij de bank of de verzekeraar lag, ik ben mijn geld kwijt: 't is gelijk of men van de kat of de kater gebeten wordt."
     },
     {
+      "id": "t-pap-in-den-mond-geven",
+      "text": "'t Pap in den mond geven.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Alles voorkauwen.",
+      "example": "Hij gaf de leerlingen het antwoord helemaal in de mond."
+    },
+    {
       "id": "te-diep-in-het-glaasje-kijken",
       "text": "Te diep in het glaasje kijken.",
       "type": "idiom",
@@ -7010,6 +7882,14 @@
       "example": "Hij haalt te pas en te onpas zijn oude diploma aan om gelijk te krijgen."
     },
     {
+      "id": "tegen-de-oven-gapen",
+      "text": "Tegen de oven gapen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Het tevergeefs opnemen tegen een sterkere.",
+      "example": "Tegen die multinational procederen is tegen de oven gapen."
+    },
+    {
       "id": "ter-wereld-is-er-geen-dodelijker-venijn-dan-vriend-te-schijnen-en-vijand-te-zijn",
       "text": "Ter wereld is er geen dodelijker venijn, dan vriend te schijnen en vijand te zijn.",
       "type": "proverb",
@@ -7024,6 +7904,14 @@
       "region": "nl",
       "meaning": "Zaken zo snel mogelijk voor elkaar krijgen is het goedkoopste.",
       "example": "Laten we niet blijven vergaderen: tijd is geld."
+    },
+    {
+      "id": "tot-aan-de-tanden-bewapend-zijn-een-ijzervreter",
+      "text": "Tot aan de tanden bewapend zijn / Een ijzervreter.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Vastberaden zijn om iets aan te pakken.",
+      "example": "Hij kwam tot aan de tanden bewapend naar de onderhandeling."
     },
     {
       "id": "tot-bloedens-toe",
@@ -7050,6 +7938,14 @@
       "example": "Zo'n belangrijke beslissing mag je niet tussen de soep en de patatten nemen."
     },
     {
+      "id": "tussen-hemel-en-aarde-hangen",
+      "text": "Tussen hemel en aarde hangen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Zich in een moeilijke situatie bevinden.",
+      "example": "Zonder werk of woonst hing hij tussen hemel en aarde."
+    },
+    {
       "id": "twee-geloven-op-een-kussen-daar-slaapt-of-komt-de-duivel-tussen",
       "text": "Twee geloven op een kussen, daar slaapt (of: komt) de duivel tussen.",
       "type": "proverb",
@@ -7064,6 +7960,14 @@
       "region": "nl",
       "meaning": "Met één handeling twee doelen tegelijk bereiken.",
       "example": "Als ik op de terugweg van mijn werk langs de supermarkt rijd, sla ik twee vliegen in één klap."
+    },
+    {
+      "id": "twee-zotten-onder-een-kapoen",
+      "text": "Twee zotten onder een kapoen.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Een gek is niet graag alleen.",
+      "example": "Zodra Tom iets raars bedacht, deed Jens mee: twee zotten onder een kapoen."
     },
     {
       "id": "uit-de-band-springen",
@@ -7130,6 +8034,14 @@
       "example": "Na zijn verhuizing hoorde ik nooit meer iets van hem: uit het oog, uit het hart."
     },
     {
+      "id": "uit-het-raam-groeien",
+      "text": "Uit het raam groeien.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "De waarheid komt uit.",
+      "example": "Wat hij verborgen hield, groeide plots uit het raam."
+    },
+    {
       "id": "uit-zijn-dak-gaan",
       "text": "Uit zijn dak gaan.",
       "type": "idiom",
@@ -7160,6 +8072,14 @@
       "region": "nl",
       "meaning": "Van het begin tot het einde; helemaal.",
       "example": "Ik heb het hele dossier van A tot Z doorgenomen voordat de vergadering begon."
+    },
+    {
+      "id": "van-andermans-leer-is-het-goed-riemen-snijden",
+      "text": "Van andermans leer is het goed riemen snijden.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Met andermans bezit kan je gemakkelijker royaal omspringen dan met dat van jezelf.",
+      "example": "Hij trakteert gul met het geld van de zaak: van andermans leer is het goed riemen snijden."
     },
     {
       "id": "van-de-dood-geen-kwaad-weten",
@@ -7208,6 +8128,14 @@
       "region": "nl",
       "meaning": "Een vervelende situatie zo goed mogelijk benutten.",
       "example": "De trein had vertraging, dus we maakten van de nood een deugd en dronken gezellig koffie op het station."
+    },
+    {
+      "id": "van-de-os-op-de-ezel-springen",
+      "text": "Van de os op de ezel springen.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Slechte zaken doen.",
+      "example": "Hij ruilde zijn goede baan voor een slechtere: van de os op de ezel springen."
     },
     {
       "id": "van-de-prins-geen-kwaad-weten",
@@ -7530,6 +8458,14 @@
       "example": "Ik heb twee uur in de file gestaan voor een afspraak die niet doorging; dat was dus voor de kat zijn viool."
     },
     {
+      "id": "voor-de-wind-is-het-goed-zeilen",
+      "text": "Voor de wind is het goed zeilen.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Dat succes is gemakkelijk behaald.",
+      "example": "Met zo'n boom op de markt is het goed zeilen voor de wind."
+    },
+    {
       "id": "voor-een-appel-en-een-ei",
       "text": "Voor een appel en een ei.",
       "type": "saying",
@@ -7666,6 +8602,14 @@
       "example": "Met die oude verf wordt het nooit mooi: vuile boter, vuile vis."
     },
     {
+      "id": "waar-aas-is-vliegen-kraaien",
+      "text": "Waar aas is, vliegen kraaien.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Als er ergens iets gaande is, dan kan je het wel merken aan het volk.",
+      "example": "Zodra het gratis eten stond, kwam iedereen: waar aas is, vliegen kraaien."
+    },
+    {
       "id": "waar-de-boom-gevallen-is-blijft-hij-liggen",
       "text": "Waar de boom gevallen is, blijft hij liggen.",
       "type": "proverb",
@@ -7704,6 +8648,14 @@
       "region": "nl",
       "meaning": "Waar men heel erg mee bezig is, daar wil men over praten.",
       "example": "Sinds de geboorte praat ze nergens anders over: waar het hart vol van is, stroomt de mond van over."
+    },
+    {
+      "id": "waar-het-hek-open-is-lopen-de-varkens-in-het-koren",
+      "text": "Waar het hek open is, lopen de varkens in het koren.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "De een profiteert van het nadeel van de ander.",
+      "example": "Door de nalatigheid van de buurman plukte hij de vruchten: waar het hek open is, lopen de varkens in het koren."
     },
     {
       "id": "waar-het-paard-aangebonden-is-moet-het-vreten",
@@ -7954,6 +8906,14 @@
       "example": "Ik noem geen namen, maar wie de schoen past, trekke hem aan."
     },
     {
+      "id": "wie-door-de-wereld-wil-kom-m-en-moet-zich-krommen",
+      "text": "Wie door de wereld wil kom(m)en, moet zich krommen.",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Zonder inspanningen komt men nergens.",
+      "example": "Je moet je soms aanpassen: wie door de wereld wil komen, moet zich krommen."
+    },
+    {
       "id": "wie-een-hond-wil-slaan-vindt-altijd-wel-een-stok",
       "text": "Wie een hond wil slaan, vindt altijd wel een stok.",
       "type": "proverb",
@@ -8106,6 +9066,14 @@
       "example": "Ik heb die oude kabels bewaard en nu kan ik ze goed gebruiken: wie wat bewaart, die heeft wat."
     },
     {
+      "id": "wie-weet-waarom-de-ganzen-blootsvoets-gaan",
+      "text": "Wie weet waarom de ganzen blootsvoets gaan?",
+      "type": "proverb",
+      "region": "be",
+      "meaning": "Alles heeft een reden.",
+      "example": "Er is een reden voor alles: wie weet waarom de ganzen blootsvoets gaan?"
+    },
+    {
       "id": "wie-wind-zaait-zal-storm-oogsten",
       "text": "Wie wind zaait, zal storm oogsten.",
       "type": "proverb",
@@ -8176,6 +9144,14 @@
       "region": "nl",
       "meaning": "Niet bij zijn volle verstand zijn.",
       "example": "Zonder jas de vrieskou in lopen? Volgens mij heeft hij ze niet alle vijf op een rijtje."
+    },
+    {
+      "id": "ze-trekken-om-het-langste-stuk",
+      "text": "Ze trekken om het langste stuk.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Ieder zoekt zijn voordeel.",
+      "example": "Bij de verdeling trokken ze allemaal om het langste stuk."
     },
     {
       "id": "zelfs-de-beste-breister-laat-weleens-een-steekje-vallen",
@@ -8354,6 +9330,14 @@
       "example": "Na de verloren wedstrijd spuwde de aanvoerder zijn gal over de beslissingen van de scheidsrechter."
     },
     {
+      "id": "zijn-geld-in-het-water-gooien",
+      "text": "Zijn geld in het water gooien.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Geld verkwisten.",
+      "example": "Dat abonnement is geld in het water gooien: je gebruikt het nooit."
+    },
+    {
       "id": "zijn-gezicht-redden",
       "text": "Zijn gezicht redden.",
       "type": "idiom",
@@ -8464,6 +9448,14 @@
       "region": "nl",
       "meaning": "Iemand zonder principes, die zonder eigen mening anderen naar de mond praat.",
       "example": "Hij draait altijd mee met de meerderheid: zo de wind waait, waait zijn jasje."
+    },
+    {
+      "id": "zo-geduldig-als-een-lam-zijn",
+      "text": "Zo geduldig als een lam zijn.",
+      "type": "idiom",
+      "region": "be",
+      "meaning": "Heel geduldig zijn.",
+      "example": "Ze wachtte zo geduldig als een lam tot ze aan de beurt was."
     },
     {
       "id": "zo-gek-als-een-deur",

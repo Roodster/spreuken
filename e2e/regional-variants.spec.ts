@@ -1,5 +1,19 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+
+interface BundledPhraseSummary {
+  readonly region: 'nl' | 'be';
+}
+
+const BUNDLED_PHRASES = (
+  JSON.parse(
+    readFileSync(path.resolve(import.meta.dirname, '../src/content/phrases.json'), 'utf8'),
+  ) as { readonly phrases: readonly BundledPhraseSummary[] }
+).phrases;
+const TOTAL_PHRASES_COUNT = BUNDLED_PHRASES.length;
+const FLEMISH_PHRASES_COUNT = BUNDLED_PHRASES.filter((p) => p.region === 'be').length;
 
 const ACCOUNT_EMAIL = 'herkomst@voorbeeld.nl';
 const ACCOUNT_PASSWORD = 'wachtwoord1234';
@@ -74,25 +88,27 @@ test.describe('R07b Dutch (Nederlands) & Flemish (Vlaams) regional variants', ()
     const browseRegionGroup = page.getByRole('group', { name: 'Filter op herkomst' });
     const browseBeChip = browseRegionGroup.getByRole('button', { name: 'Vlaams' });
     await expect(browseBeChip).toHaveAttribute('aria-pressed', 'false');
-    await expect(page.getByText('1079 resultaten')).toBeVisible();
+    await expect(page.getByText(`${String(TOTAL_PHRASES_COUNT)} resultaten`)).toBeVisible();
 
     await browseBeChip.click();
     await expect(browseBeChip).toHaveAttribute('aria-pressed', 'true');
     await expect(page).toHaveURL(/regions=be/);
-    await expect(page.getByText('18 resultaten')).toBeVisible();
+    await expect(page.getByText(`${String(FLEMISH_PHRASES_COUNT)} resultaten`)).toBeVisible();
 
     await page.reload();
-    await expect(page.getByText('18 resultaten')).toBeVisible();
+    await expect(page.getByText(`${String(FLEMISH_PHRASES_COUNT)} resultaten`)).toBeVisible();
     await page
       .getByRole('group', { name: 'Filter op herkomst' })
       .getByRole('button', { name: 'Vlaams' })
       .click();
-    await expect(page.getByText('1079 resultaten')).toBeVisible();
+    await expect(page.getByText(`${String(TOTAL_PHRASES_COUNT)} resultaten`)).toBeVisible();
 
     // 3. Practice (/oefenen): select Vlaams -> session cards are all Vlaams
     await page.goto('/oefenen');
     const practiceRegionGroup = page.getByRole('group', { name: 'Herkomst' });
-    await practiceRegionGroup.getByRole('button', { name: /^Vlaams \(18\)/ }).click();
+    await practiceRegionGroup
+      .getByRole('button', { name: new RegExp(`^Vlaams \\(${String(FLEMISH_PHRASES_COUNT)}\\)`) })
+      .click();
     await page.getByRole('button', { name: 'Start oefenen' }).click();
     await expect(page.getByRole('button', { name: 'Draai de kaart om' })).toBeVisible();
     await expect(page.getByText('Vlaams', { exact: true }).first()).toBeVisible();

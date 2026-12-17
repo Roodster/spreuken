@@ -168,6 +168,37 @@ class BuildPhrasesCsvTests(unittest.TestCase):
             self.assertEqual(by_phrase["Oost west, thuis best."].region, REGION_NL)
             self.assertEqual(by_phrase["Buiten categorie."].region, REGION_BE)
 
+    def test_tekst_header_and_vulgar_filtering_preserve_existing_region(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            vlaams_csv = tmp_path / "vlaamse_uitdrukkingen_gezegden_spreekwoorden.csv"
+            vlaams_csv.write_text(
+                "nr,soort,tekst,betekenis,bron_tekst,bron_betekenis,voorbeeldzin,opmerking\n"
+                '1,uitdrukking,"Iets door de vingers zien","Het niet zo nauw nemen.","Bron","Bron","Ik zie het door de vingers.",\n'
+                '2,uitdrukking,"Op de wereld schijten","Alles verachten.","Bron","Bron","Hij trekt zich niets aan.",Vulgair taalgebruik in de bron\n'
+                '3,uitdrukking,"Daar komen vodden van","Dat geeft problemen.","Bron","Bron","Daar komen vodden van.",\n',
+                encoding="utf-8",
+            )
+
+            existing = [
+                {
+                    "id": "iets-door-de-vingers-zien",
+                    "text": "Iets door de vingers zien.",
+                    "type": "idiom",
+                    "region": "nl",
+                    "meaning": "Oude betekenis.",
+                    "example": "Oud voorbeeld.",
+                }
+            ]
+
+            report = build_unified_rows([vlaams_csv], existing)
+            by_phrase = {row.phrase: row for row in report.rows}
+
+            self.assertEqual(by_phrase["Iets door de vingers zien."].region, REGION_NL)
+            self.assertEqual(by_phrase["Op de wereld schijten."].status, "rejected")
+            self.assertEqual(by_phrase["Daar komen vodden van."].region, REGION_BE)
+            self.assertEqual(by_phrase["Daar komen vodden van."].status, "approved")
+
 
 if __name__ == "__main__":
     unittest.main()
